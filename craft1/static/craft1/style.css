@@ -1,0 +1,14 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 10px 20px;
+    background: #6b4226;
+    color: white;
+}
+
+#map {
+    height: calc(100vh - 70px);
+}
