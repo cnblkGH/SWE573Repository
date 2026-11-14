@@ -1,4 +1,4 @@
-# Use Cases & User Stories (0.2)
+# Use Cases & User Stories 0.3
 
 ## Actors
 
@@ -11,6 +11,8 @@
 A user is also a visitor, so the visitor use cases apply to users too.
 
 ## User Stories
+
+Format: As a \<actor>, I want \<goal>, so that \<reason>. Acceptance criteria are written for the Must stories; the rest will get them later.
 
 ### Visitor
 
@@ -33,7 +35,7 @@ A user is also a visitor, so the visitor use cases apply to users too.
 
 **US-05** As a visitor, I want to open a craft page with how it's made, the materials and tools, and the culture it comes from, so that I learn more than just what it looks like. (FR-06, FR-07, FR-08, Must)
 
-- The page shows name, description, how it is made, materials and tools, culture / community, location and at least one photo
+- The page shows name, description, maker (if given), how it was made, materials and tools, culture / community, category, country, location and at least one photo
 - If there are more photos they are shown too
 
 **US-06** As a visitor, I want to see who added a craft and its sources, so that I can judge if the information is reliable. (FR-09, FR-10, Must for FR-09)
@@ -68,12 +70,18 @@ A user is also a visitor, so the visitor use cases apply to users too.
 - Report has a reason (dropdown: wrong information, inappropriate, copyright, other) and an optional comment
 - A user can't report the same craft twice
 
+**US-16** As a user, I want to suggest a new category when none of the existing ones fits, so that my craft isn't stuck under "Other". (FR-23, Should)
+
+**US-17** As a user, I want to name the maker of a craft I add, so that the person who made it gets the credit even if they aren't on the site. (FR-21, Should)
+
 ### Admin
 
 **US-12** As an admin, I want to see all open reports and hide or remove the reported craft, so that the content stays trustworthy. (FR-17, Must)
 
 - Reports list shows the craft, reason, reporter and date
-- Admin can hide the craft (not visible to visitors), delete it, or dismiss the report
+- Admin can hide the craft (not visible to visitors), delete it, or dismiss the report. Whatever the admin picks closes all open reports for that craft
+
+**US-18** As an admin, I want to approve, rename, merge or reject suggested categories, so that the category list doesn't fill up with duplicates. (FR-24, Should)
 
 ### Later (not for this milestone)
 
@@ -94,6 +102,7 @@ A user is also a visitor, so the visitor use cases apply to users too.
 | UC-07 | Edit or delete own craft | User | FR-13 |
 | UC-08 | Report a craft | User | FR-16 |
 | UC-09 | Review reports | Admin | FR-17 |
+| UC-10 | Review category suggestions | Admin | FR-23, FR-24 |
 
 ### UC-01 Browse crafts on the map
 
@@ -147,7 +156,7 @@ Note: filters are Should, so step 3-4 may come after Milestone 1.
 **Main flow:**
 
 1. Visitor opens a craft page (from the map, search or a link).
-2. System shows the name, photos, description, how it is made, materials and tools, culture / community, location on a small map, sources, the contributor and date added.
+2. System shows the name, photos, description, maker, how it was made, materials and tools, culture / community, location on a small map, sources, the contributor and date added.
 3. If the visitor is the owner, the page also shows Edit and Delete. If logged in, it shows Report.
 
 **Alternative flows:**
@@ -201,7 +210,7 @@ Note: filters are Should, so step 3-4 may come after Milestone 1.
 
 1. User clicks "Add craft".
 2. System shows the craft form.
-3. User enters name, description, how it is made, materials and tools, culture / community, category and country.
+3. User enters name, description, maker (optional), how it was made, materials and tools, culture / community, category and country. Optionally size and year made.
 4. User uploads one or more photos.
 5. User clicks the location on the map, and chooses "exact" or "region only".
 6. User optionally adds sources (links).
@@ -213,6 +222,8 @@ Note: filters are Should, so step 3-4 may come after Milestone 1.
 
 - 1a. User is not logged in: system redirects to log in, then back to the form.
 - 8a. A required field is missing or a photo is the wrong type / too big: system shows the errors and keeps what was entered. (NFR-05, NFR-07)
+
+* 3a. No category fits: user picks "Suggest a new category" and types a name. The craft is saved with that category as pending and shows under "Other" until an admin approves it (UC-10).
 
 **Postcondition:** the craft is saved and appears on the map and in search.
 
@@ -272,12 +283,45 @@ Note: filters are Should, so step 3-4 may come after Milestone 1.
 2. System shows open reports with craft, reason, comment, reporter and date.
 3. Admin opens a report and looks at the craft.
 4. Admin chooses one: hide the craft, delete the craft, or dismiss the report.
-5. System applies the action and marks the report as closed.
+5. System applies the action and closes every open report for that craft with the same result (resolved or dismissed).
 
 **Alternative flows:**
 
-- 4a. Several reports for the same craft: closing one closes all of them? (not decided)
+- 2a. Several reports for the same craft: they are grouped under the craft, so the admin sees all the reasons before deciding.
 
 **Postcondition:** report is closed; the craft is hidden / deleted / unchanged.
 
-## 
+### UC-10 Review category suggestions
+
+**Actor:** Admin
+
+**Precondition:** admin is logged in, there is at least one pending category
+
+**Main flow:**
+
+1. Admin opens the Categories list and filters by "pending".
+2. System shows each suggestion with its name, who suggested it, and how many crafts use it.
+3. Admin approves it (optionally fixing the name).
+4. System marks it approved; it now appears in the category list and filters.
+
+**Alternative flows:**
+
+- 3a. It's a duplicate of an existing category: admin merges it. System moves its crafts to the existing category and deletes the suggestion.
+- 3b. Admin rejects it: admin picks an existing category for its crafts, system moves them and marks the suggestion rejected.
+
+**Postcondition:** no crafts are left with a rejected category.
+
+## Open questions
+
+Decided on Nov 27 (for #10):
+
+- A craft is one specific handmade item, not a whole tradition. The maker can be named separately from the contributor.
+- Categories: a starter list made by the admin, plus users can suggest new ones (approved by admin, see UC-10).
+- Reporter is not notified for now. Reports get a status (open / resolved / dismissed) so admins can track them.
+- A hidden craft is still visible to its owner with a "hidden by admin" note and the reason. Everyone else gets 404.
+- Country is a separate field (dropdown), not taken from the map location. Needed for the filter even when only the region is shown.
+
+Also decided:
+
+- Closing one report closes all open reports for the same craft (UC-09).
+- No use case diagram for now. The summary table already shows every actor and use case, so a diagram would just repeat it. If the Milestone 1 description asks for one, I'll draw it from the table.

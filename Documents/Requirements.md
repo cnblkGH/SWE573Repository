@@ -4,23 +4,25 @@
 
 ### Browsing and search
 
-| ID | Requirement | Priority | Source |
-| --- | --- | --- | --- |
-| FR-01 | Visitors can browse crafts without an account. | Must | P3 |
-| FR-02 | Visitors can search crafts by name. | Must | P3 |
-| FR-03 | Visitors can filter crafts by country, category and material. | Should | P1, P3 |
-| FR-04 | Crafts are shown as pins on a map, clicking a pin opens a short preview with a link to the craft page. | Must | P1, sites |
-| FR-05 | The map can be filtered with the same filters as the search (FR-03). | Should | P3 |
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-01 | Visitors can browse crafts without an account. | Must |
+| FR-02 | Visitors can search crafts by name. | Must |
+| FR-03 | Visitors can filter crafts by country, category and material. | Should |
+| FR-04 | Crafts are shown as pins on a map, clicking a pin opens a short preview with a link to the craft page. | Must |
+| FR-05 | The map can be filtered with the same filters as the search (FR-03). | Should |
 
 ### Craft page
 
-| ID | Requirement | Priority | Source |
-| --- | --- | --- | --- |
-| FR-06 | Each craft has a page with: name, description, how it is made, materials and tools, culture / community, and location. | Must | P2, P4, sites |
-| FR-07 | A craft page shows at least one photo. | Must | P2, sites |
-| FR-08 | A craft can have more than one photo. | Should | P2 |
-| FR-09 | A craft page shows who added it and when. | Must | P2, P4 |
-| FR-10 | A contributor can add sources (links or references) to a craft. | Should | P4 |
+| ID | Requirement | Priority |
+| --- | --- | --- |
+| FR-06 | Each craft (one specific handmade item) has a page with: name, description, maker, how it was made, materials and tools, culture / community, category, country and location. | Must |
+| FR-07 | A craft page shows at least one photo. | Must |
+| FR-08 | A craft can have more than one photo. | Should |
+| FR-09 | A craft page shows who added it and when. | Must |
+| FR-10 | A contributor can add sources (links or references) to a craft. | Should |
+| FR-21 | The maker of a craft can be given by name (optional). The maker does not need an account and can be different from the contributor. | Should |
+| FR-22 | A craft can have optional item details: size / dimensions and approximate year made. | Could |
 
 ### Accounts and contributing
 
@@ -31,6 +33,7 @@
 | FR-13 | Users can edit or delete only the crafts they added. | Must |
 | FR-14 | When adding a craft, the user picks the location on a map. | Must |
 | FR-15 | The user can choose to show only the region / city instead of the exact location. | Should |
+| FR-23 | When adding or editing a craft, a user can suggest a new category if none of the existing ones fits. | Should |
 
 ### Moderation
 
@@ -38,6 +41,7 @@
 | --- | --- | --- |
 | FR-16 | Logged in users can report a craft as wrong or inappropriate, with a reason. | Must |
 | FR-17 | Admins can see the reports and hide or remove the reported craft. | Must |
+| FR-24 | Admins can approve, rename, merge or reject suggested categories. Only approved categories appear in the category list and filters. | Should |
 
 ### Later
 
@@ -59,4 +63,4 @@
 | NFR-06 | An exact location is never shown if the contributor chose region only (FR-15). | Must |
 | NFR-07 | Uploaded photos are limited in size and file type (jpg, png). | Should |
 
-
+## 
