@@ -3,6 +3,7 @@
 Based on Documents/Requirements.md (FR-01 to FR-24) and the decisions in the use cases doc.
 
 
+
 ## Entities
 
 | Entity | What it is |
@@ -142,5 +143,12 @@ Constraint: one open report per (craft, reporter), so the same user can't report
 | NFR-05, NFR-07 | Form validation + required fields above |
 | NFR-06 | `public_location()` rule above |
 
+## Decided
+
+- Country uses the django-countries package (`CountryField`). Add `django-countries` to requirements.txt.
+- Crafts are kept when their author deletes their account (`author` is SET_NULL). The craft page shows "deleted user" as the contributor. The craft can then only be edited by an admin.
+- Photo files are kept on the disk in development and in the database when deployed (Architecture.md, TD-08). The `StoredFile` table for that is part of the storage, not the craft model, so it isn't in the ER diagram. Photos are resized to max 1600 px on upload.
+- Reports are deleted when the reporter deletes their account (`reporter` is CASCADE).
+- Tools stay a short optional free-text field. Revisit only if a filter or related-crafts feature needs them. `technique` is a separate field since that's what links similar crafts.
 
 
