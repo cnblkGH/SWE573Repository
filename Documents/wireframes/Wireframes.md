@@ -6,7 +6,7 @@ For issue #12. Simple low-fidelity wireframes, only for the three pages with rea
 
 UC-01, UC-02
 
-![Home / map]
+![Home / map](home_map.png)
 
 - The map takes the whole page, search is in the header.
 - Filters are a row above the map. Map / List switches to a list of results.
@@ -17,7 +17,7 @@ UC-01, UC-02
 
 UC-03
 
-![Craft page]
+![Craft page](craft_page.png)
 
 - Photos on the left, a small map and the key facts on the right, the long text sections below.
 - Region-only crafts show the region on the map, not the exact point (NFR-06).
@@ -27,7 +27,7 @@ UC-03
 
 UC-06, UC-07
 
-![Add / edit craft]
+![Add / edit craft](add_edit_form.png)
 
 - Text fields on the left, location and photos on the right.
 - The location is picked by clicking on the map, with the exact / region-only choice right under it.
