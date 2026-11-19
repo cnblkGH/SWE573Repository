@@ -79,6 +79,13 @@ class CraftQuerySet(models.QuerySet):
             return self.filter(Q(is_hidden=False) | Q(author=user))
         return self.filter(is_hidden=False)
 
+    def with_material(self, material):
+        """Crafts that use the material, either directly or in one of their parts.
+        distinct() because a craft can match through several parts."""
+        return self.filter(
+            Q(materials=material) | Q(parts__materials=material)
+        ).distinct()
+
 
 class Craft(models.Model):
     class LocationPrecision(models.TextChoices):
@@ -131,6 +138,14 @@ class Craft(models.Model):
     is_hidden = models.BooleanField(default=False)
     hidden_reason = models.TextField(blank=True)
 
+    # Extra details as name/value pairs, e.g. {"Knots per cm²": "36", "Firing": "wood kiln"}.
+    # Shown on the craft page, not filtered.
+    attributes = models.JSONField(default=dict, blank=True)
+
+    MAX_ATTRIBUTES = 20
+    MAX_ATTRIBUTE_NAME_LENGTH = 50
+    MAX_ATTRIBUTE_VALUE_LENGTH = 200
+
     objects = CraftQuerySet.as_manager()
 
     class Meta:
@@ -174,6 +189,65 @@ class Craft(models.Model):
             "precision": self.location_precision,
             "region_name": self.region_name,
         }
+
+    def clean(self):
+        super().clean()
+        attributes = self.attributes
+        if not isinstance(attributes, dict):
+            raise ValidationError(
+                {"attributes": 'Attributes must be name/value pairs, e.g. {"Length": "2 m"}.'}
+            )
+        if len(attributes) > self.MAX_ATTRIBUTES:
+            raise ValidationError(
+                {"attributes": f"Use at most {self.MAX_ATTRIBUTES} attributes."}
+            )
+        errors = []
+        for name, value in attributes.items():
+            # names are always strings in JSON, so only the value type needs checking
+            if not name.strip():
+                errors.append("Every attribute needs a name.")
+            elif len(name) > self.MAX_ATTRIBUTE_NAME_LENGTH:
+                errors.append(
+                    f'"{name[:20]}...": names can be at most {self.MAX_ATTRIBUTE_NAME_LENGTH} characters.'
+                )
+            if not isinstance(value, str):
+                errors.append(f'"{name}": the value must be text, not a number, list or object.')
+            elif not value.strip():
+                errors.append(f'"{name}": the value can\'t be empty.')
+            elif len(value) > self.MAX_ATTRIBUTE_VALUE_LENGTH:
+                errors.append(
+                    f'"{name}": values can be at most {self.MAX_ATTRIBUTE_VALUE_LENGTH} characters.'
+                )
+        if errors:
+            raise ValidationError({"attributes": errors})
+
+
+class CraftPart(models.Model):
+    """
+    A part of a craft made of its own materials, e.g. a steel blade and a
+    walnut handle. Only listed when its materials differ from the craft's own.
+    """
+
+    craft = models.ForeignKey(Craft, on_delete=models.CASCADE, related_name="parts")
+    name = models.CharField(max_length=80)
+    materials = models.ManyToManyField(Material, related_name="craft_parts")
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+        constraints = [
+            # no "Handle" and "handle" on the same craft
+            models.UniqueConstraint(
+                Lower("name"),
+                "craft",
+                name="unique_part_name_per_craft_ci",
+                violation_error_message="This craft already has a part with this name.",
+            ),
+        ]
+
+    def __str__(self):
+        # the admin already shows which craft it belongs to
+        return self.name
 
 
 def photo_upload_path(instance, filename):

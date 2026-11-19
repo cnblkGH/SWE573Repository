@@ -1,10 +1,11 @@
 from decimal import Decimal
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 
-from .models import Category, Craft, Material, Source
+from .models import Category, Craft, CraftPart, Material, Source
 
 
 class CraftTestBase(TestCase):
@@ -125,3 +126,82 @@ class SourceTests(CraftTestBase):
         craft = self.make_craft()
         Source.objects.create(craft=craft, description="Anatolian Kilims, 1998")
         self.assertEqual(craft.sources.count(), 1)
+
+
+class AttributeValidationTests(CraftTestBase):
+    def assert_attributes_invalid(self, attributes):
+        craft = self.make_craft()
+        craft.attributes = attributes
+        with self.assertRaises(ValidationError) as context:
+            craft.full_clean()
+        self.assertIn("attributes", context.exception.message_dict)
+
+    def test_flat_text_attributes_are_valid(self):
+        craft = self.make_craft()
+        craft.attributes = {"Knots per cm²": "36", "Firing": "wood kiln"}
+        craft.full_clean()  # no error
+
+    def test_empty_attributes_are_valid(self):
+        self.make_craft(attributes={}).full_clean()
+
+    def test_list_is_rejected(self):
+        self.assert_attributes_invalid(["Length", "2 m"])
+
+    def test_number_value_is_rejected(self):
+        self.assert_attributes_invalid({"Knots per cm²": 36})
+
+    def test_nested_object_is_rejected(self):
+        self.assert_attributes_invalid({"Size": {"width": "1 m"}})
+
+    def test_empty_name_or_value_is_rejected(self):
+        self.assert_attributes_invalid({" ": "2 m"})
+        self.assert_attributes_invalid({"Length": " "})
+
+    def test_too_long_name_or_value_is_rejected(self):
+        self.assert_attributes_invalid({"x" * 51: "2 m"})
+        self.assert_attributes_invalid({"Length": "x" * 201})
+
+    def test_too_many_attributes_are_rejected(self):
+        self.assert_attributes_invalid({f"Name {i}": "value" for i in range(21)})
+
+
+class CraftPartTests(CraftTestBase):
+    def setUp(self):
+        super().setUp()
+        self.steel = Material.objects.create(name="Steel")
+        self.walnut = Material.objects.create(name="Walnut")
+        self.brass = Material.objects.create(name="Brass")
+        self.wool = Material.objects.create(name="Wool")
+
+    def test_part_names_are_unique_per_craft_ignoring_case(self):
+        knife = self.make_craft(name="Knife")
+        CraftPart.objects.create(craft=knife, name="Handle")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            CraftPart.objects.create(craft=knife, name="handle")
+
+    def test_same_part_name_on_different_crafts_is_fine(self):
+        first = self.make_craft(name="Knife")
+        second = self.make_craft(name="Axe")
+        CraftPart.objects.create(craft=first, name="Handle")
+        CraftPart.objects.create(craft=second, name="Handle")
+        self.assertEqual(CraftPart.objects.filter(name="Handle").count(), 2)
+
+    def test_with_material_finds_material_only_in_a_part(self):
+        knife = self.make_craft(name="Knife")
+        knife.materials.add(self.steel)
+        handle = CraftPart.objects.create(craft=knife, name="Handle")
+        handle.materials.add(self.walnut)
+        self.assertEqual(list(Craft.objects.with_material(self.walnut)), [knife])
+
+    def test_with_material_returns_each_craft_once(self):
+        knife = self.make_craft(name="Knife")
+        knife.materials.add(self.brass)
+        for name in ["Handle", "Guard"]:
+            part = CraftPart.objects.create(craft=knife, name=name)
+            part.materials.add(self.brass)
+        self.assertEqual(list(Craft.objects.with_material(self.brass)), [knife])
+
+    def test_with_material_ignores_crafts_without_it(self):
+        kilim = self.make_craft(name="Kilim")
+        kilim.materials.add(self.wool)
+        self.assertEqual(list(Craft.objects.with_material(self.steel)), [])
