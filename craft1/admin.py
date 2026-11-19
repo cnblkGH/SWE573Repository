@@ -1,3 +1,68 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Category, Craft, Material, Photo, Source
+
+
+class PhotoInline(admin.TabularInline):
+    model = Photo
+    extra = 1
+    fields = ["image", "alt_text", "caption", "order"]
+
+
+class SourceInline(admin.TabularInline):
+    model = Source
+    extra = 1
+    fields = ["url", "description"]
+
+
+@admin.register(Craft)
+class CraftAdmin(admin.ModelAdmin):
+    list_display = ["name", "category", "country", "author", "is_hidden", "created_at"]
+    list_filter = ["is_hidden", "category", "country", "location_precision"]
+    search_fields = ["name", "culture", "maker_name", "technique"]
+    filter_horizontal = ["materials"]
+    readonly_fields = ["created_at", "updated_at"]
+    inlines = [PhotoInline, SourceInline]
+    fieldsets = [
+        (None, {"fields": ["name", "category", "description", "author"]}),
+        (
+            "How it is made",
+            {"fields": ["maker_name", "how_made", "technique", "tools", "materials"]},
+        ),
+        ("Culture", {"fields": ["culture"]}),
+        (
+            "Location",
+            {
+                "fields": [
+                    "country",
+                    ("latitude", "longitude"),
+                    "location_precision",
+                    "region_name",
+                ]
+            },
+        ),
+        ("Details", {"fields": ["size", "year_made"]}),
+        ("Moderation", {"fields": ["is_hidden", "hidden_reason"]}),
+        ("Dates", {"fields": ["created_at", "updated_at"]}),
+    ]
+
+    def save_model(self, request, obj, form, change):
+        # A craft added in the admin belongs to the admin who added it,
+        # unless an author was picked.
+        if not change and obj.author is None:
+            obj.author = request.user
+        super().save_model(request, obj, form, change)
+
+
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ["name", "status", "suggested_by", "created_at"]
+    list_filter = ["status"]
+    search_fields = ["name"]
+    readonly_fields = ["created_at"]
+
+
+@admin.register(Material)
+class MaterialAdmin(admin.ModelAdmin):
+    list_display = ["name"]
+    search_fields = ["name"]

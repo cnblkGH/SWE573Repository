@@ -1,3 +1,127 @@
+from decimal import Decimal
+
+from django.contrib.auth.models import User
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 
-# Create your tests here.
+from .models import Category, Craft, Material, Source
+
+
+class CraftTestBase(TestCase):
+    def setUp(self):
+        # from the starter categories migration
+        self.category = Category.objects.get(name="Textiles")
+        self.owner = User.objects.create_user("ayse", password="test-pass-123")
+        self.other = User.objects.create_user("mehmet", password="test-pass-123")
+        self.staff = User.objects.create_user(
+            "admin", password="test-pass-123", is_staff=True
+        )
+
+    def make_craft(self, **extra):
+        data = {
+            "name": "Kilim",
+            "description": "A flat woven rug",
+            "how_made": "Woven on a loom",
+            "culture": "Central Anatolia",
+            "category": self.category,
+            "country": "TR",
+            "author": self.owner,
+            "latitude": Decimal("37.871234"),
+            "longitude": Decimal("32.484567"),
+        }
+        data.update(extra)
+        return Craft.objects.create(**data)
+
+
+class PublicLocationTests(CraftTestBase):
+    def test_exact_location_is_returned_as_stored(self):
+        craft = self.make_craft()
+        location = craft.public_location()
+        self.assertEqual(location["latitude"], 37.871234)
+        self.assertEqual(location["longitude"], 32.484567)
+        self.assertEqual(location["precision"], "exact")
+
+    def test_region_only_is_rounded(self):
+        craft = self.make_craft(location_precision="region", region_name="Konya")
+        location = craft.public_location()
+        self.assertEqual(location["latitude"], 37.9)
+        self.assertEqual(location["longitude"], 32.5)
+        self.assertEqual(location["region_name"], "Konya")
+
+    def test_region_only_never_contains_exact_point(self):
+        craft = self.make_craft(location_precision="region", region_name="Konya")
+        location = craft.public_location()
+        self.assertNotEqual(location["latitude"], float(craft.latitude))
+        self.assertNotEqual(location["longitude"], float(craft.longitude))
+
+    def test_region_only_with_negative_coordinates(self):
+        # Oaxaca, Mexico: negative longitude
+        craft = self.make_craft(
+            country="MX",
+            latitude=Decimal("17.073456"),
+            longitude=Decimal("-96.726589"),
+            location_precision="region",
+            region_name="Oaxaca",
+        )
+        location = craft.public_location()
+        self.assertEqual(location["latitude"], 17.1)
+        self.assertEqual(location["longitude"], -96.7)
+
+
+class VisibleToTests(CraftTestBase):
+    def setUp(self):
+        super().setUp()
+        self.visible = self.make_craft(name="Visible")
+        self.hidden = self.make_craft(
+            name="Hidden", is_hidden=True, hidden_reason="Wrong info"
+        )
+
+    def visible_names(self, user):
+        return set(Craft.objects.visible_to(user).values_list("name", flat=True))
+
+    def test_anonymous_user_does_not_see_hidden_crafts(self):
+        self.assertEqual(self.visible_names(None), {"Visible"})
+
+    def test_other_user_does_not_see_hidden_crafts(self):
+        self.assertEqual(self.visible_names(self.other), {"Visible"})
+
+    def test_owner_sees_own_hidden_craft(self):
+        self.assertEqual(self.visible_names(self.owner), {"Visible", "Hidden"})
+
+    def test_staff_sees_hidden_crafts(self):
+        self.assertEqual(self.visible_names(self.staff), {"Visible", "Hidden"})
+
+
+class DeletedUserTests(CraftTestBase):
+    def test_crafts_are_kept_when_author_is_deleted(self):
+        craft = self.make_craft()
+        self.owner.delete()
+        craft.refresh_from_db()
+        self.assertIsNone(craft.author)
+
+
+class UniqueNameTests(TestCase):
+    def test_material_names_are_unique_ignoring_case(self):
+        Material.objects.create(name="Wool")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Material.objects.create(name="wool")
+
+    def test_material_keeps_its_case(self):
+        material = Material.objects.create(name="  Silk ")
+        self.assertEqual(material.name, "Silk")
+
+    def test_category_names_are_unique_ignoring_case(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Category.objects.create(name="textiles")
+
+
+class SourceTests(CraftTestBase):
+    def test_source_needs_url_or_description(self):
+        craft = self.make_craft()
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Source.objects.create(craft=craft)
+
+    def test_source_with_only_description_is_fine(self):
+        craft = self.make_craft()
+        Source.objects.create(craft=craft, description="Anatolian Kilims, 1998")
+        self.assertEqual(craft.sources.count(), 1)
