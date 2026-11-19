@@ -30,4 +30,29 @@ where they come from and how they relate to each other.
 
 ## Technology
 
-Python, Django, SQLite (development) / PostgreSQL, Leaflet for the map.
+Python, Django, PostgreSQL, Leaflet for the map.
+
+## Running locally
+
+Requirements: Python 3.13, Docker Desktop (for the database).
+
+```
+git clone <repo url>
+cd SWE573Repository
+
+python -m venv .venv
+.venv\Scripts\activate          # macOS / Linux: source .venv/bin/activate
+pip install -r requirements.txt
+
+copy .env.example .env           # macOS / Linux: cp .env.example .env
+# then put a new SECRET_KEY in .env (the command is in the file)
+
+docker compose up -d             # starts PostgreSQL
+python manage.py migrate
+python manage.py runserver
+```
+
+Then open http://127.0.0.1:8000.
+
+If you already have PostgreSQL installed, you can skip Docker and change
+`DATABASE_URL` in `.env` to point to your own database.
