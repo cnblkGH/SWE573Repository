@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import Category, Craft, Material, Photo, Source
+from .models import Category, Craft, CraftPart, Material, Photo, Source
+
+
+class CraftPartInline(admin.TabularInline):
+    model = CraftPart
+    extra = 1
+    fields = ["name", "materials", "order"]
+    autocomplete_fields = ["materials"]
 
 
 class PhotoInline(admin.TabularInline):
@@ -22,7 +29,7 @@ class CraftAdmin(admin.ModelAdmin):
     search_fields = ["name", "culture", "maker_name", "technique"]
     filter_horizontal = ["materials"]
     readonly_fields = ["created_at", "updated_at"]
-    inlines = [PhotoInline, SourceInline]
+    inlines = [CraftPartInline, PhotoInline, SourceInline]
     fieldsets = [
         (None, {"fields": ["name", "category", "description", "author"]}),
         (
@@ -41,7 +48,7 @@ class CraftAdmin(admin.ModelAdmin):
                 ]
             },
         ),
-        ("Details", {"fields": ["size", "year_made"]}),
+        ("Details", {"fields": ["size", "year_made", "attributes"]}),
         ("Moderation", {"fields": ["is_hidden", "hidden_reason"]}),
         ("Dates", {"fields": ["created_at", "updated_at"]}),
     ]

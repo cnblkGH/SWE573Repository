@@ -32,8 +32,8 @@ How an AI assistant was used during development, and what I changed before using
 
 ### Rejected
 
-- **The reason the AI gave for adding `alt_text`.** It said the US-06 acceptance criteria require alt text. They don't: US-06 is about showing the contributor and sources, and alt text isn't in any of the docs. I added the field anyway, for accessibility, but not because of US-06. This was a made-up reference, so I'll check document references in AI answers from now on.
-- **Its suggestion to add a case-insensitive check to the form later.** Not needed: the database constraint covers it, in the admin as well (see "Changed").
+- **The reason the AI gave for adding `alt_text`.** It said the US-06 acceptance criteria require alt text but that is incorrect. US-06 is about showing the contributor and sources, and alt text isn't in any of the docs. I added the field anyway, for accessibility, but not because of US-06. 
+- **Its suggestion to add a case-insensitive check to the form later.** Not needed: the database constraint covers it, in the admin as well ("Changed").
 
 ### Added myself (not asked from the AI)
 
@@ -55,3 +55,39 @@ How an AI assistant was used during development, and what I changed before using
 
 Notes from the admin check:
 
+## Entry 2: parts and attributes (#17)
+
+- **Issue / branch:** #17 / `17-parts-attributes`
+- **Asked for:** the `CraftPart` model, the `attributes` JSONField with validation in `Craft.clean()`, a `with_material()` queryset method that also looks in parts, and the admin changes. Only the changed parts, since the files already exist.
+- **AI output:** [ai-log/02-parts-attributes-raw.md](ai-log/02-parts-attributes-raw.md): code snippets for models.py and admin.py, and notes.
+
+### Used as is
+
+- `with_material()` with `.distinct()`.
+- The `attributes` field (`default=dict, blank=True`) and the three limit constants.
+- `CraftPart`'s fields, ordering and `related_name`s (`parts`, `craft_parts`).
+- The admin inline with `autocomplete_fields`, the inline order, and `attributes` in the "Details" fieldset.
+
+### Changed
+
+| What | Why |
+| --- | --- |
+| No rule against two parts with the same name on one craft | Added a `UniqueConstraint(Lower("name"), "craft")` with a readable error message, same idea as the material and category names in #15. "Handle" and "handle" on the same knife are rejected; the same name on another craft is fine. |
+| `CraftPart.__str__` was `"{name} ({craft})"` | Changed to just the name, for the same reason as `Photo.__str__` in entry 1: the admin already shows which craft it belongs to. |
+| In `clean()`, a value that wasn't text skipped the checks on its name (`continue`) | Reordered the checks so the name is always checked, then the value. With the original, `{"": 36}` only reported the value error, and the empty name came up only after fixing that. |
+| The comments | Rewrote the comment examples to match this project ("Knots per cm²", "steel blade and a walnut handle") and added why `distinct()` is needed. |
+
+
+### Added myself (not asked from the AI)
+
+- `craft1/tests.py`: 13 new tests (27 in total).
+  - Attribute validation: valid and empty attributes, a list, a number value, a nested object, an empty name or value, too long, too many.
+  - Part names: unique per craft ignoring case, allowed on different crafts.
+  - `with_material()`: finds a material that is only in a part, returns a craft once even when two parts match, and doesn't return crafts without the material.
+- The tests call `full_clean()`, since `clean()` doesn't run on a plain `save()` (the AI's note was right about that).
+
+### Checked by
+
+- [ ] `python manage.py makemigrations craft1` (0003), then `migrate`
+- [ ] `python manage.py test craft1`: all tests pass
+- [ ] Admin: a craft with two parts (each with materials) and attributes; trying "Handle" and "handle" on the same craft; save attributes as a list or with a number value and check the error is shown in the form
