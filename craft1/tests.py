@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 
-from .models import Category, Craft, CraftPart, Material, Source
+from .models import Category, Color, Craft, CraftPart, Material, Source
 
 
 class CraftTestBase(TestCase):
@@ -205,3 +205,51 @@ class CraftPartTests(CraftTestBase):
         kilim = self.make_craft(name="Kilim")
         kilim.materials.add(self.wool)
         self.assertEqual(list(Craft.objects.with_material(self.steel)), [])
+
+
+class ColorTests(CraftTestBase):
+    def test_starter_colours_exist_in_order(self):
+        names = list(Color.objects.values_list("name", flat=True))
+        self.assertEqual(len(names), 14)
+        self.assertEqual(names[0], "Red")
+        self.assertEqual(names[-1], "Multicolour")
+
+    def test_colour_names_are_unique_ignoring_case(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Color.objects.create(name="red", hex="#ff0000")
+
+    def test_bad_hex_is_rejected_by_the_database(self):
+        for bad in ["red", "#12345", "#GGGGGG", "#FF0000"]:
+            with self.subTest(hex=bad):
+                with self.assertRaises(IntegrityError), transaction.atomic():
+                    Color.objects.create(name=f"Test {bad}", hex=bad)
+
+    def test_bad_hex_gives_a_form_error(self):
+        color = Color(name="Teal", hex="teal")
+        with self.assertRaises(ValidationError) as context:
+            color.full_clean()
+        self.assertIn("hex", context.exception.message_dict)
+
+    def test_craft_can_have_no_colours(self):
+        craft = self.make_craft()
+        craft.full_clean()  # colours are optional
+        self.assertEqual(craft.colors.count(), 0)
+
+    def test_filter_by_colour_returns_each_craft_once(self):
+        red = Color.objects.get(name="Red")
+        blue = Color.objects.get(name="Blue")
+        kilim = self.make_craft(name="Kilim")
+        kilim.colors.add(red, blue)
+        plate = self.make_craft(name="Plate")
+        plate.colors.add(blue)
+        self.assertEqual(list(Craft.objects.filter(colors=red)), [kilim])
+        self.assertEqual(
+            set(Craft.objects.filter(colors=blue).values_list("name", flat=True)),
+            {"Kilim", "Plate"},
+        )
+
+    def test_deleting_a_craft_keeps_its_colours(self):
+        craft = self.make_craft()
+        craft.colors.add(Color.objects.get(name="Red"))
+        craft.delete()
+        self.assertTrue(Color.objects.filter(name="Red").exists())

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
@@ -69,6 +69,40 @@ class Material(models.Model):
         super().save(*args, **kwargs)
 
 
+HEX_COLOR = r"^#[0-9a-f]{6}$"
+
+
+class Color(models.Model):
+    """A colour from the fixed list that crafts can be tagged with."""
+
+    name = models.CharField(max_length=30)
+    # only used to draw the swatch, users pick colours by name
+    hex = models.CharField(
+        max_length=7,
+        validators=[
+            RegexValidator(HEX_COLOR, 'Use a lowercase hex colour such as "#ff0000".')
+        ],
+    )
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "name"]
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"),
+                name="unique_color_name_ci",
+                violation_error_message="This colour already exists.",
+            ),
+            models.CheckConstraint(
+                condition=Q(hex__regex=HEX_COLOR),
+                name="color_hex_format",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
 class CraftQuerySet(models.QuerySet):
     def visible_to(self, user):
         """Crafts that are not hidden, plus the user's own hidden ones.
@@ -103,6 +137,7 @@ class Craft(models.Model):
     category = models.ForeignKey(
         Category, on_delete=models.PROTECT, related_name="crafts"
     )
+    colors = models.ManyToManyField(Color, blank=True, related_name="crafts")
     country = CountryField()
 
     latitude = models.DecimalField(

@@ -91,3 +91,49 @@ Notes from the admin check:
 - [ ] `python manage.py makemigrations craft1` (0003), then `migrate`
 - [ ] `python manage.py test craft1`: all tests pass
 - [ ] Admin: a craft with two parts (each with materials) and attributes; trying "Handle" and "handle" on the same craft; save attributes as a list or with a number value and check the error is shown in the form
+
+## Entry 3: colours (#18)
+
+- **Issue / branch:** #18 / `18-colours`
+- **Asked for:** a `Color` model (name, hex, order), an optional `colors` ManyToMany on Craft, a data migration with the 14 starter colours (with hex values chosen by the AI), and the admin changes. Only the changed parts.
+- **AI output:** [ai-log/03-colours-raw.md](ai-log/03-colours-raw.md): the model, a seed migration (`0005_seed_colors.py`), admin code, and notes.
+
+### Used as is
+
+- The hex field with a lowercase `RegexValidator` (readable form error) and a matching `CheckConstraint` (stops bad values that skip forms). I moved the pattern into one `HEX_COLOR` constant so the two can't drift apart.
+- `Craft.colors` (`blank=True`, `related_name="crafts"`).
+- The hex values for the 14 colours, including the placeholder for multicolour.
+- The seed migration's structure: `apps.get_model()` instead of importing the model, a reverse function, and a dependency on `0004_color_craft_colors`, which is the name `makemigrations` gives the schema migration.
+- The admin: `colors` in `filter_horizontal` and in "Details", and `ColorAdmin` with a swatch column and `list_editable` order.
+
+### Changed
+
+| What | Why |
+| --- | --- |
+| `name` used `unique=True` | Replaced with `UniqueConstraint(Lower("name"))` and a readable message, like Category, Material and the part names. Otherwise "Red" and "red" could both exist. |
+| Colour names in lowercase ("red", "grey") | Capitalised ("Red", "Grey", "Multicolour"), like the starter categories, since the names are shown to users. I kept the British spelling, which matches the rest of the user-facing text ("colours"); the code uses `Color` like Django does. |
+| The seed used `update_or_create` | Changed to `get_or_create`. With `update_or_create`, running the migration again would overwrite a hex or order that an admin had changed. The issue asked for `get_or_create`, same as the category seed. |-->This change was later suggested by the AI agent, I decided to follow suit. 
+
+
+
+### Added myself (not asked from the AI)
+
+- `colors` in the craft list's filter sidebar in the admin. Neither I nor the AI thought of it at first; I noticed it was missing during the admin check.
+- `craft1/tests.py`: 7 new tests (34 in total).
+  - The 14 starter colours exist, starting with Red and ending with Multicolour.
+  - Colour names are unique ignoring case.
+  - Bad hex values are rejected by the database (`red`, `#12345`, `#GGGGGG`, and upper-case `#FF0000`) and give a form error.
+  - A craft can have no colours.
+  - Filtering by colour returns each craft once.
+  - Deleting a craft keeps its colours.
+
+### Checked by
+
+- [ ] `python manage.py makemigrations craft1` (0004), add the seed (0005), then `migrate`
+- [ ] `python manage.py test craft1`: all tests pass
+- [ ] Admin: the colour list shows 14 swatches in order; a craft saved with no colours and with several; adding "red" when "Red" exists; a hex like `#FF0000` or `red` shows the form error
+
+
+### Note
+
+- While using AI to generate the main components of the code and then reviewing and applying it speeds up the development process significantly, this can be even further improved by better prompting and using either the same agent or a different one to review the output itself. 
