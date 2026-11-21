@@ -4,7 +4,12 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
+from django.core.validators import (
+    MaxLengthValidator,
+    MaxValueValidator,
+    MinValueValidator,
+    RegexValidator,
+)
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
@@ -103,15 +108,20 @@ class Color(models.Model):
         return self.name
 
 
-class CraftQuerySet(models.QuerySet):
+class VisibleToQuerySet(models.QuerySet):
+    """Shared by crafts and stories: both have `is_hidden` and an `author`."""
+
     def visible_to(self, user):
-        """Crafts that are not hidden, plus the user's own hidden ones.
-        Staff see everything, they need to see hidden crafts to moderate them."""
+        """Not hidden, plus the user's own hidden ones.
+        Staff see everything, they need to see hidden content to moderate it."""
         if user is not None and user.is_authenticated:
             if user.is_staff:
                 return self.all()
             return self.filter(Q(is_hidden=False) | Q(author=user))
         return self.filter(is_hidden=False)
+
+
+class CraftQuerySet(VisibleToQuerySet):
 
     def with_material(self, material):
         """Crafts that use the material, either directly or in one of their parts.
@@ -284,6 +294,46 @@ class CraftPart(models.Model):
         # the admin already shows which craft it belongs to
         return self.name
 
+
+class CraftStory(models.Model):
+    """A registered user's own story about a craft. One per user per craft."""
+
+    MAX_LENGTH = 3000
+
+    craft = models.ForeignKey(Craft, on_delete=models.CASCADE, related_name="stories")
+    # a story is personal, so it goes when the account goes (unlike crafts)
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="craft_stories",
+    )
+    # max_length alone on a TextField only limits the form widget; the validator
+    # also makes full_clean() (and so the admin and every model form) check it
+    text = models.TextField(max_length=MAX_LENGTH, validators=[MaxLengthValidator(MAX_LENGTH)])
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    is_hidden = models.BooleanField(default=False)
+    hidden_reason = models.TextField(blank=True)
+
+    # Only checks the story itself. Stories are only shown on the craft page for now,
+    # and that page already filters the craft with Craft.objects.visible_to().
+    objects = VisibleToQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["created_at", "id"]
+        verbose_name_plural = "craft stories"
+        constraints = [
+            # also counts hidden stories: the author edits a hidden story, not writes a second one
+            models.UniqueConstraint(
+                fields=["craft", "author"],
+                name="one_story_per_user_per_craft",
+                violation_error_message="You already wrote a story about this craft.",
+            ),
+        ]
+
+    def __str__(self):
+        # the admin and reports already say "Story:"
+        return f"{self.author} on {self.craft}"
 
 def photo_upload_path(instance, filename):
     """crafts/<craft id>/<random>.<ext>, so every upload gets a new unique name."""
