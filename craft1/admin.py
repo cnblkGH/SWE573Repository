@@ -1,6 +1,7 @@
 from django.contrib import admin
+from django.utils.html import format_html
 
-from .models import Category, Craft, CraftPart, Material, Photo, Source
+from .models import Category, Color, Craft, CraftPart, Material, Photo, Source
 
 
 class CraftPartInline(admin.TabularInline):
@@ -25,9 +26,9 @@ class SourceInline(admin.TabularInline):
 @admin.register(Craft)
 class CraftAdmin(admin.ModelAdmin):
     list_display = ["name", "category", "country", "author", "is_hidden", "created_at"]
-    list_filter = ["is_hidden", "category", "country", "location_precision"]
+    list_filter = ["is_hidden", "category", "colors", "country", "location_precision"]
     search_fields = ["name", "culture", "maker_name", "technique"]
-    filter_horizontal = ["materials"]
+    filter_horizontal = ["materials", "colors"]
     readonly_fields = ["created_at", "updated_at"]
     inlines = [CraftPartInline, PhotoInline, SourceInline]
     fieldsets = [
@@ -48,7 +49,7 @@ class CraftAdmin(admin.ModelAdmin):
                 ]
             },
         ),
-        ("Details", {"fields": ["size", "year_made", "attributes"]}),
+        ("Details", {"fields": ["size", "year_made", "colors", "attributes"]}),
         ("Moderation", {"fields": ["is_hidden", "hidden_reason"]}),
         ("Dates", {"fields": ["created_at", "updated_at"]}),
     ]
@@ -73,3 +74,18 @@ class CategoryAdmin(admin.ModelAdmin):
 class MaterialAdmin(admin.ModelAdmin):
     list_display = ["name"]
     search_fields = ["name"]
+
+
+@admin.register(Color)
+class ColorAdmin(admin.ModelAdmin):
+    list_display = ["name", "swatch", "hex", "order"]
+    list_editable = ["order"]
+    search_fields = ["name"]
+
+    @admin.display(description="Colour")
+    def swatch(self, obj):
+        return format_html(
+            '<span style="display:inline-block;width:1.5em;height:1.5em;'
+            'border:1px solid #999;background:{}"></span>',
+            obj.hex,
+        )
