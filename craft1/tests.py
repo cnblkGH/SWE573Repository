@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 
-from .models import Category, Color, Craft, CraftPart, Material, Source
+from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Source
 
 
 class CraftTestBase(TestCase):
@@ -253,3 +253,44 @@ class ColorTests(CraftTestBase):
         craft.colors.add(Color.objects.get(name="Red"))
         craft.delete()
         self.assertTrue(Color.objects.filter(name="Red").exists())
+
+
+class CraftStoryTests(CraftTestBase):
+    def setUp(self):
+        super().setUp()
+        self.craft = self.make_craft()
+
+    def write(self, author, **extra):
+        return CraftStory.objects.create(
+            craft=self.craft, author=author, text="A story", **extra
+        )
+
+    def test_one_story_per_user_per_craft(self):
+        self.write(self.other)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            self.write(self.other)
+
+    def test_different_users_can_write_about_the_same_craft(self):
+        self.write(self.owner)
+        self.write(self.other)
+        self.assertEqual(self.craft.stories.count(), 2)
+
+    def test_hidden_story_is_only_visible_to_its_author_and_staff(self):
+        self.write(self.owner, is_hidden=True, hidden_reason="Off topic")
+        self.assertEqual(CraftStory.objects.visible_to(None).count(), 0)
+        self.assertEqual(CraftStory.objects.visible_to(self.other).count(), 0)
+        self.assertEqual(CraftStory.objects.visible_to(self.owner).count(), 1)
+        self.assertEqual(CraftStory.objects.visible_to(self.staff).count(), 1)
+
+    def test_deleting_the_author_deletes_their_stories(self):
+        self.write(self.other)
+        self.other.delete()
+        self.assertEqual(CraftStory.objects.count(), 0)
+
+    def test_too_long_story_gives_a_form_error(self):
+        story = CraftStory(
+            craft=self.craft, author=self.other, text="x" * (CraftStory.MAX_LENGTH + 1)
+        )
+        with self.assertRaises(ValidationError) as context:
+            story.full_clean()
+        self.assertIn("text", context.exception.message_dict)

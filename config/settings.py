@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django_countries',
     'craft1',
+    'moderation',
 ]
 
 MIDDLEWARE = [

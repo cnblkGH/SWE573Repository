@@ -35,7 +35,7 @@ How an AI assistant was used during development, and what I changed before using
 - **The reason the AI gave for adding `alt_text`.** It said the US-06 acceptance criteria require alt text but that is incorrect. US-06 is about showing the contributor and sources, and alt text isn't in any of the docs. I added the field anyway, for accessibility, but not because of US-06. 
 - **Its suggestion to add a case-insensitive check to the form later.** Not needed: the database constraint covers it, in the admin as well ("Changed").
 
-### Added myself (not asked from the AI)
+### Added
 
 - `config/settings.py`: `django_countries` in `INSTALLED_APPS`, `MEDIA_URL` and `MEDIA_ROOT`.
 - `config/urls.py`: serving uploaded photos when `DEBUG` is on.
@@ -78,7 +78,7 @@ Notes from the admin check:
 | The comments | Rewrote the comment examples to match this project ("Knots per cm²", "steel blade and a walnut handle") and added why `distinct()` is needed. |
 
 
-### Added myself (not asked from the AI)
+### Added
 
 - `craft1/tests.py`: 13 new tests (27 in total).
   - Attribute validation: valid and empty attributes, a list, a number value, a nested object, an empty name or value, too long, too many.
@@ -116,7 +116,7 @@ Notes from the admin check:
 
 
 
-### Added myself (not asked from the AI)
+### Added
 
 - `colors` in the craft list's filter sidebar in the admin. Neither I nor the AI thought of it at first; I noticed it was missing during the admin check.
 - `craft1/tests.py`: 7 new tests (34 in total).
@@ -129,11 +129,64 @@ Notes from the admin check:
 
 ### Checked by
 
-- [ ] `python manage.py makemigrations craft1` (0004), add the seed (0005), then `migrate`
-- [ ] `python manage.py test craft1`: all tests pass
-- [ ] Admin: the colour list shows 14 swatches in order; a craft saved with no colours and with several; adding "red" when "Red" exists; a hex like `#FF0000` or `red` shows the form error
+- [x] `python manage.py makemigrations craft1` (0004), add the seed (0005), then `migrate`
+- [x] `python manage.py test craft1`: all tests pass
+- [x] Admin: the colour list shows 14 swatches in order; a craft saved with no colours and with several; adding "red" when "Red" exists; a hex like `#FF0000` or `red` shows the form error
 
 
 ### Note
 
 - While using AI to generate the main components of the code and then reviewing and applying it speeds up the development process significantly, this can be even further improved by better prompting and using either the same agent or a different one to review the output itself. 
+
+## Entry 4: stories and reports (#19)
+
+- **Issue / branch:** #19 / `19-stories-reports`
+- **Asked for:** `CraftStory` in craft1 (fields, one story per user per craft, `visible_to()` with the same rule as crafts) and `Report` in a new `moderation` app (craft or story, reason, status, exactly one target, one open report per user per target, a `target` property), plus the admin for both. This time I put the constraints in the prompt, since they were the hard part, and compared the AI's version with what I had planned.
+- **AI output:** [ai-log/04-stories-reports-raw.md](ai-log/04-stories-reports-raw.md): the story model and queryset, complete `models.py` and `admin.py` for moderation, and notes.
+
+### Used as is
+
+- The constraints, which match my plan:
+  - The check constraint for exactly one target.
+  - The two conditional unique constraints for one open report per user per craft or story.
+  - The extra `craft__isnull=False` / `story__isnull=False` in their conditions. They aren't needed for correctness, since PostgreSQL never treats two NULLs as equal, but they make the intent clear and keep the indexes small.
+- `Report`: fields, choices, the `target` property and `clean()`, the `related_name="reports_made"` for the reporter (so it isn't confused with `craft.reports`), and the whole `ReportAdmin` including `select_related`.
+- `CraftStory`'s fields and its admin.
+- Two decisions from the AI's notes:
+  - The one-story rule also counts hidden stories, so the author edits a hidden story instead of writing a second one.
+  - `CraftStory.visible_to()` only looks at the story itself. That's enough while stories are only shown on the craft page, which already hides hidden crafts. Both are written as comments in the code.
+
+### Changed
+
+| What | Why |
+| --- | --- |
+| A separate `CraftStoryQuerySet` that copied `CraftQuerySet.visible_to()` | Moved the rule into one `VisibleToQuerySet` base class. `CraftQuerySet` extends it (and keeps `with_material()`); stories use it directly. Same rule in one place. The AI's own note suggested this as an option. |
+| `CraftStory.__str__` was `"Story by {author} on {craft}"` | Changed to `"{author} on {craft}"`, because the report admin already writes "Story: ..." in front of it. Same lesson as `Photo.__str__` in entry 1. |
+| No length limit on the story text | Added `MAX_LENGTH = 3000`. `max_length` on a `TextField` only limits the form widget, so I also added a `MaxLengthValidator`, which makes `full_clean()` (and the admin) check it. I found this out when writing the test for it. |
+| No readable messages on the unique constraints | Added `violation_error_message`s ("You already wrote a story about this craft.", "You already reported this craft/story.") so forms show them as normal errors. |
+| The AI's note about my `CraftQuerySet` having no staff rule | Not true anymore, since I added it in entry 1. The two querysets now share one rule anyway. |
+
+
+### Added
+
+- The `moderation` app files that `startapp` would create (`__init__.py`, `apps.py`, `views.py`, `migrations/__init__.py`), and `moderation` in `INSTALLED_APPS`.
+- `craft1/tests.py`: 5 story tests (39 in total in craft1).
+  - One story per user per craft.
+  - Different users can write about the same craft.
+  - Hidden stories are visible only to the author and staff.
+  - Deleting the author deletes their stories.
+  - A too-long story gives a form error.
+- `moderation/tests.py`: 12 report tests.
+  - Targets: a craft, a story, both (rejected), neither (rejected, also as a form error).
+  - One open report: a second open report on the same craft or story is rejected; reporting again after the first is resolved is allowed; reporting a craft and its story is allowed; another user can report the same craft.
+  - Deleting: deleting the reporter deletes their reports; deleting a craft deletes its stories and the reports on both.
+- Ticked the "Checked by" boxes of entry 3, which had been left unticked in the #18 commit.
+
+### Checked by
+
+- [ ] `python manage.py makemigrations craft1 moderation`, then `migrate`
+- [ ] `python manage.py test`: all tests pass (craft1 and moderation)
+- [ ] Admin: write a story, try a second story on the same craft; report a craft and a story; try a second open report; resolve it and report again; check that the Reports list shows "Craft: ..." / "Story: ..."
+
+### Note 
+- In this entry, the changes and additions were done with another AI assistant. Although the result came much quicker and was accurate in the end, I feel more removed from the process. For the next entries, I will involve the AI more in the "understanding" process and less in the "implementation" process.

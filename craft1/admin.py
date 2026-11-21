@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import Category, Color, Craft, CraftPart, Material, Photo, Source
+from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Photo, Source
 
 
 class CraftPartInline(admin.TabularInline):
@@ -89,3 +89,13 @@ class ColorAdmin(admin.ModelAdmin):
             'border:1px solid #999;background:{}"></span>',
             obj.hex,
         )
+
+
+@admin.register(CraftStory)
+class CraftStoryAdmin(admin.ModelAdmin):
+    list_display = ["craft", "author", "is_hidden", "created_at"]
+    list_filter = ["is_hidden"]
+    search_fields = ["text", "author__username", "craft__name"]
+    autocomplete_fields = ["craft", "author"]
+    readonly_fields = ["created_at", "updated_at"]
+    fields = ["craft", "author", "text", "is_hidden", "hidden_reason", "created_at", "updated_at"]
