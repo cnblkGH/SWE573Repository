@@ -1,14 +1,125 @@
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
+/* Indigenous Crafts Showcase styles. Loaded after Bootstrap.
+   Colours and fonts are explained in Documents/StyleGuide.md. */
+
+/* ---------- Palette and fonts ---------- */
+
+:root {
+    --craft-brown: #6b4226;        /* header, buttons, links */
+    --craft-brown-rgb: 107, 66, 38;
+    --craft-brown-dark: #4f3019;   /* hover / active */
+    --craft-terracotta: #9a3f1c;   /* accent */
+    --craft-gold: #f2c46d;         /* focus outline on the brown header */
+    --craft-cream: #faf6f0;        /* page background */
+    --craft-sand: #f1e7da;         /* cards, footer, tags */
+    --craft-ink: #2b2118;          /* text */
+    --craft-ink-rgb: 43, 33, 24;
+    --craft-muted: #6e6259;        /* secondary text */
+
+    --craft-font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --craft-font-heading: Georgia, "Times New Roman", serif;
+
+    /* Bootstrap's variables pointing at ours */
+    --bs-primary: var(--craft-brown);
+    --bs-primary-rgb: var(--craft-brown-rgb);
+    --bs-link-color: var(--craft-brown);
+    --bs-link-color-rgb: var(--craft-brown-rgb);
+    --bs-link-hover-color: var(--craft-terracotta);
+    --bs-body-bg: var(--craft-cream);
+    --bs-body-color: var(--craft-ink);
+    --bs-body-color-rgb: var(--craft-ink-rgb);
+    --bs-body-font-family: var(--craft-font-body);
+    --bs-secondary-color: var(--craft-muted);
 }
 
-header {
-    padding: 10px 20px;
-    background: #6b4226;
-    color: white;
+/* --bs-primary doesn't reach the buttons, they have their own variables */
+.btn-primary {
+    --bs-btn-bg: var(--craft-brown);
+    --bs-btn-border-color: var(--craft-brown);
+    --bs-btn-hover-bg: var(--craft-brown-dark);
+    --bs-btn-hover-border-color: var(--craft-brown-dark);
+    --bs-btn-active-bg: var(--craft-brown-dark);
+    --bs-btn-active-border-color: var(--craft-brown-dark);
+    --bs-btn-disabled-bg: var(--craft-brown);
+    --bs-btn-disabled-border-color: var(--craft-brown);
 }
+
+h1, h2, h3, .navbar-brand {
+    font-family: var(--craft-font-heading);
+}
+
+/* ---------- Accessibility ---------- */
+
+/* the skip link only shows when it gets keyboard focus */
+.skip-link:focus {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 2000;
+    padding: 0.5rem 1rem;
+    background: var(--craft-cream);
+    color: var(--craft-ink);
+}
+
+/* a clearly visible focus outline, also on the brown header */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--craft-gold);
+    outline-offset: 2px;
+}
+
+/* ---------- Layout ---------- */
 
 #map {
-    height: calc(100vh - 70px);
+    /* fills <main> (flex), but never gets too small on short screens */
+    min-height: 400px;
+}
+
+.site-footer {
+    background: var(--craft-sand);
+    color: var(--craft-muted);
+}
+
+/* ---------- Shared pieces (used from #21 on) ---------- */
+
+/* a craft in lists and search results */
+.craft-card {
+    background: var(--craft-sand);
+    border: 1px solid rgba(var(--craft-brown-rgb), 0.2);
+}
+
+.craft-card .card-title {
+    font-family: var(--craft-font-heading);
+}
+
+/* a colour swatch: <span class="swatch" style="background: #d32f2f"></span> */
+.swatch {
+    display: inline-block;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1px solid var(--craft-muted);
+    border-radius: 50%;
+    vertical-align: middle;
+}
+
+/* multicolour has no single hex, so it gets a gradient */
+.swatch-multicolour {
+    background: conic-gradient(#d32f2f, #fbc02d, #388e3c, #1976d2, #7b1fa2, #d32f2f) !important;
+}
+
+/* a material or tool shown as a small tag */
+.material-tag {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 1rem;
+    background: var(--craft-sand);
+    color: var(--craft-ink);
+    font-size: 0.875rem;
+}
+
+/* shown to the owner of a hidden craft or story */
+.hidden-banner {
+    border-left: 4px solid var(--craft-terracotta);
 }

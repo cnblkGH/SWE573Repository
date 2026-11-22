@@ -53,6 +53,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django_countries',
+    'crispy_forms',
+    'crispy_bootstrap5',
     'craft1',
     'moderation',
 ]
@@ -72,7 +74,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -150,3 +152,8 @@ MAILERS = {
 }
 
 SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+
+
+# Forms rendered as Bootstrap forms with {{ form|crispy }} (TD-09)
+CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap5'
+CRISPY_TEMPLATE_PACK = 'bootstrap5'

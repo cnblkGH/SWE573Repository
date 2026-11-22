@@ -1,18 +1,15 @@
-{% load static %}
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <title>Indigenous Crafts Showcase</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="{% static 'craft1/style.css' %}">
-</head>
-<body>
-    <header>
-        <h1>Indigenous Crafts Showcase</h1>
-    </header>
-    <div id="map"></div>
+{% extends "base.html" %}
 
+{% block extra_head %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+    <h1 class="visually-hidden">Crafts on the map</h1>
+    <div id="map" class="flex-grow-1"></div>
+{% endblock %}
+
+{% block extra_js %}
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         var map = L.map('map').setView([20, 0], 2);
@@ -20,5 +17,4 @@
             attribution: '&copy; OpenStreetMap contributors'
         }).addTo(map);
     </script>
-</body>
-</html>
+{% endblock %}

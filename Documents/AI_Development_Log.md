@@ -88,9 +88,9 @@ Notes from the admin check:
 
 ### Checked by
 
-- [ ] `python manage.py makemigrations craft1` (0003), then `migrate`
-- [ ] `python manage.py test craft1`: all tests pass
-- [ ] Admin: a craft with two parts (each with materials) and attributes; trying "Handle" and "handle" on the same craft; save attributes as a list or with a number value and check the error is shown in the form
+- [x] `python manage.py makemigrations craft1` (0003), then `migrate`
+- [x] `python manage.py test craft1`: all tests pass
+- [x] Admin: a craft with two parts (each with materials) and attributes; trying "Handle" and "handle" on the same craft; save attributes as a list or with a number value and check the error is shown in the form
 
 ## Entry 3: colours (#18)
 
@@ -184,9 +184,50 @@ Notes from the admin check:
 
 ### Checked by
 
-- [ ] `python manage.py makemigrations craft1 moderation`, then `migrate`
-- [ ] `python manage.py test`: all tests pass (craft1 and moderation)
-- [ ] Admin: write a story, try a second story on the same craft; report a craft and a story; try a second open report; resolve it and report again; check that the Reports list shows "Craft: ..." / "Story: ..."
+- [x] `python manage.py makemigrations craft1 moderation`, then `migrate`
+- [x] `python manage.py test`: all tests pass (craft1 and moderation)
+- [x] Admin: write a story, try a second story on the same craft; report a craft and a story; try a second open report; resolve it and report again; check that the Reports list shows "Craft: ..." / "Story: ..."
 
 ### Note 
-- In this entry, the changes and additions were done with another AI assistant. Although the result came much quicker and was accurate in the end, I feel more removed from the process. For the next entries, I will involve the AI more in the "understanding" process and less in the "implementation" process.
+- In this entry, the changes and additions were done with another AI assistant and the admin check by me. Although the result came much quicker and was accurate in the end, I was more removed from the process. For the next entries, I will involve the AI more in the "understanding" process and less in the "implementation" process.
+
+## Entry 5: frontend base (#20)
+
+- **Issue / branch:** #20 / `20-frontend-base`
+- **How the AI was used:** throughout the issue, in small steps instead of one big block of code. It explained what #20 needs (base template, Bootstrap from a CDN, theming, crispy-forms, layout, accessibility, testing), and while building I went back to it for short snippets and checks (the navbar, colour overrides, contrast, focus styles, placeholders, the map layout).
+- **AI output:** [ai-log/05-frontend-base-explanation.md](ai-log/05-frontend-base-explanation.md): the explanations (part 1) and the snippets (part 2).
+
+### Key points from the explanations
+
+- A base template has three layers: the head (charset, **viewport tag**, title, Bootstrap CSS then our CSS), the page frame (header, messages, `main`, footer) and the scripts at the end. Pages change it only through a few blocks: `title`, `extra_head`, `content`, `extra_js`.
+- My old `home.html` had **no viewport tag** (phones would show a shrunk desktop page, against NFR-01) and **no `lang`**.
+- `base.html` goes in a project-level `templates/` folder, because every app extends it.
+- **Subresource Integrity:** the `integrity` hash makes the browser refuse a CDN file that was changed. It only matches one exact version, so the version is pinned and the hash is copied from getbootstrap.com, not from memory.
+- Bootstrap 5.3 can be themed with CSS variables, but **`--bs-primary` doesn't recolour `.btn-primary`**: buttons have their own variables, including active and disabled states.
+- Contrast: AA needs 4.5:1 for normal text and 3:1 for large text and outlines. Check the pairs that are actually used together.
+- The map's `calc(100vh - 70px)` was a guess that breaks with a different header. A flex column layout (`min-vh-100`, `flex-grow-1`) needs no number; a `min-height` keeps the map usable on short screens.
+- Accessibility basics belong in the base template: `lang`, a skip link, landmarks, labels on inputs (not just placeholders), `aria-label` on icon buttons, visible `:focus-visible`, `role="alert"` on messages, one `h1` per page.
+- crispy-forms only needs setting up now; it renders forms with labels and errors from #25 on.
+- Templates are tested with the test client (`assertTemplateUsed`, `assertContains`); the look itself is checked by hand (phone width, axe).
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `templates/base.html` | New. `lang="en"`, viewport tag, the four blocks, **Bootstrap 5.3.9** CSS and bundle JS from jsDelivr with `integrity` hashes, a skip link, a navbar that collapses below 992 px, a search box with a hidden label (submits `q` to the home page until #23), "Add craft" and "Log in" as disabled placeholders (#25, #24), messages as Bootstrap alerts (`error` → `danger`), `<main id="content">`, footer. |
+| `craft1/templates/craft1/home.html` | Extends `base.html`. Leaflet only in `extra_head` / `extra_js`, the map fills `main` with `flex-grow-1`, a visually hidden `h1`. |
+| `craft1/static/craft1/style.css` | Rewritten. The palette as CSS variables (brown, dark brown, terracotta, gold for focus, cream, sand, ink, muted), Bootstrap's body, link and primary variables pointing at it, `.btn-primary` overridden for all states. System font stack, Georgia for headings. Skip link and gold `:focus-visible` outline. Map `min-height: 400px`. Shared pieces for later pages: craft card, colour swatch (Multicolour as a colour wheel), material tag, hidden banner. |
+| `config/settings.py` | `TEMPLATES["DIRS"]` with `templates/`; `crispy_forms` and `crispy_bootstrap5` in `INSTALLED_APPS`; `CRISPY_ALLOWED_TEMPLATE_PACKS` and `CRISPY_TEMPLATE_PACK`. |
+| `craft1/tests.py` | 4 home page tests (43 in craft1): both templates used; `lang`, viewport tag, skip link, `main`, search label present; Bootstrap 5.3.9 with two integrity hashes; text typed into the search box is escaped. |
+| `Documents/StyleGuide.md` | New. Palette with an AA contrast table (all pairs pass, lowest 5.3:1), fonts, layout, shared pieces, accessibility rules. |
+| Issue #20 | TD-09 (Bootstrap 5 from a CDN) written there; it goes into the final SRS. |
+
+### Checked by
+
+- [ ] `pip install django-crispy-forms crispy-bootstrap5`, then update requirements.txt
+- [ ] `python manage.py test`: all tests pass
+- [ ] The home page looks right: brown header, map filling the rest, footer at the bottom
+- [ ] Phone width (browser device toolbar): the menu button appears and opens the menu, nothing scrolls sideways
+- [ ] Keyboard: Tab shows the skip link first, focus is visible everywhere
+- [ ] The browser console shows no errors (a wrong integrity hash would show here)
+- [ ] axe browser extension on the home page: no serious issues
