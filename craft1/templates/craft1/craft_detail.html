@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}{{ craft.name }} · Indigenous Crafts Showcase{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    {% if craft.is_hidden %}
+        <div class="alert alert-warning hidden-banner" role="alert">
+            <strong>Hidden by admin.</strong> Only the person who added it and staff can see this craft.
+            {% if craft.hidden_reason %}Reason: {{ craft.hidden_reason }}{% endif %}
+        </div>
+    {% endif %}
+
+    {# ---------- title and buttons ---------- #}
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h1 class="mb-1">{{ craft.name }}</h1>
+            <p class="text-body-secondary mb-0">{{ craft.category }} · {{ craft.country.name }}</p>
+        </div>
+        {# placeholders: edit / delete (#25), report (#28) #}
+        <div class="d-flex gap-2">
+            {% if is_owner %}
+                <button type="button" class="btn btn-outline-primary" disabled>Edit</button>
+                <button type="button" class="btn btn-outline-primary" disabled>Delete</button>
+            {% elif user.is_authenticated %}
+                <button type="button" class="btn btn-outline-primary" disabled>Report</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        {# ---------- photos ---------- #}
+        <div class="col-lg-7">
+            {% if main_photo %}
+                <figure class="mb-2">
+                    <img id="main-photo" class="img-fluid rounded craft-main-photo"
+                         src="{{ main_photo.image.url }}" alt="{{ main_photo.alt_text }}">
+                    {% if main_photo.caption %}
+                        <figcaption id="main-caption" class="small text-body-secondary mt-1">{{ main_photo.caption }}</figcaption>
+                    {% endif %}
+                </figure>
+                {% if photos|length > 1 %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for photo in photos %}
+                            <button type="button" class="photo-thumb p-0 border-0 bg-transparent"
+                                    aria-label="Show photo {{ forloop.counter }}"
+                                    data-src="{{ photo.image.url }}" data-alt="{{ photo.alt_text }}">
+                                <img src="{{ photo.image.url }}" alt="" class="rounded">
+                            </button>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <p class="text-body-secondary">No photos yet.</p>
+            {% endif %}
+        </div>
+
+        {# ---------- map and key facts ---------- #}
+        <div class="col-lg-5">
+            <div id="craft-map" class="craft-map rounded mb-2"></div>
+            {% if location.precision == "region" %}
+                <p class="small text-body-secondary">Region: {{ location.region_name|default:"not named" }} (the exact location is not shown)</p>
+            {% endif %}
+
+            <dl class="row craft-facts mb-0">
+                {% if craft.maker_name %}
+                    <dt class="col-sm-4">Maker</dt><dd class="col-sm-8">{{ craft.maker_name }}</dd>
+                {% endif %}
+                <dt class="col-sm-4">Added by</dt>
+                <dd class="col-sm-8">{{ craft.author.username|default:"deleted user" }} · {{ craft.created_at|date:"j F Y" }}</dd>
+                {% if craft.technique %}
+                    <dt class="col-sm-4">Technique</dt><dd class="col-sm-8">{{ craft.technique }}</dd>
+                {% endif %}
+                {% if craft.tools %}
+                    <dt class="col-sm-4">Tools</dt><dd class="col-sm-8">{{ craft.tools }}</dd>
+                {% endif %}
+                {% if craft.size %}
+                    <dt class="col-sm-4">Size</dt><dd class="col-sm-8">{{ craft.size }}</dd>
+                {% endif %}
+                {% if craft.year_made %}
+                    <dt class="col-sm-4">Year made</dt><dd class="col-sm-8">around {{ craft.year_made }}</dd>
+                {% endif %}
+            </dl>
+        </div>
+    </div>
+
+    {# ---------- materials, parts, colours, attributes ---------- #}
+    <div class="row g-4 mt-1">
+        <div class="col-md-6">
+            <h2 class="h4">Materials</h2>
+            <p>
+                {% for material in craft.materials.all %}
+                    <span class="material-tag">{{ material }}</span>
+                {% endfor %}
+            </p>
+            {% with parts=craft.parts.all %}
+                {% if parts %}
+                    <h3 class="h6">Parts</h3>
+                    <ul class="list-unstyled">
+                        {% for part in parts %}
+                            <li class="mb-1">
+                                <strong>{{ part.name }}:</strong>
+                                {% for material in part.materials.all %}
+                                    <span class="material-tag">{{ material }}</span>
+                                {% endfor %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endwith %}
+
+            {% with colors=craft.colors.all %}
+                {% if colors %}
+                    <h2 class="h4">Colours</h2>
+                    <ul class="list-inline">
+                        {% for color in colors %}
+                            <li class="list-inline-item me-3">
+                                {# hex is safe in style: the check constraint only allows #rrggbb #}
+                                <span class="swatch{% if color.name == 'Multicolour' %} swatch-multicolour{% endif %}"
+                                      style="background: {{ color.hex }}"></span>
+                                {{ color.name }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        {% if craft.attributes %}
+            <div class="col-md-6">
+                <h2 class="h4">Details</h2>
+                <table class="table table-sm">
+                    {% for name, value in craft.attributes.items %}
+                        <tr><th scope="row">{{ name }}</th><td>{{ value }}</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        {% endif %}
+    </div>
+
+    {# ---------- the long texts ---------- #}
+    <section class="mt-4">
+        <h2 class="h4">About</h2>
+        <p>{{ craft.description|linebreaksbr }}</p>
+
+        <h2 class="h4">How it was made</h2>
+        <p>{{ craft.how_made|linebreaksbr }}</p>
+
+        <h2 class="h4">Culture and community</h2>
+        <p>{{ craft.culture|linebreaksbr }}</p>
+    </section>
+
+    {% with sources=craft.sources.all %}
+        {% if sources %}
+            <section class="mt-4">
+                <h2 class="h4">Sources</h2>
+                <ul>
+                    {% for source in sources %}
+                        <li>
+                            {% if source.url %}
+                                <a href="{{ source.url }}" rel="nofollow noopener">{{ source.description|default:source.url }}</a>
+                            {% else %}
+                                {{ source.description }}
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+    {% endwith %}
+
+    {# ---------- stories ---------- #}
+    <section class="mt-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="h4 mb-0">Stories</h2>
+            {% if user.is_authenticated %}
+                {# placeholder until #27 #}
+                <button type="button" class="btn btn-sm btn-outline-primary" disabled>Write a story</button>
+            {% endif %}
+        </div>
+        {% for story in stories %}
+            <article class="card craft-card mt-3">
+                <div class="card-body">
+                    <p class="card-text">{{ story.text|linebreaksbr }}</p>
+                    <p class="small text-body-secondary mb-0">{{ story.author.username }} · {{ story.created_at|date:"j F Y" }}</p>
+                </div>
+            </article>
+        {% empty %}
+            <p class="text-body-secondary mt-2">No stories yet.</p>
+        {% endfor %}
+    </section>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ location|json_script:"craft-location" }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const loc = JSON.parse(document.getElementById("craft-location").textContent);
+        const isRegion = loc.precision === "region";
+        const map = L.map("craft-map").setView([loc.latitude, loc.longitude], isRegion ? 9 : 12);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors",
+        }).addTo(map);
+        if (isRegion) {
+            L.circle([loc.latitude, loc.longitude], { radius: 8000 }).addTo(map);
+        } else {
+            L.marker([loc.latitude, loc.longitude]).addTo(map);
+        }
+
+        // thumbnails switch the main photo
+        document.querySelectorAll(".photo-thumb").forEach((button) => {
+            button.addEventListener("click", () => {
+                const main = document.getElementById("main-photo");
+                main.src = button.dataset.src;
+                main.alt = button.dataset.alt;
+            });
+        });
+    </script>
+{% endblock %}

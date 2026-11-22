@@ -123,3 +123,26 @@ textarea:focus-visible {
 .hidden-banner {
     border-left: 4px solid var(--craft-terracotta);
 }
+
+/* ---------- Craft page (#21) ---------- */
+
+.craft-main-photo {
+    width: 100%;
+    max-height: 480px;
+    object-fit: contain;
+    background: var(--craft-sand);
+}
+
+.photo-thumb img {
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+}
+
+.craft-map {
+    height: 250px;
+}
+
+.craft-facts dt {
+    font-weight: 600;
+}

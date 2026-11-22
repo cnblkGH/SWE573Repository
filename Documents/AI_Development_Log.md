@@ -224,10 +224,47 @@ Notes from the admin check:
 
 ### Checked by
 
-- [ ] `pip install django-crispy-forms crispy-bootstrap5`, then update requirements.txt
+- [x] `pip install django-crispy-forms crispy-bootstrap5`, then update requirements.txt
+- [x] `python manage.py test`: all tests pass
+- [x] The home page looks right: brown header, map filling the rest, footer at the bottom
+- [x] Phone width (browser device toolbar): the menu button appears and opens the menu, nothing scrolls sideways
+- [x] Keyboard: Tab shows the skip link first, focus is visible everywhere
+- [x] The browser console shows no errors (a wrong integrity hash would show here)
+- [x] axe browser extension on the home page: no serious issues
+
+## Entry 6: craft page (#21)
+
+- **Issue / branch:** #21 / `21-craft-page`
+- **How the AI was used:** throughout the issue, in small steps. First an explanation of how a detail page, its permissions, its queries and its tests should be structured; then short snippets while building (the view, the map script, the photo switcher, attributes and colours in the template, counting queries in a test).
+- **AI output:** [ai-log/06-craft-page-explanation.md](ai-log/06-craft-page-explanation.md)
+
+### Key points from the explanations
+
+- A detail page is a URL with `<int:pk>`, a view with `get_object_or_404()` and a template. `get_absolute_url()` on the model lets every other page link to it.
+- Hidden crafts: fetch through `Craft.objects.visible_to(request.user)`, so a hidden craft is a **404** for everyone but its owner and staff. A 404 is better than a 403, which would confirm the craft exists.
+- **N+1 queries:** looping over relations in the template runs a query per relation, and per part for its materials. `select_related` (foreign keys from the craft) and `prefetch_related` (everything with several rows) keep the number of queries fixed, which can be tested by comparing a small craft with a big one.
+- Privacy: only `public_location()` may reach the page, never `latitude` / `longitude`, not even in hidden fields, since "View source" shows everything. `json_script` passes it to JavaScript safely.
+- Region-only crafts get a circle and the region name on the map, exact ones a marker.
+- Leave out empty fields; `linebreaksbr` for user text; `rel="nofollow noopener"` on user-typed links.
+- Accessibility: the craft name is the one `h1`, sections are `h2`, thumbnails are buttons with a label, swatches always with the colour's name, and the map never holds information that isn't also in the text.
+- Tests should check rules, not HTML details: 200 / 404 for the different users, the exact point missing from the HTML, the query count, the deleted-user case.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/views.py` | `craft_detail`: loads through `visible_to()` with `select_related` / `prefetch_related`, 404 if missing or hidden; passes `public_location()`, the photos, the stories and whether the viewer is the owner. |
+| `craft1/urls.py` | `crafts/<int:pk>/` as `craft_detail`. |
+| `craft1/models.py` | `Craft.get_absolute_url()` (no migration needed). |
+| `craft1/templates/craft1/craft_detail.html` | New, following wireframe 2: hidden banner; name, category, country; Edit / Delete (owner) or Report (logged in) as disabled placeholders; main photo with caption and thumbnail buttons; small map (marker or circle) from `json_script`; facts (maker, added by or "deleted user", date, technique, tools, size, year); materials and parts as tags; colour swatches with names; attributes table; description, how it was made, culture; sources; stories with author and date, and a "Write a story" placeholder. Empty fields are left out. |
+| `craft1/static/craft1/style.css` | Main photo, thumbnails, map height, facts list. |
+| `craft1/tests.py` | 9 craft page tests (52 in craft1): details shown, URL, missing → 404, hidden → 404 for visitors and other users, banner for owner and staff, region-only never contains the exact point, deleted user, Edit vs Report buttons, query count fixed. |
+
+### Checked by
+
 - [ ] `python manage.py test`: all tests pass
-- [ ] The home page looks right: brown header, map filling the rest, footer at the bottom
-- [ ] Phone width (browser device toolbar): the menu button appears and opens the menu, nothing scrolls sideways
-- [ ] Keyboard: Tab shows the skip link first, focus is visible everywhere
-- [ ] The browser console shows no errors (a wrong integrity hash would show here)
-- [ ] axe browser extension on the home page: no serious issues
+- [ ] A craft in the admin with photos, materials, a part, colours (incl. Multicolour), attributes, sources and a story: its page shows all of them, and "View on site" in the admin opens it
+- [ ] A region-only craft: circle and region name on the map; "View source" doesn't contain its exact coordinates
+- [ ] Hidden craft: 404 in a private window, banner when logged in as its owner
+- [ ] Hidden story: not shown in a private window
+- [ ] Phone width, keyboard (thumbnails), console without errors, axe without serious issues
