@@ -1,6 +1,7 @@
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, render
 
-from .models import Craft
+from .models import Craft, CraftStory
 
 
 def home(request):
@@ -18,7 +19,12 @@ def craft_detail(request, pk):
             "parts__materials",
             "colors",
             "sources",
-            "stories__author",
+            # stories have their own is_hidden, so they need the same visible_to() rule
+            Prefetch(
+                "stories",
+                queryset=CraftStory.objects.visible_to(request.user).select_related("author"),
+                to_attr="visible_stories",
+            ),
         )
     )
     craft = get_object_or_404(crafts, pk=pk)
@@ -30,6 +36,6 @@ def craft_detail(request, pk):
         "location": craft.public_location(),
         "main_photo": photos[0] if photos else None,
         "photos": photos,
-        "stories": craft.stories.all(),
+        "stories": craft.visible_stories,
         "is_owner": is_owner,
     })

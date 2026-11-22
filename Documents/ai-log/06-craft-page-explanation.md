@@ -183,3 +183,52 @@ def count_queries(self, url):
 ```
 
 Compare the count for a craft with one photo and one part with a craft with several of each; they should be equal.
+
+# Part 3: the hidden story bug
+
+## 14. Why the hidden story shows
+
+The craft itself goes through `visible_to()`, but the stories don't. `prefetch_related("stories__author")` loads **all** of the craft's stories, and the view passes `craft.stories.all()` to the template, which (because of the prefetch) is exactly that full list. Nothing between the database and the template checks `is_hidden` for stories.
+
+The tests didn't catch it because none of them creates a hidden story. The issue's acceptance criteria had it ("Hidden stories are not shown to visitors or other users"), but no test was written for that line.
+
+## 15. Filtering a prefetch
+
+`prefetch_related()` takes either a name or a `Prefetch` object. A `Prefetch` lets you give the queryset used for the related rows, so the filter happens in the same single query:
+
+```python
+from django.db.models import Prefetch
+
+Prefetch(
+    "stories",
+    queryset=CraftStory.objects.visible_to(request.user).select_related("author"),
+    to_attr="visible_stories",
+)
+```
+
+- `queryset=` decides which stories are loaded: here the same `visible_to()` rule as for crafts, so the author and staff still see a hidden story and everyone else doesn't.
+- `select_related("author")` inside it replaces the old `stories__author` prefetch.
+- `to_attr="visible_stories"` puts the result in a plain list on the craft (`craft.visible_stories`). Without it, the filtered result would be stored under `craft.stories.all()`, which looks like "all stories" to anyone reading the template later. A separate name makes it obvious that this list is filtered.
+
+Then pass `craft.visible_stories` to the template instead of `craft.stories.all()`.
+
+The number of queries doesn't change: it's still one query for the stories.
+
+## 16. Showing the author that their story is hidden
+
+The author (and staff) still see a hidden story, so mark it, like the craft's banner: a small "Hidden by admin" note on that story, with the reason. Otherwise the author has no idea why others can't see it.
+
+## 17. Tests for it
+
+One test per rule, with a hidden story created in `setUp()`:
+- a visitor doesn't see its text
+- another logged-in user doesn't see it
+- its author sees it, with the "hidden" note
+- staff see it
+
+Keep the existing query count test: it now also checks that the filtered prefetch is still one query.
+
+## 18. Looking for the same mistake elsewhere
+
+Anywhere a relation of a visible object is shown, ask whether the related rows have their own visibility. On this page, only stories do: photos, parts, sources and colours have no `is_hidden`. Reports will need the same thought later, but they're never shown on public pages.
+

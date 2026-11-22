@@ -186,6 +186,11 @@
         {% for story in stories %}
             <article class="card craft-card mt-3">
                 <div class="card-body">
+                    {% if story.is_hidden %}
+                        {# only the author and staff get here, see visible_to() #}
+                        <p class="small hidden-banner ps-2 mb-2"><strong>Hidden by admin.</strong>
+                            {% if story.hidden_reason %}Reason: {{ story.hidden_reason }}{% endif %}</p>
+                    {% endif %}
                     <p class="card-text">{{ story.text|linebreaksbr }}</p>
                     <p class="small text-body-secondary mb-0">{{ story.author.username }} · {{ story.created_at|date:"j F Y" }}</p>
                 </div>

@@ -260,11 +260,38 @@ Notes from the admin check:
 | `craft1/static/craft1/style.css` | Main photo, thumbnails, map height, facts list. |
 | `craft1/tests.py` | 9 craft page tests (52 in craft1): details shown, URL, missing → 404, hidden → 404 for visitors and other users, banner for owner and staff, region-only never contains the exact point, deleted user, Edit vs Report buttons, query count fixed. |
 
+### Bug found during the checks: hidden stories were shown
+
+After the first commit, the manual check "Hidden story: not shown in a private window" failed. A story marked as hidden in the admin still appeared on the craft page for a visitor.
+
+**Cause:** the craft went through `visible_to()`, but its stories didn't. `prefetch_related("stories__author")` loads every story of the craft, and the view passed `craft.stories.all()` to the template. The acceptance criteria said hidden stories must not be shown, but none of the 9 tests created a hidden story, so the tests passed.
+
+**Key points from the explanation** (part 3 of the AI output):
+- A `Prefetch("stories", queryset=CraftStory.objects.visible_to(request.user)...)` filters the related rows inside the same single query, so the query count stays fixed.
+- `to_attr="visible_stories"` stores the result under a name that makes clear the list is filtered, instead of hiding a filtered list behind `craft.stories.all()`.
+- The author and staff still see a hidden story, so it needs a "Hidden by admin" note, like the craft's banner.
+- Check other relations on the page for the same problem: only stories have their own `is_hidden`.
+
+**What was changed:**
+
+| File | What |
+| --- | --- |
+| `craft1/views.py` | Stories are prefetched with `Prefetch(..., queryset=CraftStory.objects.visible_to(request.user).select_related("author"), to_attr="visible_stories")`; the template gets `craft.visible_stories`. |
+| `craft1/templates/craft1/craft_detail.html` | A hidden story shows a "Hidden by admin" note with the reason (only its author and staff can see it). |
+| `craft1/tests.py` | 4 new tests (56 in craft1): a visitor sees only the visible story; another user (even the craft's owner) doesn't see the hidden one; its author sees it with the reason; staff see it. The query count test still passes with the filtered prefetch. |
+
+**Lesson:** every acceptance criterion should have a test before the first commit. I wrote tests for the craft's visibility but not for the stories', because I thought of stories as part of the craft.
+
 ### Checked by
 
-- [ ] `python manage.py test`: all tests pass
-- [ ] A craft in the admin with photos, materials, a part, colours (incl. Multicolour), attributes, sources and a story: its page shows all of them, and "View on site" in the admin opens it
-- [ ] A region-only craft: circle and region name on the map; "View source" doesn't contain its exact coordinates
-- [ ] Hidden craft: 404 in a private window, banner when logged in as its owner
-- [ ] Hidden story: not shown in a private window
-- [ ] Phone width, keyboard (thumbnails), console without errors, axe without serious issues
+- [x] `python manage.py test`: all tests pass (first commit)
+- [x] A craft in the admin with photos, materials, a part, colours (incl. Multicolour), attributes, sources and a story: its page shows all of them, and "View on site" in the admin opens it
+- [x] A region-only craft: circle and region name on the map; "View source" doesn't contain its exact coordinates
+- [x] Hidden craft: 404 in a private window, banner when logged in as its owner
+- [ ] ~~Hidden story: not shown in a private window~~: **failed**, see the bug section above
+- [x] Phone width, keyboard (thumbnails), console without errors, axe without serious issues
+
+After the fix:
+
+- [x] `python manage.py test`: all tests pass
+- [x] Hidden story: not shown in a private window; shown with the "Hidden by admin" note when logged in as its author

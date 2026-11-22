@@ -400,15 +400,56 @@ class CraftPageTests(CraftTestBase):
             self.client.get(url)
         return len(context.captured_queries)
 
+    def add_part_photo_and_story(self, i):
+        part = CraftPart.objects.create(craft=self.craft, name=f"Part {i}")
+        part.materials.add(self.wool)
+        Photo.objects.create(craft=self.craft, image=f"crafts/test/{i}.jpg", alt_text="x")
+        CraftStory.objects.create(
+            craft=self.craft,
+            author=User.objects.create_user(f"writer{i}", password="test-pass-123"),
+            text="A story",
+        )
+
     def test_query_count_does_not_grow_with_more_content(self):
+        # Django skips a nested prefetch (the parts' materials) when there are no parts,
+        # so the baseline needs at least one of everything, not an empty craft
+        self.add_part_photo_and_story(0)
         small = self.count_queries(self.url)
-        for i in range(3):
-            part = CraftPart.objects.create(craft=self.craft, name=f"Part {i}")
-            part.materials.add(self.wool)
-            Photo.objects.create(craft=self.craft, image=f"crafts/test/{i}.jpg", alt_text="x")
-            CraftStory.objects.create(
-                craft=self.craft,
-                author=User.objects.create_user(f"writer{i}", password="test-pass-123"),
-                text="A story",
-            )
+        for i in range(1, 4):
+            self.add_part_photo_and_story(i)
         self.assertEqual(self.count_queries(self.url), small)
+
+
+class CraftPageStoryTests(CraftTestBase):
+    def setUp(self):
+        super().setUp()
+        self.craft = self.make_craft()
+        self.url = self.craft.get_absolute_url()
+        CraftStory.objects.create(craft=self.craft, author=self.owner, text="A visible story")
+        CraftStory.objects.create(
+            craft=self.craft,
+            author=self.other,
+            text="A hidden story",
+            is_hidden=True,
+            hidden_reason="Off topic",
+        )
+
+    def test_visitor_sees_only_visible_stories(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, "A visible story")
+        self.assertNotContains(response, "A hidden story")
+
+    def test_other_user_does_not_see_hidden_story(self):
+        self.client.force_login(self.owner)  # owns the craft, but not the hidden story
+        response = self.client.get(self.url)
+        self.assertNotContains(response, "A hidden story")
+
+    def test_author_sees_own_hidden_story_with_note(self):
+        self.client.force_login(self.other)
+        response = self.client.get(self.url)
+        self.assertContains(response, "A hidden story")
+        self.assertContains(response, "Off topic")
+
+    def test_staff_see_hidden_story(self):
+        self.client.force_login(self.staff)
+        self.assertContains(self.client.get(self.url), "A hidden story")
