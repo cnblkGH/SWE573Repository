@@ -1,0 +1,73 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Indigenous Crafts Showcase{% endblock %}</title>
+
+    <!-- Bootstrap 5.3.9 from jsDelivr, link and hash copied from getbootstrap.com (TD-09) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <!-- our own styles go after Bootstrap so they can override it -->
+    <link rel="stylesheet" href="{% static 'craft1/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <a class="skip-link visually-hidden-focusable" href="#content">Skip to content</a>
+
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="{% url 'home' %}">Indigenous Crafts Showcase</a>
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#main-nav"
+                        aria-controls="main-nav" aria-expanded="false"
+                        aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="main-nav">
+                    {# searching comes with #23, for now it only goes back to the home page #}
+                    <form class="d-flex ms-lg-3 my-2 my-lg-0" role="search" method="get" action="{% url 'home' %}">
+                        <label for="site-search" class="visually-hidden">Search crafts</label>
+                        <input class="form-control me-2" type="search" id="site-search" name="q"
+                               placeholder="Search crafts" value="{{ request.GET.q }}">
+                        <button class="btn btn-light" type="submit">Search</button>
+                    </form>
+                    {# placeholders until the pages exist: add craft (#25), accounts (#24) #}
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link disabled" aria-disabled="true">Add craft</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link disabled" aria-disabled="true">Log in</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main id="content" class="flex-grow-1 d-flex flex-column">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer py-2 px-3 small">
+        Indigenous Crafts Showcase &middot; SWE573 project
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.urls import reverse
 
 from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Source
 
@@ -294,3 +295,29 @@ class CraftStoryTests(CraftTestBase):
         with self.assertRaises(ValidationError) as context:
             story.full_clean()
         self.assertIn("text", context.exception.message_dict)
+
+
+class HomePageTests(TestCase):
+    def setUp(self):
+        self.response = self.client.get(reverse("home"))
+
+    def test_home_page_uses_the_base_template(self):
+        self.assertEqual(self.response.status_code, 200)
+        self.assertTemplateUsed(self.response, "base.html")
+        self.assertTemplateUsed(self.response, "craft1/home.html")
+
+    def test_base_template_accessibility_basics(self):
+        self.assertContains(self.response, '<html lang="en">')
+        self.assertContains(self.response, 'name="viewport"')
+        self.assertContains(self.response, 'href="#content"')  # skip link
+        self.assertContains(self.response, '<main id="content"')
+        self.assertContains(self.response, '<label for="site-search"')
+
+    def test_bootstrap_is_loaded_with_integrity_hashes(self):
+        self.assertContains(self.response, "bootstrap@5.3.9/dist/css/bootstrap.min.css")
+        self.assertContains(self.response, "bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js")
+        self.assertContains(self.response, 'integrity="sha384-', count=2)
+
+    def test_search_text_is_escaped(self):
+        response = self.client.get(reverse("home"), {"q": '"><script>alert(1)</script>'})
+        self.assertNotContains(response, "<script>alert(1)</script>")
