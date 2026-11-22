@@ -14,6 +14,7 @@ from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
 from django.db.models.signals import post_delete
+from django.urls import reverse
 from django.dispatch import receiver
 from django_countries.fields import CountryField
 
@@ -214,6 +215,9 @@ class Craft(models.Model):
 
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        return reverse("craft_detail", args=[self.pk])
 
     def public_location(self):
         """

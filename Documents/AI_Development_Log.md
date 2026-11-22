@@ -224,10 +224,74 @@ Notes from the admin check:
 
 ### Checked by
 
-- [ ] `pip install django-crispy-forms crispy-bootstrap5`, then update requirements.txt
-- [ ] `python manage.py test`: all tests pass
-- [ ] The home page looks right: brown header, map filling the rest, footer at the bottom
-- [ ] Phone width (browser device toolbar): the menu button appears and opens the menu, nothing scrolls sideways
-- [ ] Keyboard: Tab shows the skip link first, focus is visible everywhere
-- [ ] The browser console shows no errors (a wrong integrity hash would show here)
-- [ ] axe browser extension on the home page: no serious issues
+- [x] `pip install django-crispy-forms crispy-bootstrap5`, then update requirements.txt
+- [x] `python manage.py test`: all tests pass
+- [x] The home page looks right: brown header, map filling the rest, footer at the bottom
+- [x] Phone width (browser device toolbar): the menu button appears and opens the menu, nothing scrolls sideways
+- [x] Keyboard: Tab shows the skip link first, focus is visible everywhere
+- [x] The browser console shows no errors (a wrong integrity hash would show here)
+- [x] axe browser extension on the home page: no serious issues
+
+## Entry 6: craft page (#21)
+
+- **Issue / branch:** #21 / `21-craft-page`
+- **How the AI was used:** throughout the issue, in small steps. First an explanation of how a detail page, its permissions, its queries and its tests should be structured; then short snippets while building (the view, the map script, the photo switcher, attributes and colours in the template, counting queries in a test).
+- **AI output:** [ai-log/06-craft-page-explanation.md](ai-log/06-craft-page-explanation.md)
+
+### Key points from the explanations
+
+- A detail page is a URL with `<int:pk>`, a view with `get_object_or_404()` and a template. `get_absolute_url()` on the model lets every other page link to it.
+- Hidden crafts: fetch through `Craft.objects.visible_to(request.user)`, so a hidden craft is a **404** for everyone but its owner and staff. A 404 is better than a 403, which would confirm the craft exists.
+- **N+1 queries:** looping over relations in the template runs a query per relation, and per part for its materials. `select_related` (foreign keys from the craft) and `prefetch_related` (everything with several rows) keep the number of queries fixed, which can be tested by comparing a small craft with a big one.
+- Privacy: only `public_location()` may reach the page, never `latitude` / `longitude`, not even in hidden fields, since "View source" shows everything. `json_script` passes it to JavaScript safely.
+- Region-only crafts get a circle and the region name on the map, exact ones a marker.
+- Leave out empty fields; `linebreaksbr` for user text; `rel="nofollow noopener"` on user-typed links.
+- Accessibility: the craft name is the one `h1`, sections are `h2`, thumbnails are buttons with a label, swatches always with the colour's name, and the map never holds information that isn't also in the text.
+- Tests should check rules, not HTML details: 200 / 404 for the different users, the exact point missing from the HTML, the query count, the deleted-user case.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/views.py` | `craft_detail`: loads through `visible_to()` with `select_related` / `prefetch_related`, 404 if missing or hidden; passes `public_location()`, the photos, the stories and whether the viewer is the owner. |
+| `craft1/urls.py` | `crafts/<int:pk>/` as `craft_detail`. |
+| `craft1/models.py` | `Craft.get_absolute_url()` (no migration needed). |
+| `craft1/templates/craft1/craft_detail.html` | New, following wireframe 2: hidden banner; name, category, country; Edit / Delete (owner) or Report (logged in) as disabled placeholders; main photo with caption and thumbnail buttons; small map (marker or circle) from `json_script`; facts (maker, added by or "deleted user", date, technique, tools, size, year); materials and parts as tags; colour swatches with names; attributes table; description, how it was made, culture; sources; stories with author and date, and a "Write a story" placeholder. Empty fields are left out. |
+| `craft1/static/craft1/style.css` | Main photo, thumbnails, map height, facts list. |
+| `craft1/tests.py` | 9 craft page tests (52 in craft1): details shown, URL, missing → 404, hidden → 404 for visitors and other users, banner for owner and staff, region-only never contains the exact point, deleted user, Edit vs Report buttons, query count fixed. |
+
+### Bug found during the checks: hidden stories were shown
+
+After the first commit, the manual check "Hidden story: not shown in a private window" failed. A story marked as hidden in the admin still appeared on the craft page for a visitor.
+
+**Cause:** the craft went through `visible_to()`, but its stories didn't. `prefetch_related("stories__author")` loads every story of the craft, and the view passed `craft.stories.all()` to the template. The acceptance criteria said hidden stories must not be shown, but none of the 9 tests created a hidden story, so the tests passed.
+
+**Key points from the explanation** (part 3 of the AI output):
+- A `Prefetch("stories", queryset=CraftStory.objects.visible_to(request.user)...)` filters the related rows inside the same single query, so the query count stays fixed.
+- `to_attr="visible_stories"` stores the result under a name that makes clear the list is filtered, instead of hiding a filtered list behind `craft.stories.all()`.
+- The author and staff still see a hidden story, so it needs a "Hidden by admin" note, like the craft's banner.
+- Check other relations on the page for the same problem: only stories have their own `is_hidden`.
+
+**What was changed:**
+
+| File | What |
+| --- | --- |
+| `craft1/views.py` | Stories are prefetched with `Prefetch(..., queryset=CraftStory.objects.visible_to(request.user).select_related("author"), to_attr="visible_stories")`; the template gets `craft.visible_stories`. |
+| `craft1/templates/craft1/craft_detail.html` | A hidden story shows a "Hidden by admin" note with the reason (only its author and staff can see it). |
+| `craft1/tests.py` | 4 new tests (56 in craft1): a visitor sees only the visible story; another user (even the craft's owner) doesn't see the hidden one; its author sees it with the reason; staff see it. The query count test still passes with the filtered prefetch. |
+
+**Lesson:** every acceptance criterion should have a test before the first commit. I wrote tests for the craft's visibility but not for the stories', because I thought of stories as part of the craft.
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass (first commit)
+- [x] A craft in the admin with photos, materials, a part, colours (incl. Multicolour), attributes, sources and a story: its page shows all of them, and "View on site" in the admin opens it
+- [x] A region-only craft: circle and region name on the map; "View source" doesn't contain its exact coordinates
+- [x] Hidden craft: 404 in a private window, banner when logged in as its owner
+- [ ] ~~Hidden story: not shown in a private window~~: **failed**, see the bug section above
+- [x] Phone width, keyboard (thumbnails), console without errors, axe without serious issues
+
+After the fix:
+
+- [x] `python manage.py test`: all tests pass
+- [x] Hidden story: not shown in a private window; shown with the "Hidden by admin" note when logged in as its author

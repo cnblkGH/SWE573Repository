@@ -4,9 +4,11 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
-from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Source
+from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Photo, Source
 
 
 class CraftTestBase(TestCase):
@@ -321,3 +323,133 @@ class HomePageTests(TestCase):
     def test_search_text_is_escaped(self):
         response = self.client.get(reverse("home"), {"q": '"><script>alert(1)</script>'})
         self.assertNotContains(response, "<script>alert(1)</script>")
+
+
+class CraftPageTests(CraftTestBase):
+    def setUp(self):
+        super().setUp()
+        self.wool = Material.objects.create(name="Wool")
+        self.craft = self.make_craft(
+            name="Konya Kilim",
+            maker_name="Fatma Y.",
+            attributes={"Knots per cm²": "36"},
+        )
+        self.craft.materials.add(self.wool)
+        self.craft.colors.add(Color.objects.get(name="Red"))
+        Photo.objects.create(craft=self.craft, image="crafts/test/kilim.jpg", alt_text="A red kilim")
+        Source.objects.create(craft=self.craft, url="https://example.org/kilim", description="About kilims")
+        self.url = self.craft.get_absolute_url()
+
+    def test_visible_craft_shows_its_details(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "craft1/craft_detail.html")
+        for text in ["Konya Kilim", "Fatma Y.", "Wool", "Red", "Knots per cm²", "36",
+                     "A red kilim", "About kilims"]:
+            self.assertContains(response, text)
+
+    def test_url(self):
+        self.assertEqual(self.url, f"/crafts/{self.craft.pk}/")
+
+    def test_missing_craft_is_404(self):
+        response = self.client.get(reverse("craft_detail", args=[999999]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_hidden_craft_is_404_for_visitors_and_other_users(self):
+        self.craft.is_hidden = True
+        self.craft.save()
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+    def test_hidden_craft_shows_banner_to_owner_and_staff(self):
+        self.craft.is_hidden = True
+        self.craft.hidden_reason = "Wrong country"
+        self.craft.save()
+        for user in [self.owner, self.staff]:
+            self.client.force_login(user)
+            response = self.client.get(self.url)
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, "Hidden by admin")
+            self.assertContains(response, "Wrong country")
+
+    def test_region_only_never_shows_the_exact_point(self):
+        self.craft.location_precision = "region"
+        self.craft.region_name = "Konya"
+        self.craft.save()
+        response = self.client.get(self.url)
+        self.assertContains(response, "Konya")
+        for exact in ["37.871234", "32.484567", "37.87", "32.48"]:
+            self.assertNotContains(response, exact)
+
+    def test_deleted_author_shows_deleted_user(self):
+        self.owner.delete()
+        response = self.client.get(self.url)
+        self.assertContains(response, "deleted user")
+
+    def test_owner_sees_edit_and_others_see_report(self):
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(self.url), ">Edit<")
+        self.client.force_login(self.other)
+        response = self.client.get(self.url)
+        self.assertContains(response, ">Report<")
+        self.assertNotContains(response, ">Edit<")
+
+    def count_queries(self, url):
+        with CaptureQueriesContext(connection) as context:
+            self.client.get(url)
+        return len(context.captured_queries)
+
+    def add_part_photo_and_story(self, i):
+        part = CraftPart.objects.create(craft=self.craft, name=f"Part {i}")
+        part.materials.add(self.wool)
+        Photo.objects.create(craft=self.craft, image=f"crafts/test/{i}.jpg", alt_text="x")
+        CraftStory.objects.create(
+            craft=self.craft,
+            author=User.objects.create_user(f"writer{i}", password="test-pass-123"),
+            text="A story",
+        )
+
+    def test_query_count_does_not_grow_with_more_content(self):
+        # Django skips a nested prefetch (the parts' materials) when there are no parts,
+        # so the baseline needs at least one of everything, not an empty craft
+        self.add_part_photo_and_story(0)
+        small = self.count_queries(self.url)
+        for i in range(1, 4):
+            self.add_part_photo_and_story(i)
+        self.assertEqual(self.count_queries(self.url), small)
+
+
+class CraftPageStoryTests(CraftTestBase):
+    def setUp(self):
+        super().setUp()
+        self.craft = self.make_craft()
+        self.url = self.craft.get_absolute_url()
+        CraftStory.objects.create(craft=self.craft, author=self.owner, text="A visible story")
+        CraftStory.objects.create(
+            craft=self.craft,
+            author=self.other,
+            text="A hidden story",
+            is_hidden=True,
+            hidden_reason="Off topic",
+        )
+
+    def test_visitor_sees_only_visible_stories(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, "A visible story")
+        self.assertNotContains(response, "A hidden story")
+
+    def test_other_user_does_not_see_hidden_story(self):
+        self.client.force_login(self.owner)  # owns the craft, but not the hidden story
+        response = self.client.get(self.url)
+        self.assertNotContains(response, "A hidden story")
+
+    def test_author_sees_own_hidden_story_with_note(self):
+        self.client.force_login(self.other)
+        response = self.client.get(self.url)
+        self.assertContains(response, "A hidden story")
+        self.assertContains(response, "Off topic")
+
+    def test_staff_see_hidden_story(self):
+        self.client.force_login(self.staff)
+        self.assertContains(self.client.get(self.url), "A hidden story")
