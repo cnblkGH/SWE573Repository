@@ -1,4 +1,5 @@
 from django.db.models import Prefetch
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 
 from .models import Craft, CraftStory
@@ -9,7 +10,6 @@ def home(request):
 
 
 def craft_detail(request, pk):
-    # visible_to(): a hidden craft is a 404 for everyone except its owner and staff
     crafts = (
         Craft.objects.visible_to(request.user)
         .select_related("category", "author")
@@ -19,7 +19,6 @@ def craft_detail(request, pk):
             "parts__materials",
             "colors",
             "sources",
-            # stories have their own is_hidden, so they need the same visible_to() rule
             Prefetch(
                 "stories",
                 queryset=CraftStory.objects.visible_to(request.user).select_related("author"),
@@ -32,10 +31,32 @@ def craft_detail(request, pk):
     is_owner = request.user.is_authenticated and craft.author_id == request.user.id
     return render(request, "craft1/craft_detail.html", {
         "craft": craft,
-        # the only location the page gets (NFR-06)
         "location": craft.public_location(),
         "main_photo": photos[0] if photos else None,
         "photos": photos,
         "stories": craft.visible_stories,
         "is_owner": is_owner,
     })
+
+
+def craft_map_data(request):
+    crafts = (
+        Craft.objects.visible_to(request.user)
+        .select_related("category")
+        .prefetch_related("photos")
+    )
+    data = []
+    for craft in crafts:
+        photos = list(craft.photos.all())
+        photo = photos[0] if photos else None
+        data.append({
+            "id": craft.pk,
+            "name": craft.name,
+            "url": craft.get_absolute_url(),
+            "category": craft.category.name,
+            "country": str(craft.country.name),
+            "photo": photo.image.url if photo else None,
+            "photo_alt": photo.alt_text if photo else "",
+            "location": craft.public_location(),
+        })
+    return JsonResponse({"crafts": data})

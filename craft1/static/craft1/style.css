@@ -1,24 +1,18 @@
-/* Indigenous Crafts Showcase styles. Loaded after Bootstrap.
-   Colours and fonts are explained in Documents/StyleGuide.md. */
-
-/* ---------- Palette and fonts ---------- */
-
 :root {
-    --craft-brown: #6b4226;        /* header, buttons, links */
+    --craft-brown: #6b4226;
     --craft-brown-rgb: 107, 66, 38;
-    --craft-brown-dark: #4f3019;   /* hover / active */
-    --craft-terracotta: #9a3f1c;   /* accent */
-    --craft-gold: #f2c46d;         /* focus outline on the brown header */
-    --craft-cream: #faf6f0;        /* page background */
-    --craft-sand: #f1e7da;         /* cards, footer, tags */
-    --craft-ink: #2b2118;          /* text */
+    --craft-brown-dark: #4f3019;
+    --craft-terracotta: #9a3f1c;
+    --craft-gold: #f2c46d;
+    --craft-cream: #faf6f0;
+    --craft-sand: #f1e7da;
+    --craft-ink: #2b2118;
     --craft-ink-rgb: 43, 33, 24;
-    --craft-muted: #6e6259;        /* secondary text */
+    --craft-muted: #6e6259;
 
     --craft-font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --craft-font-heading: Georgia, "Times New Roman", serif;
 
-    /* Bootstrap's variables pointing at ours */
     --bs-primary: var(--craft-brown);
     --bs-primary-rgb: var(--craft-brown-rgb);
     --bs-link-color: var(--craft-brown);
@@ -31,7 +25,6 @@
     --bs-secondary-color: var(--craft-muted);
 }
 
-/* --bs-primary doesn't reach the buttons, they have their own variables */
 .btn-primary {
     --bs-btn-bg: var(--craft-brown);
     --bs-btn-border-color: var(--craft-brown);
@@ -47,9 +40,6 @@ h1, h2, h3, .navbar-brand {
     font-family: var(--craft-font-heading);
 }
 
-/* ---------- Accessibility ---------- */
-
-/* the skip link only shows when it gets keyboard focus */
 .skip-link:focus {
     position: absolute;
     top: 0.5rem;
@@ -60,7 +50,6 @@ h1, h2, h3, .navbar-brand {
     color: var(--craft-ink);
 }
 
-/* a clearly visible focus outline, also on the brown header */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -70,10 +59,8 @@ textarea:focus-visible {
     outline-offset: 2px;
 }
 
-/* ---------- Layout ---------- */
-
 #map {
-    /* fills <main> (flex), but never gets too small on short screens */
+
     min-height: 400px;
 }
 
@@ -82,9 +69,6 @@ textarea:focus-visible {
     color: var(--craft-muted);
 }
 
-/* ---------- Shared pieces (used from #21 on) ---------- */
-
-/* a craft in lists and search results */
 .craft-card {
     background: var(--craft-sand);
     border: 1px solid rgba(var(--craft-brown-rgb), 0.2);
@@ -94,7 +78,6 @@ textarea:focus-visible {
     font-family: var(--craft-font-heading);
 }
 
-/* a colour swatch: <span class="swatch" style="background: #d32f2f"></span> */
 .swatch {
     display: inline-block;
     width: 1.5rem;
@@ -104,12 +87,10 @@ textarea:focus-visible {
     vertical-align: middle;
 }
 
-/* multicolour has no single hex, so it gets a gradient */
 .swatch-multicolour {
     background: conic-gradient(#d32f2f, #fbc02d, #388e3c, #1976d2, #7b1fa2, #d32f2f) !important;
 }
 
-/* a material or tool shown as a small tag */
 .material-tag {
     display: inline-block;
     padding: 0.15rem 0.6rem;
@@ -119,12 +100,9 @@ textarea:focus-visible {
     font-size: 0.875rem;
 }
 
-/* shown to the owner of a hidden craft or story */
 .hidden-banner {
     border-left: 4px solid var(--craft-terracotta);
 }
-
-/* ---------- Craft page (#21) ---------- */
 
 .craft-main-photo {
     width: 100%;
@@ -145,4 +123,39 @@ textarea:focus-visible {
 
 .craft-facts dt {
     font-weight: 600;
+}
+
+.map-wrapper {
+    position: relative;
+}
+
+.map-status {
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1100;
+    padding: 0.5rem 1rem;
+    background: var(--craft-cream);
+    color: var(--craft-ink);
+    border: 1px solid rgba(var(--craft-brown-rgb), 0.3);
+    border-radius: 0.25rem;
+}
+
+.map-popup {
+    min-width: 160px;
+}
+
+.map-popup img {
+    display: block;
+    width: 160px;
+    height: 110px;
+    object-fit: cover;
+    margin-bottom: 0.4rem;
+    border-radius: 0.25rem;
+}
+
+.map-popup a {
+    display: inline-block;
+    margin-top: 0.3rem;
 }
