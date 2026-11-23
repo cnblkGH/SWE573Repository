@@ -2,19 +2,91 @@
 
 {% block extra_head %}
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
 {% endblock %}
 
 {% block content %}
     <h1 class="visually-hidden">Crafts on the map</h1>
-    <div id="map" class="flex-grow-1"></div>
+    <div class="map-wrapper flex-grow-1 d-flex flex-column">
+        <div id="map" class="flex-grow-1" data-url="{% url 'craft_map_data' %}"></div>
+        <div id="map-status" class="map-status" role="status" hidden></div>
+    </div>
 {% endblock %}
 
 {% block extra_js %}
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
     <script>
-        var map = L.map('map').setView([20, 0], 2);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors'
+        const mapElement = document.getElementById("map");
+        const statusElement = document.getElementById("map-status");
+
+        function showStatus(text) {
+            statusElement.textContent = text;
+            statusElement.hidden = false;
+        }
+
+        function buildPopup(craft) {
+            const box = document.createElement("div");
+            box.className = "map-popup";
+
+            if (craft.photo) {
+                const img = document.createElement("img");
+                img.src = craft.photo;
+                img.alt = craft.photo_alt;
+                box.appendChild(img);
+            }
+
+            const title = document.createElement("strong");
+            title.textContent = craft.name;
+            box.appendChild(title);
+
+            const details = document.createElement("div");
+            details.className = "small";
+            details.textContent = craft.country + " · " + craft.category;
+            box.appendChild(details);
+
+            if (craft.location.precision === "region") {
+                const region = document.createElement("div");
+                region.className = "small text-body-secondary";
+                region.textContent = "Region: " + (craft.location.region_name || "not named");
+                box.appendChild(region);
+            }
+
+            const link = document.createElement("a");
+            link.href = craft.url;
+            link.textContent = "View craft";
+            box.appendChild(link);
+
+            return box;
+        }
+
+        const map = L.map(mapElement).setView([20, 0], 2);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors",
         }).addTo(map);
+
+        fetch(mapElement.dataset.url, { headers: { Accept: "application/json" } })
+            .then((response) => {
+                if (!response.ok) throw new Error(response.status);
+                return response.json();
+            })
+            .then((data) => {
+                if (data.crafts.length === 0) {
+                    showStatus("No crafts on the map yet.");
+                    return;
+                }
+                const cluster = L.markerClusterGroup();
+                data.crafts.forEach((craft) => {
+                    const marker = L.marker([craft.location.latitude, craft.location.longitude], {
+                        title: craft.name,
+                        alt: craft.name,
+                    });
+                    marker.bindPopup(() => buildPopup(craft));
+                    cluster.addLayer(marker);
+                });
+                map.addLayer(cluster);
+            })
+            .catch(() => showStatus("The crafts couldn't be loaded. Please try again later."));
     </script>
 {% endblock %}

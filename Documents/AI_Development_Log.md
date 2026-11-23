@@ -295,3 +295,43 @@ After the fix:
 
 - [x] `python manage.py test`: all tests pass
 - [x] Hidden story: not shown in a private window; shown with the "Hidden by admin" note when logged in as its author
+
+## Entry 7: map data and pins (#22)
+
+- **Issue / branch:** #22 / `22-map-pins`
+- **How the AI was used:** throughout the issue, in small steps: first how a JSON endpoint for the map should work and what risks it has, then snippets while building (the view, loading and clustering, the popup, the status message, a JSON test).
+- **AI output:** [ai-log/07-map-pins-explanation.md](ai-log/07-map-pins-explanation.md)
+
+### Key points from the explanations
+
+- A separate JSON view (TD-07) instead of putting all crafts in the page: the page loads fast, the same URL can take filters in #23, and it can be tested without HTML.
+- `JsonResponse` with a **dict** at the top (`{"crafts": [...]}`), not a bare list: it needs no `safe=False` and leaves room to add more later.
+- A JSON endpoint is as public as a page. Only the fields the popup needs, and the location **only from `public_location()`** (NFR-06).
+- Same rules as the craft page: `visible_to()` for hidden crafts, `select_related` / `prefetch_related` so 100 crafts don't mean 200 extra queries (NFR-03). `craft.photos.first()` would ignore the prefetch; `list(craft.photos.all())[0]` uses it.
+- `fetch()` succeeds even on a 404 or 500, so check `response.ok`. The URL comes from `{% url %}` in a `data-` attribute, not typed into the JavaScript.
+- Show a message for "no crafts yet" and "couldn't be loaded"; an empty map with no explanation looks broken.
+- Leaflet.markercluster for NFR-04, version pinned like Bootstrap.
+- **Stored XSS:** building the popup as an HTML string from the craft's name would let a name like `<img onerror=...>` run code in every visitor's browser. The popup is built from DOM elements with `textContent` instead; Leaflet's `bindPopup()` takes a function that returns an element.
+- Markers get `title` and `alt` with the craft's name; the status message has `role="status"`. The map isn't the only way to reach crafts: the list view in #23 is the accessible alternative.
+- JSON views are tested with `response.json()`: the exact set of keys, hidden crafts missing, exact coordinates absent, query count.
+- The status message needs a z-index above Leaflet's panes (up to 700) and controls (1000).
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/views.py` | `craft_map_data`: crafts through `visible_to()` with `select_related("category")` and `prefetch_related("photos")`; returns `{"crafts": [...]}` with id, name, URL, category, country, first photo and its alt text, and `public_location()`. |
+| `craft1/urls.py` | `crafts/map-data/` as `craft_map_data` (before `crafts/<int:pk>/`). |
+| `craft1/templates/craft1/home.html` | Leaflet.markercluster 1.5.3 (2 CSS files, 1 JS file); the map gets its URL from `data-url`; fetches the JSON, checks `response.ok`, adds markers with `title` / `alt` to a cluster group; popups built from DOM elements with `textContent` (photo, name, country · category, region for region-only, "View craft" link); status message for no crafts and for errors. |
+| `craft1/static/craft1/style.css` | Map wrapper, status message (z-index 1100), popup layout. |
+| `craft1/tests.py` | 7 map data tests (63 in craft1): JSON with exactly the needed fields and values, craft without a photo, hidden craft only for its owner, region-only rounded and exact values absent from the response, empty list, query count fixed for 2 vs 10 crafts, home page loads the data URL and the clustering plugin. |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass
+- [X] `/crafts/map-data/` in the browser shows the JSON; a region-only craft has rounded coordinates
+- [X] Home page: a pin per craft, clusters that split when zooming in, popups with photo, name, country · category and a working "View craft" link
+- [x] A craft named `<b>Test</b>`: the popup shows the tags as text
+- [x] Error message (map-data request blocked in the browser's Network tab); empty map message is covered by the empty-list test and the code path
+- [x] Keyboard: Tab reaches the markers, Enter opens the popup
+- [x] Phone width, console without errors, axe without serious issues

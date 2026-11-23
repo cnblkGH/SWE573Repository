@@ -13,7 +13,6 @@ from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Pho
 
 class CraftTestBase(TestCase):
     def setUp(self):
-        # from the starter categories migration
         self.category = Category.objects.get(name="Textiles")
         self.owner = User.objects.create_user("ayse", password="test-pass-123")
         self.other = User.objects.create_user("mehmet", password="test-pass-123")
@@ -59,7 +58,6 @@ class PublicLocationTests(CraftTestBase):
         self.assertNotEqual(location["longitude"], float(craft.longitude))
 
     def test_region_only_with_negative_coordinates(self):
-        # Oaxaca, Mexico: negative longitude
         craft = self.make_craft(
             country="MX",
             latitude=Decimal("17.073456"),
@@ -142,7 +140,7 @@ class AttributeValidationTests(CraftTestBase):
     def test_flat_text_attributes_are_valid(self):
         craft = self.make_craft()
         craft.attributes = {"Knots per cm²": "36", "Firing": "wood kiln"}
-        craft.full_clean()  # no error
+        craft.full_clean()
 
     def test_empty_attributes_are_valid(self):
         self.make_craft(attributes={}).full_clean()
@@ -235,7 +233,7 @@ class ColorTests(CraftTestBase):
 
     def test_craft_can_have_no_colours(self):
         craft = self.make_craft()
-        craft.full_clean()  # colours are optional
+        craft.full_clean()
         self.assertEqual(craft.colors.count(), 0)
 
     def test_filter_by_colour_returns_each_craft_once(self):
@@ -311,7 +309,7 @@ class HomePageTests(TestCase):
     def test_base_template_accessibility_basics(self):
         self.assertContains(self.response, '<html lang="en">')
         self.assertContains(self.response, 'name="viewport"')
-        self.assertContains(self.response, 'href="#content"')  # skip link
+        self.assertContains(self.response, 'href="#content"')
         self.assertContains(self.response, '<main id="content"')
         self.assertContains(self.response, '<label for="site-search"')
 
@@ -411,8 +409,6 @@ class CraftPageTests(CraftTestBase):
         )
 
     def test_query_count_does_not_grow_with_more_content(self):
-        # Django skips a nested prefetch (the parts' materials) when there are no parts,
-        # so the baseline needs at least one of everything, not an empty craft
         self.add_part_photo_and_story(0)
         small = self.count_queries(self.url)
         for i in range(1, 4):
@@ -440,7 +436,7 @@ class CraftPageStoryTests(CraftTestBase):
         self.assertNotContains(response, "A hidden story")
 
     def test_other_user_does_not_see_hidden_story(self):
-        self.client.force_login(self.owner)  # owns the craft, but not the hidden story
+        self.client.force_login(self.owner)
         response = self.client.get(self.url)
         self.assertNotContains(response, "A hidden story")
 
@@ -453,3 +449,77 @@ class CraftPageStoryTests(CraftTestBase):
     def test_staff_see_hidden_story(self):
         self.client.force_login(self.staff)
         self.assertContains(self.client.get(self.url), "A hidden story")
+
+
+class MapDataTests(CraftTestBase):
+    def setUp(self):
+        super().setUp()
+        self.url = reverse("craft_map_data")
+        self.craft = self.make_craft(name="Konya Kilim")
+        Photo.objects.create(craft=self.craft, image="crafts/test/kilim.jpg", alt_text="A red kilim")
+
+    def crafts_in(self, response):
+        return {craft["id"]: craft for craft in response.json()["crafts"]}
+
+    def test_returns_json_with_only_the_needed_fields(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/json")
+        craft = self.crafts_in(response)[self.craft.pk]
+        self.assertEqual(
+            set(craft),
+            {"id", "name", "url", "category", "country", "photo", "photo_alt", "location"},
+        )
+        self.assertEqual(craft["name"], "Konya Kilim")
+        self.assertEqual(craft["url"], self.craft.get_absolute_url())
+        self.assertEqual(craft["country"], "Türkiye")
+        self.assertEqual(craft["photo_alt"], "A red kilim")
+        self.assertTrue(craft["photo"].endswith("crafts/test/kilim.jpg"))
+
+    def test_craft_without_photo(self):
+        bare = self.make_craft(name="No photo yet")
+        craft = self.crafts_in(self.client.get(self.url))[bare.pk]
+        self.assertIsNone(craft["photo"])
+
+    def test_hidden_craft_only_for_its_owner(self):
+        self.craft.is_hidden = True
+        self.craft.save()
+        self.assertNotIn(self.craft.pk, self.crafts_in(self.client.get(self.url)))
+        self.client.force_login(self.other)
+        self.assertNotIn(self.craft.pk, self.crafts_in(self.client.get(self.url)))
+        self.client.force_login(self.owner)
+        self.assertIn(self.craft.pk, self.crafts_in(self.client.get(self.url)))
+
+    def test_region_only_is_rounded_and_never_exact(self):
+        self.craft.location_precision = "region"
+        self.craft.region_name = "Konya"
+        self.craft.save()
+        response = self.client.get(self.url)
+        location = self.crafts_in(response)[self.craft.pk]["location"]
+        self.assertEqual(location["latitude"], 37.9)
+        self.assertEqual(location["longitude"], 32.5)
+        self.assertEqual(location["region_name"], "Konya")
+        for exact in [b"37.871234", b"32.484567", b"37.87", b"32.48"]:
+            self.assertNotIn(exact, response.content)
+
+    def test_empty_list_when_there_are_no_crafts(self):
+        Craft.objects.all().delete()
+        self.assertEqual(self.client.get(self.url).json(), {"crafts": []})
+
+    def count_queries(self):
+        with CaptureQueriesContext(connection) as context:
+            self.client.get(self.url)
+        return len(context.captured_queries)
+
+    def test_query_count_does_not_grow_with_more_crafts(self):
+        self.make_craft(name="Second")
+        small = self.count_queries()
+        for i in range(8):
+            craft = self.make_craft(name=f"Craft {i}")
+            Photo.objects.create(craft=craft, image=f"crafts/test/{i}.jpg", alt_text="x")
+        self.assertEqual(self.count_queries(), small)
+
+    def test_home_page_loads_the_map_data_and_clustering(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, f'data-url="{self.url}"')
+        self.assertContains(response, "leaflet.markercluster@1.5.3")
