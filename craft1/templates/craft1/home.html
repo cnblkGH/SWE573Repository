@@ -8,6 +8,13 @@
 
 {% block content %}
     <h1 class="visually-hidden">Crafts on the map</h1>
+    <div class="map-toolbar px-3 py-2">
+        {% url 'home' as home_url %}
+        {% include "craft1/_filters.html" with action=home_url %}
+        <div class="mt-2">
+            {% include "craft1/_view_switch.html" with current="map" %}
+        </div>
+    </div>
     <div class="map-wrapper flex-grow-1 d-flex flex-column">
         <div id="map" class="flex-grow-1" data-url="{% url 'craft_map_data' %}"></div>
         <div id="map-status" class="map-status" role="status" hidden></div>
@@ -66,14 +73,14 @@
             attribution: "&copy; OpenStreetMap contributors",
         }).addTo(map);
 
-        fetch(mapElement.dataset.url, { headers: { Accept: "application/json" } })
+        fetch(mapElement.dataset.url + window.location.search, { headers: { Accept: "application/json" } })
             .then((response) => {
                 if (!response.ok) throw new Error(response.status);
                 return response.json();
             })
             .then((data) => {
                 if (data.crafts.length === 0) {
-                    showStatus("No crafts on the map yet.");
+                    showStatus(window.location.search ? "No crafts match these filters." : "No crafts on the map yet.");
                     return;
                 }
                 const cluster = L.markerClusterGroup();

@@ -159,3 +159,22 @@ textarea:focus-visible {
     display: inline-block;
     margin-top: 0.3rem;
 }
+
+.map-toolbar {
+    background: var(--craft-sand);
+    border-bottom: 1px solid rgba(var(--craft-brown-rgb), 0.2);
+}
+
+.craft-card-img {
+    height: 180px;
+    object-fit: cover;
+}
+
+.craft-card .card-title a {
+    color: var(--craft-ink);
+    text-decoration: none;
+}
+
+.craft-card .card-title a:hover {
+    text-decoration: underline;
+}

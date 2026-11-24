@@ -26,8 +26,7 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="main-nav">
-                    {# searching comes with #23, for now it only goes back to the home page #}
-                    <form class="d-flex ms-lg-3 my-2 my-lg-0" role="search" method="get" action="{% url 'home' %}">
+                    <form class="d-flex ms-lg-3 my-2 my-lg-0" role="search" method="get" action="{% url 'craft_list' %}">
                         <label for="site-search" class="visually-hidden">Search crafts</label>
                         <input class="form-control me-2" type="search" id="site-search" name="q"
                                placeholder="Search crafts" value="{{ request.GET.q }}">

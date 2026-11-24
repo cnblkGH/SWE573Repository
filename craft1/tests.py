@@ -523,3 +523,157 @@ class MapDataTests(CraftTestBase):
         response = self.client.get(reverse("home"))
         self.assertContains(response, f'data-url="{self.url}"')
         self.assertContains(response, "leaflet.markercluster@1.5.3")
+
+
+class SearchAndFilterTests(CraftTestBase):
+    def setUp(self):
+        super().setUp()
+        ceramics = Category.objects.get(name="Ceramics")
+        metalwork = Category.objects.get(name="Metalwork")
+        self.other_category = Category.objects.get(name="Other")
+        self.pending = Category.objects.create(name="Reed weaving", suggested_by=self.owner)
+        self.wool = Material.objects.create(name="Wool")
+        self.clay = Material.objects.create(name="Clay")
+        self.steel = Material.objects.create(name="Steel")
+        self.walnut = Material.objects.create(name="Walnut")
+        self.reed = Material.objects.create(name="Reed")
+        self.red = Color.objects.get(name="Red")
+        self.blue = Color.objects.get(name="Blue")
+
+        self.kilim = self.make_craft(name="Anatolian Kilim")
+        self.kilim.materials.add(self.wool)
+        self.kilim.colors.add(self.red)
+
+        self.plate = self.make_craft(name="Iznik Plate", category=ceramics)
+        self.plate.materials.add(self.clay)
+        self.plate.colors.add(self.blue)
+
+        self.knife = self.make_craft(name="Taxco Knife", category=metalwork, country="MX")
+        self.knife.materials.add(self.steel)
+        for part_name in ["Handle", "Guard"]:
+            part = CraftPart.objects.create(craft=self.knife, name=part_name)
+            part.materials.add(self.walnut)
+
+        self.basket = self.make_craft(name="Reed Basket", category=self.pending, country="JP")
+        self.basket.materials.add(self.reed)
+
+    def list_names(self, params=None):
+        response = self.client.get(reverse("craft_list"), params or {})
+        self.assertEqual(response.status_code, 200)
+        return [craft.name for craft in response.context["page_obj"].object_list]
+
+    def map_names(self, params=None):
+        response = self.client.get(reverse("craft_map_data"), params or {})
+        return [craft["name"] for craft in response.json()["crafts"]]
+
+    def assert_both(self, params, expected):
+        self.assertCountEqual(self.list_names(params), expected)
+        self.assertCountEqual(self.map_names(params), expected)
+
+    def test_no_filters_shows_everything(self):
+        self.assert_both({}, ["Anatolian Kilim", "Iznik Plate", "Taxco Knife", "Reed Basket"])
+
+    def test_search_matches_part_of_the_name_in_any_case(self):
+        self.assert_both({"q": "kilim"}, ["Anatolian Kilim"])
+        self.assert_both({"q": "ANATOL"}, ["Anatolian Kilim"])
+
+    def test_country_filter(self):
+        self.assert_both({"country": "MX"}, ["Taxco Knife"])
+
+    def test_category_filter(self):
+        ceramics = Category.objects.get(name="Ceramics")
+        self.assert_both({"category": ceramics.pk}, ["Iznik Plate"])
+
+    def test_other_includes_pending_categories(self):
+        self.assert_both({"category": self.other_category.pk}, ["Reed Basket"])
+
+    def test_pending_categories_are_not_offered(self):
+        response = self.client.get(reverse("craft_list"))
+        offered = list(response.context["form"].fields["category"].queryset)
+        self.assertIn(self.other_category, offered)
+        self.assertNotIn(self.pending, offered)
+
+    def test_material_filter_finds_parts_and_lists_once(self):
+        self.assert_both({"material": self.walnut.pk}, ["Taxco Knife"])
+
+    def test_colour_filter(self):
+        self.assert_both({"color": self.red.pk}, ["Anatolian Kilim"])
+
+    def test_filters_combine(self):
+        ceramics = Category.objects.get(name="Ceramics")
+        self.assert_both({"country": "TR", "category": ceramics.pk}, ["Iznik Plate"])
+        self.assert_both({"country": "TR", "color": self.red.pk}, ["Anatolian Kilim"])
+
+    def test_only_useful_choices_are_offered(self):
+        form = self.client.get(reverse("craft_list")).context["form"]
+        countries = [code for code, _ in form.fields["country"].choices if code]
+        self.assertCountEqual(countries, ["TR", "MX", "JP"])
+        self.assertCountEqual(form.fields["color"].queryset, [self.red, self.blue])
+        self.assertIn(self.walnut, form.fields["material"].queryset)
+
+    def test_hidden_crafts_only_for_their_owner(self):
+        self.kilim.is_hidden = True
+        self.kilim.save()
+        self.assertNotIn("Anatolian Kilim", self.list_names({"q": "kilim"}))
+        self.assertNotIn("Anatolian Kilim", self.map_names({"q": "kilim"}))
+        self.client.force_login(self.owner)
+        self.assertIn("Anatolian Kilim", self.list_names({"q": "kilim"}))
+
+    def test_invalid_values_are_ignored(self):
+        for params in [{"category": "abc"}, {"country": "XX"}, {"material": "999999"}, {"page": "abc"}]:
+            with self.subTest(params=params):
+                self.assertEqual(len(self.list_names(params)), 4)
+                self.assertEqual(len(self.map_names(params)), 4)
+
+    def test_empty_result_offers_to_clear_filters(self):
+        response = self.client.get(reverse("craft_list"), {"q": "nothing like this"})
+        self.assertContains(response, "No crafts found")
+        self.assertContains(response, "Clear the filters")
+
+    def test_accessibility_of_the_list(self):
+        for i in range(12):
+            self.make_craft(name=f"Extra {i}")
+        response = self.client.get(reverse("craft_list"))
+        self.assertContains(response, 'role="status"')
+        self.assertContains(response, 'aria-label="Pages"')
+        self.assertContains(response, 'aria-current="page"')
+        self.assertContains(response, '<label for="id_country"')
+
+    def test_header_search_goes_to_the_list(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, f'action="{reverse("craft_list")}"')
+
+
+class PaginationTests(CraftTestBase):
+    def setUp(self):
+        super().setUp()
+        for i in range(14):
+            self.make_craft(name=f"Kilim {i}")
+        self.make_craft(name="Plate")
+
+    def test_twelve_per_page_and_filters_kept(self):
+        response = self.client.get(reverse("craft_list"), {"q": "kilim"})
+        page_obj = response.context["page_obj"]
+        self.assertEqual(len(page_obj.object_list), 12)
+        self.assertEqual(page_obj.paginator.count, 14)
+        self.assertContains(response, "q=kilim&page=2")
+        page_two = self.client.get(reverse("craft_list"), {"q": "kilim", "page": 2})
+        self.assertEqual(len(page_two.context["page_obj"].object_list), 2)
+
+    def test_page_too_high_shows_the_last_page(self):
+        response = self.client.get(reverse("craft_list"), {"page": 99})
+        self.assertEqual(response.context["page_obj"].number, 2)
+
+    def count_queries(self):
+        with CaptureQueriesContext(connection) as context:
+            self.client.get(reverse("craft_list"))
+        return len(context.captured_queries)
+
+    def test_query_count_does_not_grow_with_more_results(self):
+        Craft.objects.exclude(name="Plate").delete()
+        Photo.objects.create(craft=Craft.objects.get(name="Plate"), image="crafts/test/p.jpg", alt_text="x")
+        small = self.count_queries()
+        for i in range(10):
+            craft = self.make_craft(name=f"More {i}")
+            Photo.objects.create(craft=craft, image=f"crafts/test/m{i}.jpg", alt_text="x")
+        self.assertEqual(self.count_queries(), small)
