@@ -1,0 +1,8 @@
+<nav aria-label="Show crafts as" class="btn-group">
+    <a class="btn btn-sm {% if current == 'map' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+       href="{% url 'home' %}{% if querystring %}?{{ querystring }}{% endif %}"
+       {% if current == 'map' %}aria-current="page"{% endif %}>Map</a>
+    <a class="btn btn-sm {% if current == 'list' %}btn-primary{% else %}btn-outline-primary{% endif %}"
+       href="{% url 'craft_list' %}{% if querystring %}?{{ querystring }}{% endif %}"
+       {% if current == 'list' %}aria-current="page"{% endif %}>List</a>
+</nav>

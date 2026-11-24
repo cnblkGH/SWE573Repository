@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Crafts · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h2 mb-0">Crafts</h1>
+        {% include "craft1/_view_switch.html" with current="list" %}
+    </div>
+
+    {% url 'craft_list' as list_url %}
+    {% include "craft1/_filters.html" with action=list_url %}
+
+    <p class="mt-3 mb-2 text-body-secondary" role="status">
+        {{ page_obj.paginator.count }} craft{{ page_obj.paginator.count|pluralize }} found
+    </p>
+
+    {% if page_obj.object_list %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
+            {% for craft in page_obj %}
+                <div class="col">
+                    <article class="card craft-card h-100">
+                        {% with photo=craft.photos.all.0 %}
+                            {% if photo %}
+                                <img src="{{ photo.image.url }}" alt="{{ photo.alt_text }}" class="card-img-top craft-card-img">
+                            {% endif %}
+                        {% endwith %}
+                        <div class="card-body">
+                            <h2 class="h5 card-title">
+                                <a href="{{ craft.get_absolute_url }}" class="stretched-link">{{ craft.name }}</a>
+                            </h2>
+                            <p class="card-text small text-body-secondary mb-0">
+                                {{ craft.country.name }} · {{ craft.category }}
+                            </p>
+                            {% if craft.is_hidden %}
+                                <span class="badge text-bg-warning mt-2">Hidden by admin</span>
+                            {% endif %}
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav aria-label="Pages" class="mt-4">
+                <ul class="pagination flex-wrap">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    {% for number in page_obj.paginator.page_range %}
+                        <li class="page-item{% if number == page_obj.number %} active{% endif %}">
+                            <a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ number }}"
+                               {% if number == page_obj.number %}aria-current="page"{% endif %}>{{ number }}</a>
+                        </li>
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="alert alert-light border mt-2">
+            <p class="mb-1">No crafts found.</p>
+            {% if form.active %}
+                <a href="{% url 'craft_list' %}">Clear the filters</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

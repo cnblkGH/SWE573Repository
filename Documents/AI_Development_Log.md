@@ -335,3 +335,43 @@ After the fix:
 - [x] Error message (map-data request blocked in the browser's Network tab); empty map message is covered by the empty-list test and the code path
 - [x] Keyboard: Tab reaches the markers, Enter opens the popup
 - [x] Phone width, console without errors, axe without serious issues
+
+## Entry 8: search, filters and list view (#23)
+
+- **Issue / branch:** #23 / `23-search-filters`
+- **How the AI was used:** throughout the issue, in small steps: first how search and filters should work across the list and the map, then snippets while building (the filter form, applying the filters, pagination that keeps the filters, passing the filters to the map, Bootstrap classes on widgets).
+- **AI output:** [ai-log/08-search-filters-explanation.md](ai-log/08-search-filters-explanation.md)
+
+### Key points from the explanations
+
+- Search and filters use `GET`, so they live in the URL: shareable, the back button works, and the server keeps no state. `POST` is only for changing data.
+- **One place** does the filtering, called by both the list and the map JSON (FR-05). Visibility first (`visible_to()`), then the filters, so a filter can never bring back a hidden craft.
+- A Django form fits even without saving anything: it turns URL text into real values and renders the inputs. For filters, **invalid values are ignored** (old bookmarks keep working): after `is_valid()`, `cleaned_data` only contains the valid fields. An unbound form has no `cleaned_data`.
+- Search is `name__icontains`. "Other" also includes crafts whose category is still pending; pending categories are never offered. Material uses `with_material()`. One colour can't match a craft twice, so no `distinct()`.
+- Dropdowns offer only useful values (countries, materials and colours that visible crafts actually have). They're set in the form's `__init__`, since a `choices=` list in the class is computed once when the server starts.
+- `paginator.get_page()` instead of `page()`: too high gives the last page, nonsense gives the first. Page links keep the filters: `request.GET.copy()` without `page`, then `urlencode()`.
+- The map passes `window.location.search` to the JSON view, so it shows the same crafts as the list.
+- Accessibility: labels on every filter, the result count with `role="status"`, pagination as `nav aria-label="Pages"` with `aria-current`.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/filters.py` | New. `CraftFilterForm` (search, country, category, material, colour; all optional; Bootstrap classes on the widgets; choices built from the visible crafts; approved categories only) and `filter_crafts()` (ignores invalid values, "Other" includes pending categories, material through `with_material()`). |
+| `craft1/views.py` | `filtered_crafts()` (visible crafts + the form) used by the home page, the new `craft_list` (12 per page with `get_page()`, prefetched photos and categories) and `craft_map_data`; a helper for the query string without `page`. |
+| `craft1/urls.py` | `crafts/` as `craft_list`. |
+| `craft1/templates/craft1/_filters.html`, `_view_switch.html` | New partials: the filter row with labels, Apply and Clear; the Map / List switch keeping the filters. |
+| `craft1/templates/craft1/craft_list.html` | New: heading, switch, filters, result count (`role="status"`), cards (photo, name linking to the craft page, country · category, a "Hidden by admin" badge for the owner), pagination keeping the filters, "No crafts found" with "Clear the filters". |
+| `craft1/templates/craft1/home.html` | Filter row and switch above the map; the map fetches the JSON with the current filters; "No crafts match these filters" when filtering gives nothing. |
+| `templates/base.html` | The header search goes to the list. |
+| `craft1/static/craft1/style.css` | Map toolbar, card image and title. |
+| `craft1/tests.py` | 18 tests (81 in craft1): each filter and combinations, checked in the list **and** the map JSON; search in any case; "Other" with pending categories; pending not offered; a material only in parts, listed once; only useful choices; hidden crafts; invalid values ignored; empty state; accessibility markup; the header search's target; 12 per page with the filters kept in the links; too-high page; query count fixed. |
+
+### Checked by
+
+- [ ] `python manage.py test`: all tests pass
+- [ ] Header search "kilim" (or one of your craft names) opens the list with the result
+- [ ] List: filters alone and combined, Clear, page 2 keeps the filters, "No crafts found" for nonsense
+- [ ] Map: the same filters show the same crafts as the list; Map / List switch keeps the filters
+- [ ] A URL like `/crafts/?category=abc&country=XX` shows all crafts without an error
+- [ ] Phone width, keyboard (filters, cards, pagination), console without errors, axe without serious issues
