@@ -32,14 +32,41 @@
                                placeholder="Search crafts" value="{{ request.GET.q }}">
                         <button class="btn btn-light" type="submit">Search</button>
                     </form>
-                    {# placeholders until the pages exist: add craft (#25), accounts (#24) #}
                     <ul class="navbar-nav ms-auto">
                         <li class="nav-item">
                             <a class="nav-link disabled" aria-disabled="true">Add craft</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link disabled" aria-disabled="true">Log in</a>
-                        </li>
+                        {% if user.is_authenticated %}
+                            {% if user.is_staff %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'admin:index' %}">Admin</a>
+                                </li>
+                            {% endif %}
+                            <li class="nav-item dropdown">
+                                <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    {{ user.username }}
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="{% url 'delete_account' %}">Delete account</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form method="post" action="{% url 'logout' %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item">Log out</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        {% else %}
+                            {% with page=request.resolver_match.url_name %}
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'login' %}{% if page != 'login' and page != 'register' %}?next={{ request.get_full_path|urlencode }}{% endif %}"{% if page == 'login' %} aria-current="page"{% endif %}>Log in</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'register' %}"{% if page == 'register' %} aria-current="page"{% endif %}>Register</a>
+                                </li>
+                            {% endwith %}
+                        {% endif %}
                     </ul>
                 </div>
             </div>

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Delete account · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="account-page">
+        <h1 class="h2 mb-3">Delete your account</h1>
+        <p>This can't be undone.</p>
+        <ul>
+            <li>The crafts you added stay on the site, with "deleted user" as the contributor. After that only an admin can edit them.</li>
+            <li>Your stories and reports are deleted.</li>
+        </ul>
+        {% include "_form_errors.html" %}
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+                {{ field|as_crispy_field }}
+            {% endfor %}
+            <button type="submit" class="btn btn-danger">Delete my account</button>
+            <a class="btn btn-link" href="{% url 'home' %}">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

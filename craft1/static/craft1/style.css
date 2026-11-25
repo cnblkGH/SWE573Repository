@@ -178,3 +178,7 @@ textarea:focus-visible {
 .craft-card .card-title a:hover {
     text-decoration: underline;
 }
+
+.account-page {
+    max-width: 28rem;
+}
