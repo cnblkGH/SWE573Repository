@@ -1,4 +1,4 @@
-{% if form.errors %}
+{% if form.errors or formset.total_error_count %}
     <div class="alert alert-danger" role="alert" id="form-errors" tabindex="-1">
         <p class="mb-1">Please correct the following:</p>
         <ul class="mb-0">
@@ -7,8 +7,20 @@
             {% endfor %}
             {% for field in form %}
                 {% for error in field.errors %}
-                    <li><a class="alert-link" href="#{{ field.id_for_label }}">{{ field.label }}</a>: {{ error }}</li>
+                    <li>{% if field.is_hidden %}{{ field.label }}{% else %}<a class="alert-link" href="#{{ field.id_for_label }}">{{ field.label }}</a>{% endif %}: {{ error }}</li>
                 {% endfor %}
+            {% endfor %}
+            {% for error in formset.non_form_errors %}
+                <li><a class="alert-link" href="#photos">Photos</a>: {{ error }}</li>
+            {% endfor %}
+            {% for subform in formset %}
+                {% with number=forloop.counter %}
+                    {% for field in subform %}
+                        {% for error in field.errors %}
+                            <li><a class="alert-link" href="#{{ field.id_for_label }}">Photo {{ number }}, {{ field.label }}</a>: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                {% endwith %}
             {% endfor %}
         </ul>
     </div>

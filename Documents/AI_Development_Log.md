@@ -421,3 +421,49 @@ After the fix:
 - [x] Header for visitor, user and staff; Log out works from the menu
 - [x] Delete a test account: wrong password refused; right password deletes it, its craft shows "deleted user", its story is gone
 - [x] Phone width, keyboard (menu, forms), console without errors, axe without serious issues
+
+## Entry 10: add, edit and delete a craft, basic (#25)
+
+- **Issue / branch:** #25 / `25-craft-form`
+- **How the AI was used:** throughout the issue, in small steps: first how one form serves add and edit, the location picker, photos as a formset, checking and resizing photos, owner-only access and deleting; then snippets while building (the craft form, resizing, the photo form and formset, the shared add / edit view, the location picker script, a test image).
+- **AI output:** [ai-log/10-craft-form-explanation.md](ai-log/10-craft-form-explanation.md)
+
+### Key points from the explanations
+
+- One `ModelForm` for add and edit (`instance=craft`). Fields the user must not set (author, hidden, timestamps) are left out of `fields`, so a posted value can't change them. The view sets the author on add only.
+- Categories: approved ones plus the craft's own on edit. Year made not in the future; a region name when "region only" is chosen. The server check is the real one, not the browser's `required`.
+- Location: hidden latitude / longitude filled by a Leaflet map (click, draggable marker, `latlng.wrap()` for longitudes past ±180). The hidden fields are optional on the form and checked in `clean()`, with one error shown under the map. Without a mouse: arrow keys and +/- on the map, a "Use the map centre" button and a `role="status"` message.
+- Photos as an inline formset, one row per photo with its own alt text: empty rows skipped, delete checkboxes on existing photos, max 10, "at least one" in the formset's `clean()` (covers add and removing the last photo on edit). Existing photos have no file field, so no old files are left behind.
+- Both the form and the formset are validated before checking either, then saved in `transaction.atomic()`: craft, `save_m2m()`, formset with `instance = craft`. The form needs `multipart/form-data` and `request.FILES`. Browsers can't keep chosen files after an error.
+- Photo checks: size from `upload.size`, type from the format **Pillow** found (not the name or content type). Resized in `clean_image()`: `exif_transpose()`, white background for transparent PNGs, `thumbnail((1600, 1600))` (never enlarges), JPEG quality 85, returned as a `ContentFile` so the normal storage saves it (works with #30 too).
+- `get_own_craft_or_403()` starts from `visible_to()` (someone else's hidden craft is a 404), raises `PermissionDenied` for anyone but the author; crafts of deleted users only in the admin. `@login_required` sends visitors to log in and back. Hiding the buttons is only cosmetic.
+- Delete: confirmation page on GET, deletes on POST only; photos cascade and the existing signal deletes their files.
+- Tests use a temporary `MEDIA_ROOT`, Pillow-made images in `SimpleUploadedFile`, `mock.patch` for the 5 MB limit, and the formset's management fields.
+- **Found while checking:** submitting the form with empty required fields showed none of my error messages. The browser's own check (`required` attributes) stopped the submit before the server saw it, and only showed a short bubble. `novalidate` on the forms lets the server's validation and the error summary handle every error; the `required` attributes stay for screen readers. Also added to the register, login and delete account forms from #24.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/forms.py` | New. `CraftForm` (basic fields, labels and help texts, hidden latitude / longitude, radio buttons for the precision, material checkboxes, approved categories plus the current one, future year refused, location and region name checked in `clean()`); `resize_photo()`; `PhotoForm` (image, required alt text, caption; no file field for existing photos; 5 MB and JPG / PNG checks; resize); `BasePhotoFormSet` (at least one photo) and `PhotoFormSet` (3 empty rows, max 10, delete on existing). |
+| `craft1/views.py` | `get_own_craft_or_403()`; `craft_form_page()` shared by `craft_add` and `craft_edit` (both forms validated, saved in a transaction, author on add, messages, redirect to the craft page); `craft_delete` (confirmation, POST only, message). All `login_required` and GET / POST only. |
+| `craft1/urls.py` | `crafts/add/`, `crafts/<id>/edit/`, `crafts/<id>/delete/`. |
+| `craft1/templates/craft1/craft_form.html` | New. `novalidate`, so the server shows every error. Two columns as in wireframe 3: text fields on the left; map with help text, "Use the map centre", status message and location error, precision and region name, photo rows (fieldsets, preview of existing photos) on the right. Leaflet script for the picker. |
+| `craft1/templates/craft1/craft_confirm_delete.html` | New. What is deleted, Delete and Cancel. |
+| `accounts/templates/accounts/register.html`, `login.html`, `delete_account.html` | `novalidate` on the forms, like the craft form. |
+| `templates/_form_errors.html` | Also lists formset errors ("Photo 2, Alt text") and hidden-field errors (no link, "Location"). |
+| `templates/base.html` | "Add craft" is a real link. |
+| `craft1/templates/craft1/craft_detail.html` | Edit and Delete are links for the owner; placeholder comment removed. |
+| `craft1/static/craft1/style.css` | Picker map height and crosshair cursor, material checkboxes side by side, photo previews. |
+| `craft1/test_craft_form.py` | New, 33 tests: add (login redirect, form page, header link, saved with author and materials, resize to 1600 and JPEG, small photo not enlarged, required fields keep the text, no location, out of range, no photo, no alt text, gif, not an image, too big, region needs a name and hides the exact location, future year, pending category); edit (filled in, 403 for another user / staff / a deleted author's craft, login redirect, saved with the author unchanged, alt text changed, last photo stays, removed photo's file deleted, photo added, owner's links); delete (GET asks, POST deletes with the files, 403 for others, 404 for someone else's hidden craft). |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass
+- [x] Add a craft with two photos (one big phone photo): saved, the craft page opens, I'm the contributor, the big photo is at most 1600 px
+- [x] Errors: empty required fields, no location, no photo, missing alt text, a .gif; the text stays, the error box gets focus
+- [x] Region only with a region name: the craft page and the map show the circle / rounded location
+- [x] Edit: values filled in, a change is saved, a photo added and one removed, the last photo can't be removed
+- [x] Another user gets 403 on the edit and delete URLs; a visitor is sent to log in
+- [x] Delete: confirmation, then the craft and its photo files are gone
+- [x] Location without a mouse (arrow keys + "Use the map centre"); phone width; console without errors; axe without serious issues

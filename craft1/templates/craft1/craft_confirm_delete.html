@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ craft.name }} · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="account-page">
+        <h1 class="h2 mb-3">Delete "{{ craft.name }}"?</h1>
+        <p>This can't be undone. The craft, its photos, stories and reports are deleted.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Delete craft</button>
+            <a class="btn btn-link" href="{{ craft.get_absolute_url }}">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

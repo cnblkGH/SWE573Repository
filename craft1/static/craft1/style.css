@@ -182,3 +182,17 @@ textarea:focus-visible {
 .account-page {
     max-width: 28rem;
 }
+
+.location-picker {
+    height: 320px;
+    cursor: crosshair;
+}
+
+.materials-list .form-check {
+    display: inline-block;
+    min-width: 9rem;
+}
+
+.photo-preview {
+    max-height: 120px;
+}
