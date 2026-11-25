@@ -1,9 +1,15 @@
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Prefetch
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_http_methods
 
 from .filters import CraftFilterForm, filter_crafts
+from .forms import CraftForm, PhotoFormSet
 from .models import Craft, CraftStory
 
 
@@ -87,3 +93,68 @@ def craft_map_data(request):
             "location": craft.public_location(),
         })
     return JsonResponse({"crafts": data})
+
+
+def get_own_craft_or_403(request, pk):
+    craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
+    if craft.author_id is None or craft.author_id != request.user.id:
+        raise PermissionDenied
+    return craft
+
+
+def craft_form_page(request, craft=None):
+    adding = craft is None
+    form = CraftForm(request.POST or None, instance=craft)
+    photos = PhotoFormSet(
+        request.POST or None,
+        request.FILES or None,
+        instance=craft or Craft(),
+        prefix="photos",
+    )
+    if request.method == "POST":
+        form_valid = form.is_valid()
+        photos_valid = photos.is_valid()
+        if form_valid and photos_valid:
+            with transaction.atomic():
+                craft = form.save(commit=False)
+                if adding:
+                    craft.author = request.user
+                craft.save()
+                form.save_m2m()
+                photos.instance = craft
+                photos.save()
+            if adding:
+                messages.success(request, f'"{craft.name}" has been added.')
+            else:
+                messages.success(request, "Your changes have been saved.")
+            return redirect(craft)
+    return render(request, "craft1/craft_form.html", {
+        "form": form,
+        "photos": photos,
+        "craft": None if adding else craft,
+    })
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def craft_add(request):
+    return craft_form_page(request)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def craft_edit(request, pk):
+    craft = get_own_craft_or_403(request, pk)
+    return craft_form_page(request, craft)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def craft_delete(request, pk):
+    craft = get_own_craft_or_403(request, pk)
+    if request.method == "POST":
+        name = craft.name
+        craft.delete()
+        messages.success(request, f'"{name}" has been deleted.')
+        return redirect("home")
+    return render(request, "craft1/craft_confirm_delete.html", {"craft": craft})

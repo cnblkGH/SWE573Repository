@@ -32,6 +32,7 @@ class RegisterTests(TestCase):
         self.assertEqual(response.status_code, 200)
         for name in ["username", "email", "password1", "password2"]:
             self.assertContains(response, f'for="id_{name}"')
+        self.assertContains(response, '<form method="post" novalidate>')
 
     def test_register_creates_the_user_logs_in_and_goes_home(self):
         response = self.post()

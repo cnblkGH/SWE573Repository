@@ -6,5 +6,8 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('crafts/', views.craft_list, name='craft_list'),
     path('crafts/map-data/', views.craft_map_data, name='craft_map_data'),
+    path('crafts/add/', views.craft_add, name='craft_add'),
     path('crafts/<int:pk>/', views.craft_detail, name='craft_detail'),
+    path('crafts/<int:pk>/edit/', views.craft_edit, name='craft_edit'),
+    path('crafts/<int:pk>/delete/', views.craft_delete, name='craft_delete'),
 ]

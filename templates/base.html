@@ -34,7 +34,7 @@
                     </form>
                     <ul class="navbar-nav ms-auto">
                         <li class="nav-item">
-                            <a class="nav-link disabled" aria-disabled="true">Add craft</a>
+                            <a class="nav-link" href="{% url 'craft_add' %}"{% if request.resolver_match.url_name == 'craft_add' %} aria-current="page"{% endif %}>Add craft</a>
                         </li>
                         {% if user.is_authenticated %}
                             {% if user.is_staff %}

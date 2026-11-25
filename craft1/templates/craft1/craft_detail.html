@@ -22,11 +22,10 @@
             <h1 class="mb-1">{{ craft.name }}</h1>
             <p class="text-body-secondary mb-0">{{ craft.category }} · {{ craft.country.name }}</p>
         </div>
-        {# placeholders: edit / delete (#25), report (#28) #}
         <div class="d-flex gap-2">
             {% if is_owner %}
-                <button type="button" class="btn btn-outline-primary" disabled>Edit</button>
-                <button type="button" class="btn btn-outline-primary" disabled>Delete</button>
+                <a class="btn btn-outline-primary" href="{% url 'craft_edit' craft.pk %}">Edit</a>
+                <a class="btn btn-outline-primary" href="{% url 'craft_delete' craft.pk %}">Delete</a>
             {% elif user.is_authenticated %}
                 <button type="button" class="btn btn-outline-primary" disabled>Report</button>
             {% endif %}

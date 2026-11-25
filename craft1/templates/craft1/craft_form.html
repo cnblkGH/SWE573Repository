@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if craft %}Edit craft{% else %}Add a craft{% endif %} · Indigenous Crafts Showcase{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="h2 mb-3">{% if craft %}Edit craft{% else %}Add a craft{% endif %}</h1>
+    {% include "_form_errors.html" with formset=photos %}
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {{ form.latitude }}
+        {{ form.longitude }}
+        <div class="row g-4">
+            <div class="col-lg-7">
+                {{ form.name|as_crispy_field }}
+                {{ form.description|as_crispy_field }}
+                {{ form.maker_name|as_crispy_field }}
+                {{ form.how_made|as_crispy_field }}
+                <div class="row">
+                    <div class="col-md-6">{{ form.technique|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.tools|as_crispy_field }}</div>
+                </div>
+                <div class="materials-list">{{ form.materials|as_crispy_field }}</div>
+                {{ form.culture|as_crispy_field }}
+                <div class="row">
+                    <div class="col-md-6">{{ form.category|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.country|as_crispy_field }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">{{ form.size|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.year_made|as_crispy_field }}</div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <fieldset class="mb-3" aria-describedby="location-help">
+                    <legend class="form-label fs-6">Location<span class="asteriskField">*</span></legend>
+                    <div id="location-map" class="location-picker rounded"></div>
+                    <p id="location-help" class="form-text">
+                        Click on the map to place the pin, then drag it to adjust.
+                        Without a mouse: move the map with the arrow keys, zoom with + and -, and press "Use the map centre".
+                    </p>
+                    <button type="button" id="use-centre" class="btn btn-sm btn-outline-primary">Use the map centre</button>
+                    <p id="location-status" class="small mt-2 mb-0" role="status"></p>
+                    {% for error in form.latitude.errors %}
+                        <p class="invalid-feedback d-block mb-0">{{ error }}</p>
+                    {% endfor %}
+                    {% for error in form.longitude.errors %}
+                        <p class="invalid-feedback d-block mb-0">{{ error }}</p>
+                    {% endfor %}
+                </fieldset>
+                {{ form.location_precision|as_crispy_field }}
+                {{ form.region_name|as_crispy_field }}
+
+                <h2 class="h5 mt-4" id="photos">Photos</h2>
+                <p class="form-text mt-0">At least one. The first photo is the main one.</p>
+                {{ photos.management_form }}
+                {% for error in photos.non_form_errors %}
+                    <p class="invalid-feedback d-block">{{ error }}</p>
+                {% endfor %}
+                {% for photo_form in photos %}
+                    <fieldset class="photo-row border rounded p-3 mb-3">
+                        <legend class="fs-6 mb-2">Photo {{ forloop.counter }}</legend>
+                        {% for hidden in photo_form.hidden_fields %}{{ hidden }}{% endfor %}
+                        {% if photo_form.instance.pk %}
+                            <img src="{{ photo_form.instance.image.url }}" alt="" class="photo-preview rounded mb-2">
+                        {% endif %}
+                        {% for field in photo_form.visible_fields %}
+                            {{ field|as_crispy_field }}
+                        {% endfor %}
+                    </fieldset>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">{% if craft %}Save changes{% else %}Add craft{% endif %}</button>
+            <a class="btn btn-link" href="{% if craft %}{{ craft.get_absolute_url }}{% else %}{% url 'home' %}{% endif %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const latInput = document.getElementById("id_latitude");
+        const lngInput = document.getElementById("id_longitude");
+        const status = document.getElementById("location-status");
+        const map = L.map("location-map");
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap contributors",
+        }).addTo(map);
+        let marker = null;
+
+        function setLocation(latlng) {
+            const point = latlng.wrap();
+            latInput.value = point.lat.toFixed(6);
+            lngInput.value = point.lng.toFixed(6);
+            if (marker) {
+                marker.setLatLng(latlng);
+            } else {
+                marker = L.marker(latlng, { draggable: true, title: "Craft location" }).addTo(map);
+                marker.on("dragend", () => setLocation(marker.getLatLng()));
+            }
+            status.textContent = `Location set: ${latInput.value}, ${lngInput.value}`;
+        }
+
+        map.on("click", (event) => setLocation(event.latlng));
+        document.getElementById("use-centre").addEventListener("click", () => setLocation(map.getCenter()));
+
+        if (latInput.value && lngInput.value) {
+            const start = L.latLng(parseFloat(latInput.value), parseFloat(lngInput.value));
+            map.setView(start, 10);
+            setLocation(start);
+        } else {
+            map.setView([20, 0], 2);
+        }
+    </script>
+{% endblock %}
