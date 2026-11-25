@@ -369,9 +369,55 @@ After the fix:
 
 ### Checked by
 
-- [ ] `python manage.py test`: all tests pass
-- [ ] Header search "kilim" (or one of your craft names) opens the list with the result
-- [ ] List: filters alone and combined, Clear, page 2 keeps the filters, "No crafts found" for nonsense
-- [ ] Map: the same filters show the same crafts as the list; Map / List switch keeps the filters
-- [ ] A URL like `/crafts/?category=abc&country=XX` shows all crafts without an error
-- [ ] Phone width, keyboard (filters, cards, pagination), console without errors, axe without serious issues
+- [x] `python manage.py test`: all tests pass
+- [x] Header search "kilim" (or one of your craft names) opens the list with the result
+- [x] List: filters alone and combined, Clear, page 2 keeps the filters, "No crafts found" for nonsense
+- [x] Map: the same filters show the same crafts as the list; Map / List switch keeps the filters
+- [x] A URL like `/crafts/?category=abc&country=XX` shows all crafts without an error
+- [x] Phone width, keyboard (filters, cards, pagination), console without errors, axe without serious issues
+
+## Entry 9: accounts (#24)
+
+- **Issue / branch:** #24 / `24-accounts`
+- **How the AI was used:** throughout the issue, in small steps: first what Django's auth already gives and what the use cases add (email check, `next`, POST logout, deleting an account), then snippets while building (the register form and view, the login and logout views, the logout form, the password check before deleting, the error summary, the header link with `next`, turning the password rules off for now).
+- **AI output:** [ai-log/09-accounts-explanation.md](ai-log/09-accounts-explanation.md)
+
+### Key points from the explanations
+
+- Use Django's own auth (User, `UserCreationForm`, `LoginView`, `LogoutView`, `login_required`) instead of writing login code. No custom user model: nothing extra is needed, and the architecture doc already decided it.
+- Passwords are stored as `algorithm$iterations$salt$hash` by `set_password()`, which the form's `save()` calls (NFR-02). `AUTH_PASSWORD_VALIDATORS` rejects weak passwords and the form shows their messages.
+- `User.email` is optional and not unique, so the register form makes it required and checks it with `email__iexact`. The username is already checked in any case by `UserCreationForm`. Passwords are never put back into the page after an error (UC-04 3a).
+- `LoginView` goes back to `next`, but only to addresses on the same site, so the login page can't be used for open redirects. The header adds `next` except on the login and register pages.
+- One message for a wrong username or password, so nobody can find out which usernames exist.
+- Logout is POST only (Django 5+): a GET link could be triggered by any other site. So it's a small form with a CSRF token.
+- Deleting an account asks for the password again and only happens on POST. The data model's `on_delete` rules do the rest: crafts stay with "deleted user", stories and reports go.
+- An error summary with `role="alert"`, links to the fields and focus moved to it, so screen reader users know the form failed. Rendering fields one by one avoids printing the login error twice.
+- The password strength rules are **turned off for now** (`AUTH_PASSWORD_VALIDATORS = []`) so I can use short test passwords while developing. Hashing, matching and required passwords are unaffected. The weak-password test gets the rules back with `@override_settings`. They must be back on before deployment (#32).
+- `sensitive_post_parameters` keeps passwords out of error reports. Login attempt limits, password reset and email verification are left out (no mail server); they go into the final SRS as future work.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `accounts/` | New app: `apps.py`, `urls.py` (`register/`, `login/`, `logout/`, `delete/`). |
+| `accounts/forms.py` | `RegisterForm` (required email, unique in any case, `autocomplete="email"`); `DeleteAccountForm` (checks the user's password, `strip=False`). |
+| `accounts/views.py` | `register` (sends logged-in users home, logs in after saving, message), `AccountLoginView` (own template, `redirect_authenticated_user`, welcome message), `AccountLogoutView` (POST only, message), `delete_account` (login required, password check, logs out, deletes, message); `sensitive_post_parameters` on my own views. |
+| `accounts/templates/accounts/` | `register.html`, `login.html` (with the hidden `next`), `delete_account.html` (what is kept and what is deleted, Cancel). Fields rendered one by one with crispy. |
+| `templates/_form_errors.html` | New include: error summary with `role="alert"`, links to the fields, focus moved to it. |
+| `templates/base.html` | Header: "Log in" (with `next`, `aria-current` on its own page) and "Register" for visitors; "Admin" for staff; a menu with the username, "Delete account" and the "Log out" form for users. The placeholder comment is gone. |
+| `config/settings.py` | `accounts` in `INSTALLED_APPS`; `LOGIN_URL`, `LOGIN_REDIRECT_URL`, `LOGOUT_REDIRECT_URL`; `AUTH_PASSWORD_VALIDATORS` emptied for now (back before #32). |
+| `config/urls.py` | `accounts/` included. |
+| `craft1/static/craft1/style.css` | Width of the account pages. |
+| `accounts/tests.py` | 29 tests: register (fields, login after, hashed password, missing email, username and email used in any case, values kept except passwords, weak password (with the rules switched back on for that test) and different passwords, error summary, logged-in user sent home), login and logout (`next`, no `next`, `next` to another site, same message for wrong password and unknown user, logged-in user sent home, GET logout refused, POST logout), header (visitor, user, staff, no `next` on the login page), delete account (needs login, wrong password, deletes and logs out, crafts stay without an author, stories and reports gone, "deleted user" on the craft page, GET deletes nothing). |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass
+- [x] Register a new user: logged in straight away, on the home page, with the welcome message
+- [x] Register errors: the same username or email again (other case), two different passwords; the form keeps username and email, the error box at the top gets focus
+- [x] A short password like `test` is accepted for now (rules off), and is still stored hashed
+- [x] The password is hashed in the admin (Users → the new user → "Password: algorithm: pbkdf2_sha256 …")
+- [x] Log in from a craft page comes back to it; a wrong password shows one message; `?next=https://example.com/` goes home
+- [x] Header for visitor, user and staff; Log out works from the menu
+- [x] Delete a test account: wrong password refused; right password deletes it, its craft shows "deleted user", its story is gone
+- [x] Phone width, keyboard (menu, forms), console without errors, axe without serious issues

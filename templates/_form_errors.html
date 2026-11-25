@@ -1,0 +1,16 @@
+{% if form.errors %}
+    <div class="alert alert-danger" role="alert" id="form-errors" tabindex="-1">
+        <p class="mb-1">Please correct the following:</p>
+        <ul class="mb-0">
+            {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li><a class="alert-link" href="#{{ field.id_for_label }}">{{ field.label }}</a>: {{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+        </ul>
+    </div>
+    <script>document.getElementById("form-errors").focus();</script>
+{% endif %}
