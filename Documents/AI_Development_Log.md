@@ -459,11 +459,11 @@ After the fix:
 
 ### Checked by
 
-- [ ] `python manage.py test`: all tests pass
-- [ ] Add a craft with two photos (one big phone photo): saved, the craft page opens, I'm the contributor, the big photo is at most 1600 px
-- [ ] Errors: empty required fields, no location, no photo, missing alt text, a .gif; the text stays, the error box gets focus
-- [ ] Region only with a region name: the craft page and the map show the circle / rounded location
-- [ ] Edit: values filled in, a change is saved, a photo added and one removed, the last photo can't be removed
-- [ ] Another user gets 403 on the edit and delete URLs; a visitor is sent to log in
-- [ ] Delete: confirmation, then the craft and its photo files are gone
-- [ ] Location without a mouse (arrow keys + "Use the map centre"); phone width; console without errors; axe without serious issues
+- [x] `python manage.py test`: all tests pass
+- [x] Add a craft with two photos (one big phone photo): saved, the craft page opens, I'm the contributor, the big photo is at most 1600 px
+- [x] Errors: empty required fields, no location, no photo, missing alt text, a .gif; the text stays, the error box gets focus
+- [x] Region only with a region name: the craft page and the map show the circle / rounded location
+- [x] Edit: values filled in, a change is saved, a photo added and one removed, the last photo can't be removed
+- [x] Another user gets 403 on the edit and delete URLs; a visitor is sent to log in
+- [x] Delete: confirmation, then the craft and its photo files are gone
+- [x] Location without a mouse (arrow keys + "Use the map centre"); phone width; console without errors; axe without serious issues
