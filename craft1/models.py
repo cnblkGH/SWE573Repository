@@ -383,13 +383,9 @@ class Source(models.Model):
             models.CheckConstraint(
                 condition=~Q(url="") | ~Q(description=""),
                 name="source_has_url_or_description",
+                violation_error_message="Add a link, a description, or both.",
             ),
         ]
 
     def __str__(self):
         return self.description or self.url
-
-    def clean(self):
-        # Same rule as the constraint, but as a form error instead of a database error.
-        if not self.url and not self.description:
-            raise ValidationError("Add a link, a description, or both.")

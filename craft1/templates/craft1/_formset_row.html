@@ -1,0 +1,11 @@
+{% load crispy_forms_tags %}
+<fieldset class="formset-row border rounded p-3 mb-3">
+    <legend class="fs-6 mb-2">{{ label }}{% if number %} {{ number }}{% endif %}</legend>
+    {% for hidden in row.hidden_fields %}{{ hidden }}{% endfor %}
+    {% for error in row.non_field_errors %}
+        <p class="invalid-feedback d-block">{{ error }}</p>
+    {% endfor %}
+    {% for field in row.visible_fields %}
+        {{ field|as_crispy_field }}
+    {% endfor %}
+</fieldset>

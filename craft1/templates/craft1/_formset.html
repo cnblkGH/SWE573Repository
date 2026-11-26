@@ -1,0 +1,18 @@
+{% load crispy_forms_tags %}
+<section class="mb-4">
+    <h2 class="h5" id="{{ formset.prefix }}">{{ title }}</h2>
+    <p class="form-text mt-0">{{ help }}</p>
+    {{ formset.management_form }}
+    {% for error in formset.non_form_errors %}
+        <p class="invalid-feedback d-block">{{ error }}</p>
+    {% endfor %}
+    <div id="{{ formset.prefix }}-rows">
+        {% for row in formset %}
+            {% include "craft1/_formset_row.html" with number=forloop.counter %}
+        {% endfor %}
+    </div>
+    <template id="{{ formset.prefix }}-empty">
+        {% include "craft1/_formset_row.html" with row=formset.empty_form number="" %}
+    </template>
+    <button type="button" class="btn btn-sm btn-outline-primary add-row" data-prefix="{{ formset.prefix }}" hidden>Add another {{ label|lower }}</button>
+</section>

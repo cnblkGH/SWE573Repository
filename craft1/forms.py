@@ -4,16 +4,45 @@ from pathlib import Path
 from django import forms
 from django.core.files.base import ContentFile
 from django.db.models import Q
-from django.forms import BaseInlineFormSet, inlineformset_factory
+from django.forms import BaseFormSet, BaseInlineFormSet, formset_factory, inlineformset_factory
 from django.utils import timezone
 from PIL import Image, ImageOps
 
-from .models import Category, Craft, Material, Photo
+from .models import Category, Craft, CraftPart, Material, Photo, Source
 
 MAX_PHOTO_SIZE = 5 * 1024 * 1024
 MAX_PHOTO_SIDE = 1600
 MAX_PHOTOS = 10
 PHOTO_FORMATS = {"JPEG", "PNG"}
+MAX_PARTS = 20
+MAX_SOURCES = 20
+MATERIAL_NAME_LENGTH = Material._meta.get_field("name").max_length
+
+
+def parse_material_names(text):
+    names = []
+    seen = set()
+    for name in text.split(","):
+        name = " ".join(name.split())
+        if name and name.casefold() not in seen:
+            seen.add(name.casefold())
+            names.append(name)
+    for name in names:
+        if len(name) > MATERIAL_NAME_LENGTH:
+            raise forms.ValidationError(
+                f'"{name[:20]}..." is too long, material names can be at most {MATERIAL_NAME_LENGTH} characters.'
+            )
+    return names
+
+
+def get_or_create_materials(names):
+    materials = []
+    for name in names:
+        material = Material.objects.filter(name__iexact=name).first()
+        if material is None:
+            material = Material.objects.create(name=name)
+        materials.append(material)
+    return materials
 
 
 class CraftForm(forms.ModelForm):
@@ -27,6 +56,7 @@ class CraftForm(forms.ModelForm):
             "technique",
             "tools",
             "materials",
+            "colors",
             "culture",
             "category",
             "country",
@@ -46,6 +76,7 @@ class CraftForm(forms.ModelForm):
             "longitude": "Location",
             "location_precision": "Show on the map",
             "region_name": "Region or city",
+            "colors": "Colours",
         }
         help_texts = {
             "maker_name": "The person who made it, if known. They don't need an account.",
@@ -59,20 +90,41 @@ class CraftForm(forms.ModelForm):
             "how_made": forms.Textarea(attrs={"rows": 4}),
             "culture": forms.Textarea(attrs={"rows": 3}),
             "materials": forms.CheckboxSelectMultiple,
+            "colors": forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
             "latitude": forms.HiddenInput,
             "longitude": forms.HiddenInput,
             "location_precision": forms.RadioSelect,
         }
 
-    def __init__(self, *args, **kwargs):
+    new_materials = forms.CharField(
+        label="Other materials",
+        required=False,
+        max_length=300,
+        help_text='Not in the list? Type them comma separated, e.g. "walnut, horn".',
+    )
+    new_category = forms.CharField(
+        label="Or suggest a new category",
+        required=False,
+        max_length=Category._meta.get_field("name").max_length,
+        help_text='If none of the categories fits. The craft shows under "Other" until an admin approves it.',
+    )
+
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.user = user
+        self.new_category_name = None
         approved = Q(status=Category.Status.APPROVED)
         if self.instance.category_id:
             approved |= Q(pk=self.instance.category_id)
         self.fields["category"].queryset = Category.objects.filter(approved)
         self.fields["materials"].queryset = Material.objects.all()
+        self.fields["materials"].required = False
+        self.fields["category"].required = False
         self.fields["latitude"].required = False
         self.fields["longitude"].required = False
+
+    def clean_new_materials(self):
+        return parse_material_names(self.cleaned_data.get("new_materials", ""))
 
     def clean_year_made(self):
         year = self.cleaned_data.get("year_made")
@@ -82,14 +134,51 @@ class CraftForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        if "latitude" in self.errors or "longitude" in self.errors:
-            return cleaned_data
-        if cleaned_data.get("latitude") is None or cleaned_data.get("longitude") is None:
-            self.add_error("latitude", "Choose the location on the map.")
+        self.clean_category_choice(cleaned_data)
+        if "materials" not in self.errors and "new_materials" not in self.errors:
+            if not cleaned_data.get("materials") and not cleaned_data.get("new_materials"):
+                self.add_error("materials", "Choose at least one material or type it under Other materials.")
         precision = cleaned_data.get("location_precision")
         if precision == Craft.LocationPrecision.REGION and not cleaned_data.get("region_name", "").strip():
             self.add_error("region_name", 'Enter the region or city for "region or city only".')
+        if "latitude" not in self.errors and "longitude" not in self.errors:
+            if cleaned_data.get("latitude") is None or cleaned_data.get("longitude") is None:
+                self.add_error("latitude", "Choose the location on the map.")
         return cleaned_data
+
+    def clean_category_choice(self, cleaned_data):
+        if "category" in self.errors or "new_category" in self.errors:
+            return
+        category = cleaned_data.get("category")
+        new_name = " ".join(cleaned_data.get("new_category", "").split())
+        if category and new_name:
+            self.add_error("new_category", "Choose a category from the list or suggest a new one, not both.")
+        elif new_name:
+            existing = Category.objects.filter(name__iexact=new_name).first()
+            if existing is None:
+                self.new_category_name = new_name
+            elif existing.status == Category.Status.REJECTED:
+                self.add_error(
+                    "new_category",
+                    "This category was suggested before and not accepted. Choose one from the list.",
+                )
+            else:
+                cleaned_data["category"] = existing
+        elif not category:
+            self.add_error("category", "Choose a category or suggest a new one.")
+
+    def save(self, commit=True):
+        if self.new_category_name:
+            self.instance.category = Category.objects.create(
+                name=self.new_category_name,
+                status=Category.Status.PENDING,
+                suggested_by=self.user,
+            )
+        return super().save(commit)
+
+    def _save_m2m(self):
+        super()._save_m2m()
+        self.instance.materials.add(*get_or_create_materials(self.cleaned_data["new_materials"]))
 
 
 def resize_photo(upload):
@@ -170,3 +259,145 @@ PhotoFormSet = inlineformset_factory(
     can_delete=True,
     can_delete_extra=False,
 )
+
+
+class PartForm(forms.ModelForm):
+    material_names = forms.CharField(
+        label="Materials",
+        max_length=300,
+        help_text='Comma separated, e.g. "walnut, brass".',
+    )
+
+    class Meta:
+        model = CraftPart
+        fields = ["name"]
+        labels = {"name": "Part"}
+        help_texts = {"name": 'e.g. "Handle".'}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["material_names"] = ", ".join(
+                material.name for material in self.instance.materials.all()
+            )
+
+    def clean_material_names(self):
+        names = parse_material_names(self.cleaned_data["material_names"])
+        if not names:
+            raise forms.ValidationError("Add at least one material for this part.")
+        return names
+
+    def _save_m2m(self):
+        super()._save_m2m()
+        self.instance.materials.set(get_or_create_materials(self.cleaned_data["material_names"]))
+
+
+class BasePartFormSet(BaseInlineFormSet):
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        seen = set()
+        for form in self.forms:
+            data = getattr(form, "cleaned_data", None)
+            if not data or data.get("DELETE") or not data.get("name"):
+                continue
+            name = data["name"].strip().casefold()
+            if name in seen:
+                raise forms.ValidationError("Each part name can only be used once.")
+            seen.add(name)
+
+
+PartFormSet = inlineformset_factory(
+    Craft,
+    CraftPart,
+    form=PartForm,
+    formset=BasePartFormSet,
+    extra=1,
+    max_num=MAX_PARTS,
+    validate_max=True,
+    can_delete=True,
+    can_delete_extra=False,
+)
+
+
+class SourceForm(forms.ModelForm):
+    class Meta:
+        model = Source
+        fields = ["url", "description"]
+        labels = {"url": "Link", "description": "Description"}
+        help_texts = {"description": "e.g. a book, a museum or the person who told you."}
+
+
+SourceFormSet = inlineformset_factory(
+    Craft,
+    Source,
+    form=SourceForm,
+    extra=1,
+    max_num=MAX_SOURCES,
+    validate_max=True,
+    can_delete=True,
+    can_delete_extra=False,
+)
+
+
+class AttributeForm(forms.Form):
+    name = forms.CharField(
+        label="Name",
+        required=False,
+        max_length=Craft.MAX_ATTRIBUTE_NAME_LENGTH,
+    )
+    value = forms.CharField(
+        label="Value",
+        required=False,
+        max_length=Craft.MAX_ATTRIBUTE_VALUE_LENGTH,
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        name = cleaned_data.get("name", "")
+        value = cleaned_data.get("value", "")
+        if name and not value and "value" not in self.errors:
+            self.add_error("value", "Enter a value for this detail.")
+        if value and not name and "name" not in self.errors:
+            self.add_error("name", "Enter a name for this detail.")
+        return cleaned_data
+
+
+class BaseAttributeFormSet(BaseFormSet):
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+        seen = set()
+        for name, _ in self.rows():
+            if name.casefold() in seen:
+                raise forms.ValidationError(f'Each detail name can only be used once ("{name}").')
+            seen.add(name.casefold())
+
+    def rows(self):
+        for form in self.forms:
+            data = getattr(form, "cleaned_data", None)
+            if not data or data.get("DELETE") or not data.get("name"):
+                continue
+            yield data["name"], data["value"]
+
+    def as_dict(self):
+        return dict(self.rows())
+
+
+AttributeFormSet = formset_factory(
+    AttributeForm,
+    formset=BaseAttributeFormSet,
+    extra=1,
+    max_num=Craft.MAX_ATTRIBUTES,
+    validate_max=True,
+    can_delete=True,
+    can_delete_extra=False,
+)
+
+
+def attribute_rows(craft):
+    if craft is None:
+        return []
+    return [{"name": name, "value": value} for name, value in craft.attributes.items()]
