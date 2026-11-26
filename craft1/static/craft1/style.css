@@ -196,3 +196,8 @@ textarea:focus-visible {
 .photo-preview {
     max-height: 120px;
 }
+
+.swatch-small {
+    width: 1rem;
+    height: 1rem;
+}

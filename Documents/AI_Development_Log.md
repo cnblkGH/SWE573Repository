@@ -467,3 +467,46 @@ After the fix:
 - [x] Another user gets 403 on the edit and delete URLs; a visitor is sent to log in
 - [x] Delete: confirmation, then the craft and its photo files are gone
 - [x] Location without a mouse (arrow keys + "Use the map centre"); phone width; console without errors; axe without serious issues
+
+## Entry 11: add and edit a craft, extras (#26)
+
+- **Issue / branch:** #26 / `26-craft-form-extras`
+- **How the AI was used:** throughout the issue, in small steps: first how the extras fit into the #25 form (colours, typed materials, parts, details as JSON, sources, suggesting a category, "add another" rows, errors); then snippets while building (swatches, material names, the category decision, the details formset, the constraint message, the "add another" script, management fields in tests).
+- **AI output:** [ai-log/11-craft-form-extras-explanation.md](ai-log/11-craft-form-extras-explanation.md)
+
+### Key points from the explanations
+
+- Everything goes into the #25 form and view: three new fields on the craft form, three more formsets next to the photos, all validated together and saved in one transaction. All optional.
+- Colours: the M2M field rendered one checkbox at a time, the swatch from `choice.data.value.instance.hex`, `aria-hidden`, and the name as the label so colour never carries the meaning alone.
+- Typed materials: split on commas, trimmed, de-duplicated with `casefold()`, matched with `name__iexact` so "wool" uses the existing "Wool"; added in `_save_m2m()`. "At least one material" means ticked or typed.
+- Parts: inline formset, materials as the same comma-separated text, set in the part form's `_save_m2m()`; duplicate part names checked in the formset's `clean()` (the formset doesn't check expression constraints between rows); materials prefetched for the edit form.
+- Details: a plain `formset_factory` (the data is a JSON dict, not a table), both name and value or neither, no duplicate names, limits from the model's constants; turned into the dict before `craft.save()`.
+- Sources: inline formset; the check constraint gets a `violation_error_message`, so the form shows "Add a link, a description, or both." once instead of the constraint's generic text plus the model's `clean()`. Needs a migration (message only).
+- Suggested category: decided in `clean()` (both / neither refused; approved name used, pending reused, rejected refused), created in `save()` with `suggested_by`, so nothing is created when the page fails. Filters and choices from #23 and #25 already handle pending categories.
+- "Add another": the formset's `empty_form` in a `<template>`, `__prefix__` replaced with `TOTAL_FORMS`, the count increased, the button hidden at the maximum, focus moved to the new row. Without the script there's always an empty row, and the button starts hidden.
+- The error summary loops over `(label, formset)` pairs and lists field errors, row errors and list errors.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/forms.py` | `parse_material_names()`, `get_or_create_materials()`. `CraftForm`: `colors`, `new_materials`, `new_category` (with `user`), materials and category checked together in `clean()`, the category decision, category created in `save()`, typed materials added in `_save_m2m()`. New `PartForm` / `BasePartFormSet` / `PartFormSet`, `SourceForm` / `SourceFormSet`, `AttributeForm` / `BaseAttributeFormSet` / `AttributeFormSet`, `attribute_rows()`. |
+| `craft1/models.py` | `violation_error_message` on the source constraint; `Source.clean()` removed. |
+| `craft1/migrations/0007_...` | Made with `makemigrations`: the constraint's new message. |
+| `craft1/views.py` | `craft_form_page()` builds and validates the four formsets, sets `attributes` from the details, saves the formsets after the craft, passes `formsets` and `formset_errors` to the template. |
+| `craft1/templates/craft1/craft_form.html` | Other materials, colour checkboxes with swatches, suggested category; parts, details and sources below in three columns; "add another" script. |
+| `craft1/templates/craft1/_formset.html`, `_formset_row.html` | New: a list of rows with heading, help, list errors, the empty row in a `<template>` and the hidden "add another" button; one row as a fieldset with its errors. |
+| `templates/_form_errors.html` | Loops over all formsets: list, row and field errors. |
+| `craft1/static/craft1/style.css` | Small swatches. |
+| `craft1/test_craft_form.py` | `management()` helper; the #25 posts include the new formsets' management fields. |
+| `craft1/test_craft_form_extras.py` | New, 34 tests: colours (3), materials (4), parts (5), details (6), sources (5), category suggestions (10), "add another" markup (1). |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass
+- [x] A craft with colours, a typed material that exists in another case and a new one, two parts, two details and two sources: all on the craft page, no duplicate materials in the admin
+- [x] Edit: all of it filled in; a part, a detail and a source removed
+- [x] Errors: duplicate part names, a detail without a value, an emptied source; listed in the error box with links
+- [X] Suggested category: pending in the admin with me as suggester, the craft under "Other", not offered to another user; a rejected name refused
+- [X] "Add another" adds rows and moves the focus; the form still works with JavaScript turned off
+- [X] Keyboard (colour checkboxes, buttons), phone width, console without errors, axe without serious issues

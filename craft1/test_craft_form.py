@@ -16,6 +16,15 @@ from .tests import CraftTestBase
 TEMP_MEDIA = tempfile.mkdtemp()
 
 
+def management(prefix, total=0, initial=0):
+    return {
+        f"{prefix}-TOTAL_FORMS": str(total),
+        f"{prefix}-INITIAL_FORMS": str(initial),
+        f"{prefix}-MIN_NUM_FORMS": "0",
+        f"{prefix}-MAX_NUM_FORMS": "1000",
+    }
+
+
 def make_image(name="photo.jpg", size=(120, 80), image_format="JPEG"):
     buffer = BytesIO()
     Image.new("RGB", size, "red").save(buffer, format=image_format)
@@ -58,7 +67,11 @@ class CraftFormTestBase(CraftTestBase):
             "photos-0-image": make_image(),
             "photos-0-alt_text": "A blue and white tile",
             "photos-0-caption": "",
+            "new_materials": "",
+            "new_category": "",
         }
+        for prefix in ["parts", "sources", "attributes"]:
+            data.update(management(prefix))
         data.update(extra)
         return data
 

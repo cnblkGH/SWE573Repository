@@ -9,8 +9,15 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
 from .filters import CraftFilterForm, filter_crafts
-from .forms import CraftForm, PhotoFormSet
-from .models import Craft, CraftStory
+from .forms import (
+    AttributeFormSet,
+    CraftForm,
+    PartFormSet,
+    PhotoFormSet,
+    SourceFormSet,
+    attribute_rows,
+)
+from .models import Craft, CraftPart, CraftStory
 
 
 def filtered_crafts(request):
@@ -104,25 +111,34 @@ def get_own_craft_or_403(request, pk):
 
 def craft_form_page(request, craft=None):
     adding = craft is None
-    form = CraftForm(request.POST or None, instance=craft)
-    photos = PhotoFormSet(
-        request.POST or None,
-        request.FILES or None,
-        instance=craft or Craft(),
-        prefix="photos",
+    data = request.POST or None
+    parent = craft or Craft()
+    form = CraftForm(data, instance=craft, user=request.user)
+    photos = PhotoFormSet(data, request.FILES or None, instance=parent, prefix="photos")
+    parts = PartFormSet(
+        data,
+        instance=parent,
+        prefix="parts",
+        queryset=CraftPart.objects.prefetch_related("materials"),
     )
+    sources = SourceFormSet(data, instance=parent, prefix="sources")
+    attributes = AttributeFormSet(data, initial=attribute_rows(craft), prefix="attributes")
+    formsets = [("Photo", photos), ("Part", parts), ("Detail", attributes), ("Source", sources)]
+    formset_errors = False
     if request.method == "POST":
-        form_valid = form.is_valid()
-        photos_valid = photos.is_valid()
-        if form_valid and photos_valid:
+        valid = [form.is_valid()] + [formset.is_valid() for _, formset in formsets]
+        formset_errors = not all(valid[1:])
+        if all(valid):
             with transaction.atomic():
                 craft = form.save(commit=False)
                 if adding:
                     craft.author = request.user
+                craft.attributes = attributes.as_dict()
                 craft.save()
                 form.save_m2m()
-                photos.instance = craft
-                photos.save()
+                for formset in (photos, parts, sources):
+                    formset.instance = craft
+                    formset.save()
             if adding:
                 messages.success(request, f'"{craft.name}" has been added.')
             else:
@@ -131,6 +147,11 @@ def craft_form_page(request, craft=None):
     return render(request, "craft1/craft_form.html", {
         "form": form,
         "photos": photos,
+        "parts": parts,
+        "sources": sources,
+        "attributes": attributes,
+        "formsets": formsets,
+        "formset_errors": formset_errors,
         "craft": None if adding else craft,
     })
 
