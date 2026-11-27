@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Delete your story · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="account-page">
+        <h1 class="h2 mb-3">Delete your story?</h1>
+        <p>Your story about <a href="{{ craft.get_absolute_url }}">{{ craft.name }}</a> will be deleted. This can't be undone.</p>
+        <blockquote class="border-start ps-3 text-body-secondary">{{ story.text|truncatewords:40|linebreaksbr }}</blockquote>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Delete story</button>
+            <a class="btn btn-link" href="{{ craft.get_absolute_url }}#stories">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

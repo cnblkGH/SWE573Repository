@@ -8,7 +8,7 @@ from django.forms import BaseFormSet, BaseInlineFormSet, formset_factory, inline
 from django.utils import timezone
 from PIL import Image, ImageOps
 
-from .models import Category, Craft, CraftPart, Material, Photo, Source
+from .models import Category, Craft, CraftPart, CraftStory, Material, Photo, Source
 
 MAX_PHOTO_SIZE = 5 * 1024 * 1024
 MAX_PHOTO_SIDE = 1600
@@ -401,3 +401,22 @@ def attribute_rows(craft):
     if craft is None:
         return []
     return [{"name": name, "value": value} for name, value in craft.attributes.items()]
+
+
+class LongTextField(forms.CharField):
+    def to_python(self, value):
+        value = super().to_python(value)
+        return value.replace("\r\n", "\n")
+
+
+class StoryForm(forms.ModelForm):
+    class Meta:
+        model = CraftStory
+        fields = ["text"]
+        field_classes = {"text": LongTextField}
+        labels = {"text": "Your story"}
+        help_texts = {
+            "text": f"What this craft means to you, or what you know about it. Up to {CraftStory.MAX_LENGTH} characters.",
+        }
+        widgets = {"text": forms.Textarea(attrs={"rows": 8})}
+

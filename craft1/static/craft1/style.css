@@ -201,3 +201,7 @@ textarea:focus-visible {
     width: 1rem;
     height: 1rem;
 }
+
+.story-page {
+    max-width: 42rem;
+}

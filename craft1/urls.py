@@ -10,4 +10,6 @@ urlpatterns = [
     path('crafts/<int:pk>/', views.craft_detail, name='craft_detail'),
     path('crafts/<int:pk>/edit/', views.craft_edit, name='craft_edit'),
     path('crafts/<int:pk>/delete/', views.craft_delete, name='craft_delete'),
+    path('crafts/<int:pk>/story/', views.story_edit, name='story_edit'),
+    path('crafts/<int:pk>/story/delete/', views.story_delete, name='story_delete'),
 ]

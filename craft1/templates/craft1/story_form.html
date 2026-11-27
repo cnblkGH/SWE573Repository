@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if story %}Edit your story{% else %}Write a story{% endif %} · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="story-page">
+        <h1 class="h2 mb-1">{% if story %}Edit your story{% else %}Write a story{% endif %}</h1>
+        <p class="text-body-secondary">About <a href="{{ craft.get_absolute_url }}">{{ craft.name }}</a></p>
+        {% if story.is_hidden %}
+            <div class="alert alert-warning hidden-banner" role="alert">
+                <strong>Hidden by admin.</strong> Only you and staff can see this story, and it stays hidden after you edit it.
+                {% if story.hidden_reason %}Reason: {{ story.hidden_reason }}{% endif %}
+            </div>
+        {% endif %}
+        {% include "_form_errors.html" %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.text|as_crispy_field }}
+            <p id="story-counter" class="form-text mt-n2" aria-hidden="true"></p>
+            <p id="story-counter-status" class="visually-hidden" aria-live="polite"></p>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save story</button>
+                <a class="btn btn-link" href="{{ craft.get_absolute_url }}#stories">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        const text = document.getElementById("id_text");
+        const counter = document.getElementById("story-counter");
+        const counterStatus = document.getElementById("story-counter-status");
+        const max = parseInt(text.getAttribute("maxlength"), 10);
+        let timer = null;
+
+        function countMessage() {
+            const left = max - text.value.length;
+            return left === 1 ? "1 character left" : `${left} characters left`;
+        }
+
+        text.addEventListener("input", () => {
+            counter.textContent = countMessage();
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                counterStatus.textContent = countMessage();
+            }, 1000);
+        });
+        counter.textContent = countMessage();
+    </script>
+{% endblock %}

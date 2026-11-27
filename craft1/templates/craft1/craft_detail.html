@@ -174,16 +174,17 @@
     {% endwith %}
 
     {# ---------- stories ---------- #}
-    <section class="mt-4">
+    <section class="mt-4" id="stories">
         <div class="d-flex justify-content-between align-items-center">
             <h2 class="h4 mb-0">Stories</h2>
             {% if user.is_authenticated %}
-                {# placeholder until #27 #}
-                <button type="button" class="btn btn-sm btn-outline-primary" disabled>Write a story</button>
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'story_edit' craft.pk %}">{% if own_story %}Edit your story{% else %}Write a story{% endif %}</a>
+            {% else %}
+                <a class="btn btn-sm btn-outline-primary" href="{% url 'login' %}?next={% url 'story_edit' craft.pk %}">Log in to write a story</a>
             {% endif %}
         </div>
         {% for story in stories %}
-            <article class="card craft-card mt-3">
+            <article class="card craft-card mt-3" id="story-{{ story.pk }}">
                 <div class="card-body">
                     {% if story.is_hidden %}
                         {# only the author and staff get here, see visible_to() #}
@@ -192,6 +193,12 @@
                     {% endif %}
                     <p class="card-text">{{ story.text|linebreaksbr }}</p>
                     <p class="small text-body-secondary mb-0">{{ story.author.username }} · {{ story.created_at|date:"j F Y" }}</p>
+                    {% if story.author_id == user.id %}
+                        <p class="small mt-2 mb-0">
+                            <a href="{% url 'story_edit' craft.pk %}">Edit<span class="visually-hidden"> your story</span></a> ·
+                            <a href="{% url 'story_delete' craft.pk %}">Delete<span class="visually-hidden"> your story</span></a>
+                        </p>
+                    {% endif %}
                 </div>
             </article>
         {% empty %}

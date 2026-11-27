@@ -510,3 +510,44 @@ After the fix:
 - [X] Suggested category: pending in the admin with me as suggester, the craft under "Other", not offered to another user; a rejected name refused
 - [X] "Add another" adds rows and moves the focus; the form still works with JavaScript turned off
 - [X] Keyboard (colour checkboxes, buttons), phone width, console without errors, axe without serious issues
+
+## Entry 12: stories (#27)
+
+- **Issue / branch:** #27 / `27-stories`
+- **How the AI was used:** throughout the issue, in small steps: first how one page per craft fits "one story per user", why loading only your own story replaces an ownership check, hidden crafts and stories, line breaks and the length limit, showing stories safely, the craft page links and an accessible counter; then snippets while building (the views, the line-break field, finding your own story in the prefetched list, the counter).
+- **AI output:** [ai-log/12-stories-explanation.md](ai-log/12-stories-explanation.md)
+
+### Key points from the explanations
+
+- One page per craft (`crafts/<id>/story/`) for writing and editing: the view loads the user's story for that craft or starts a new one, so a second story is impossible and the unique constraint never fires. Delete at `crafts/<id>/story/delete/`.
+- The views only ever load `filter(craft=craft, author=request.user)`, so there is no URL for someone else's story at all, which is safer than loading by id and remembering to check the author.
+- `craft`, `author`, `is_hidden` and `hidden_reason` aren't form fields: the view sets the first two, and a hidden story stays hidden when its author edits it.
+- The craft comes from `visible_to()`: someone else's hidden craft gives 404. `@login_required` sends visitors to log in and back.
+- Browsers send textarea line breaks as `\r\n` but count them as one character, so `\r\n` becomes `\n` in the field's `to_python()`, before the 3000 limit is checked. Browser, counter and server then agree.
+- `linebreaksbr` escapes before adding `<br>`, so HTML in a story shows as text; never `|safe` on user text.
+- Craft page: "Write a story" / "Edit your story" / "Log in to write a story"; Edit and Delete on the user's own story with visually hidden "your story"; anchors so saving scrolls to the story. The user's own story is found in the prefetched list, so no extra query.
+- Counter: a visible one updated on every key press but hidden from screen readers, and a polite live region updated only after a pause, so screen readers aren't interrupted at every key. Works without JavaScript thanks to the help text and `maxlength`.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/forms.py` | `LongTextField` (`\r\n` → `\n`) and `StoryForm` (text only, label, help text with the limit). |
+| `craft1/views.py` | `story_edit` (write or edit your own story on a visible craft, messages, redirect to the story's anchor) and `story_delete` (confirmation, POST only); both `login_required` and GET / POST only. `craft_detail` passes `own_story`, found in the prefetched stories. |
+| `craft1/urls.py` | `crafts/<id>/story/` and `crafts/<id>/story/delete/`. |
+| `craft1/templates/craft1/story_form.html` | New: title for write or edit, link back to the craft, notice for a hidden story, error summary, the text field, visible counter and polite live region with the script. |
+| `craft1/templates/craft1/story_confirm_delete.html` | New: the start of the story, Delete and Cancel. |
+| `craft1/templates/craft1/craft_detail.html` | "Write a story" / "Edit your story" / "Log in to write a story"; `id` on the section and each story; Edit and Delete on your own story. Placeholder comment removed. |
+| `craft1/static/craft1/style.css` | Width of the story page. |
+| `craft1/test_stories.py` | New, 21 tests: writing (login redirect, empty form markup, saved and shown, second visit edits the same story, empty or only spaces, too long, exactly the limit, line breaks counted once, HTML escaped, other users' stories untouched, someone else's hidden craft, hidden story stays hidden, error summary); deleting (GET asks, POST deletes with reports, 404 without a story, login redirect); craft page links (visitor, user without a story, author, another user's story). |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass
+- [x] Write a story on someone else's craft: shown with my name and the date, the page scrolls to it
+- [x] "Edit your story" opens it filled in; a change is saved; still one story in the admin
+- [x] Empty text and only spaces refused; the counter counts down and stops at 3000
+- [x] `<b>test</b>` and a line break show as text and a new line
+- [x] Hidden by an admin: the edit page says so, and after saving it's still hidden
+- [x] Delete: confirmation, then gone; a visitor gets "Log in to write a story"
+- [x] Keyboard, screen reader announces the counter after a pause (or the live region checked in the browser's accessibility tree), phone width, console without errors, axe without serious issues
