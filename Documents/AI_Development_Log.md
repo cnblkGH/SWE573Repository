@@ -551,3 +551,49 @@ After the fix:
 - [x] Hidden by an admin: the edit page says so, and after saving it's still hidden
 - [x] Delete: confirmation, then gone; a visitor gets "Log in to write a story"
 - [x] Keyboard, screen reader announces the counter after a pause (or the live region checked in the browser's accessibility tree), phone width, console without errors, axe without serious issues
+
+## Entry 13: reporting and moderation (#28)
+
+- **Issue / branch:** #28 / `28-reports-moderation`
+- **How the AI was used:** throughout the issue, in small steps: first the two halves (reporting on the site, deciding in the admin), what the form may and may not set, who can report what, reporting twice, the craft page links, how to show reports in the admin, and admin actions with an intermediate page; then snippets while building (the report view, closing all open reports, counting open reports on the same item, the hide action and its page, open reports first).
+- **AI output:** [ai-log/13-reports-moderation-explanation.md](ai-log/13-reports-moderation-explanation.md)
+
+### Key points from the explanations
+
+- The form only has reason and comment; the view sets the reporter and the target, so nobody can report in someone else's name or about another item. The target goes on the instance before `is_valid()`, because `Report.clean()` checks it.
+- Reasons as radio buttons without a blank choice; a 1000-character limit on the comment (the model has none), counting line breaks once like stories.
+- Login required; only visible items (a story also needs a visible craft), 404 otherwise; your own craft or story 403. The craft owner can report someone else's story on it.
+- A second open report is caught before the database: "You already reported this ..." on GET and POST, with the `IntegrityError` caught for double submits. Reporting again is fine after the report was closed.
+- Admin list: open reports first and grouped by item (annotation + `get_ordering()`, since `ordering` can't use annotations), the number of open reports on the same item (a `Subquery`, with `order_by()` cleared so the default ordering doesn't split the count), links to the item in the admin and on the site.
+- Reports are read-only, can't be added in the admin, and have no bulk delete; but delete permission stays, or the admin would refuse to delete crafts and users that have reports.
+- Actions on the items behind the selected reports (no duplicates): hide (intermediate page for the reason the owner sees), delete (confirmation page), dismiss; each closes every open report on the item with `resolved_at`, in one transaction. An intermediate page returns a `TemplateResponse` that posts back `action`, `_selected_action` and `apply`.
+- The logic lives in `moderation/services.py`, so the craft and story admin reuse it for their own hide / unhide actions, and the reports show as a read-only inline there.
+- **Found by the tests:** every admin page for reports failed with `FieldError: Cannot resolve keyword 'open_first'`. The suggested ordering by an annotation's name doesn't work: `ModelAdmin.get_queryset()` applies `get_ordering()` before the subclass adds the annotation. `get_ordering()` now returns the `Case(...)` expression itself (explanation section 14). One test also checked a message after `assertRedirects()` had already loaded the page and used it up; it now passes `fetch_redirect_response=False` (section 15).
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `moderation/forms.py` | New. `ReportForm` (reason radios, optional comment up to 1000), `HideForm` (the reason for the owner). |
+| `moderation/views.py` | `report_page()` shared by `report_craft` and `report_story`: own content 403, already-open check, target on the instance, `IntegrityError` caught, message and redirect. Login required, GET / POST only, only visible items. |
+| `moderation/urls.py` | New: `crafts/<id>/report/`, `stories/<id>/report/`; included in `config/urls.py`. |
+| `moderation/services.py` | New: `reports_on()`, `close_open_reports()`, `hide()`, `unhide()`, `dismiss()`, `delete()`, `label()`, `targets_of()`. |
+| `moderation/admin_actions.py` | New: the confirmation page and the hide / unhide helpers, used by all three admins. |
+| `moderation/admin.py` | `ReportAdmin`: item link, open count, short comment, open first (an expression in `get_ordering()`) and grouped by item, all fields read-only, no add, no bulk delete, link to the item on the site; actions hide / delete / dismiss. |
+| `moderation/templates/moderation/report_form.html` | New: what is reported (the craft's name, or the story's start), "already reported" notice, reason and comment, error summary. |
+| `moderation/templates/admin/moderation/confirm_action.html` | New: the intermediate page for hide and delete. |
+| `craft1/admin.py` | Read-only report inlines on crafts and stories; hide / unhide actions on both. |
+| `craft1/templates/craft1/craft_detail.html` | "Report" is a real link for non-owners; "Report" links on other people's stories. |
+| `moderation/test_report_views.py` | New, 22 tests for reporting on the site and the craft page links. |
+| `moderation/test_admin.py` | New, 18 tests for the admin list, the actions and the craft / story admin. |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass
+- [x] Report someone else's craft and story: "Thanks, an admin will check this"; a second time shows "You already reported this ..."
+- [x] My own craft and story have no Report link; the report URL of my own craft gives 403
+- [x] Admin: two reports on one craft from two users show "2" open reports; open ones are at the top
+- [x] Hide from one report: the reason page, then the craft is hidden, both reports resolved; as a visitor the craft is gone, as the owner I see the reason
+- [x] Dismiss and delete work; delete asks first
+- [x] Reports can't be edited or added in the admin; hide / unhide from the craft and story admin
+- [x] Keyboard on the report form, phone width, console without errors, axe without serious issues

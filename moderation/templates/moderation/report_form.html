@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Report {% if kind == "craft" %}a craft{% else %}a story{% endif %} · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="story-page">
+        {% if kind == "craft" %}
+            <h1 class="h2 mb-1">Report a craft</h1>
+            <p class="text-body-secondary">"{{ target.name }}"</p>
+        {% else %}
+            <h1 class="h2 mb-1">Report a story</h1>
+            <p class="text-body-secondary">By {{ target.author.username }} about "{{ target.craft.name }}"</p>
+            <blockquote class="border-start ps-3 text-body-secondary">{{ target.text|truncatewords:40|linebreaksbr }}</blockquote>
+        {% endif %}
+
+        {% if already %}
+            <div class="alert alert-info" role="status">
+                You already reported this {{ kind }}. An admin will check it.
+            </div>
+            <a class="btn btn-outline-primary" href="{{ back_url }}">Back</a>
+        {% else %}
+            <p>Tell us if something here is wrong or inappropriate. An admin will look at it; the person who added it won't see who reported it.</p>
+            {% include "_form_errors.html" %}
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form.reason|as_crispy_field }}
+                {{ form.comment|as_crispy_field }}
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Send report</button>
+                    <a class="btn btn-link" href="{{ back_url }}">Cancel</a>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
