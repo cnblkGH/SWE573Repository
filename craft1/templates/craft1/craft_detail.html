@@ -27,7 +27,7 @@
                 <a class="btn btn-outline-primary" href="{% url 'craft_edit' craft.pk %}">Edit</a>
                 <a class="btn btn-outline-primary" href="{% url 'craft_delete' craft.pk %}">Delete</a>
             {% elif user.is_authenticated %}
-                <button type="button" class="btn btn-outline-primary" disabled>Report</button>
+                <a class="btn btn-outline-primary" href="{% url 'report_craft' craft.pk %}">Report</a>
             {% endif %}
         </div>
     </div>
@@ -197,6 +197,10 @@
                         <p class="small mt-2 mb-0">
                             <a href="{% url 'story_edit' craft.pk %}">Edit<span class="visually-hidden"> your story</span></a> ·
                             <a href="{% url 'story_delete' craft.pk %}">Delete<span class="visually-hidden"> your story</span></a>
+                        </p>
+                    {% elif user.is_authenticated %}
+                        <p class="small mt-2 mb-0">
+                            <a href="{% url 'report_story' story.pk %}">Report<span class="visually-hidden"> the story by {{ story.author.username }}</span></a>
                         </p>
                     {% endif %}
                 </div>
