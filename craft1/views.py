@@ -15,6 +15,7 @@ from .forms import (
     PartFormSet,
     PhotoFormSet,
     SourceFormSet,
+    StoryForm,
     attribute_rows,
 )
 from .models import Craft, CraftPart, CraftStory
@@ -72,12 +73,17 @@ def craft_detail(request, pk):
     craft = get_object_or_404(crafts, pk=pk)
     photos = list(craft.photos.all())
     is_owner = request.user.is_authenticated and craft.author_id == request.user.id
+    own_story = next(
+        (story for story in craft.visible_stories if story.author_id == request.user.id),
+        None,
+    )
     return render(request, "craft1/craft_detail.html", {
         "craft": craft,
         "location": craft.public_location(),
         "main_photo": photos[0] if photos else None,
         "photos": photos,
         "stories": craft.visible_stories,
+        "own_story": own_story,
         "is_owner": is_owner,
     })
 
@@ -179,3 +185,36 @@ def craft_delete(request, pk):
         messages.success(request, f'"{name}" has been deleted.')
         return redirect("home")
     return render(request, "craft1/craft_confirm_delete.html", {"craft": craft})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def story_edit(request, pk):
+    craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
+    story = CraftStory.objects.filter(craft=craft, author=request.user).first()
+    form = StoryForm(request.POST or None, instance=story)
+    if request.method == "POST" and form.is_valid():
+        story = form.save(commit=False)
+        story.craft = craft
+        story.author = request.user
+        story.save()
+        messages.success(request, "Your story has been saved.")
+        return redirect(f"{craft.get_absolute_url()}#story-{story.pk}")
+    return render(request, "craft1/story_form.html", {
+        "form": form,
+        "craft": craft,
+        "story": story,
+    })
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def story_delete(request, pk):
+    craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
+    story = get_object_or_404(CraftStory, craft=craft, author=request.user)
+    if request.method == "POST":
+        story.delete()
+        messages.success(request, "Your story has been deleted.")
+        return redirect(f"{craft.get_absolute_url()}#stories")
+    return render(request, "craft1/story_confirm_delete.html", {"craft": craft, "story": story})
+
