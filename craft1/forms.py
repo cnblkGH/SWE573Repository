@@ -420,3 +420,10 @@ class StoryForm(forms.ModelForm):
         }
         widgets = {"text": forms.Textarea(attrs={"rows": 8})}
 
+
+class MoveCraftsForm(forms.Form):
+    category = forms.ModelChoiceField(
+        label="Move their crafts to",
+        queryset=Category.objects.filter(status=Category.Status.APPROVED),
+    )
+

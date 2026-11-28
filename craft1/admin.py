@@ -1,9 +1,13 @@
-from django.contrib import admin
+from django.contrib import admin, messages
+from django.db.models import Case, Count, Value, When
+from django.urls import reverse
 from django.utils.html import format_html
 
-from moderation.admin_actions import hide_targets, unhide_targets
+from moderation.admin_actions import confirm_page, hide_targets, unhide_targets
 from moderation.models import Report
 
+from . import categories
+from .forms import MoveCraftsForm
 from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Photo, Source
 
 
@@ -96,10 +100,97 @@ class CraftAdmin(admin.ModelAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ["name", "status", "suggested_by", "created_at"]
+    list_display = ["name", "status", "suggested_by", "craft_count", "created_at"]
     list_filter = ["status"]
     search_fields = ["name"]
     readonly_fields = ["created_at"]
+    list_select_related = ["suggested_by"]
+    actions = ["approve_suggestions", "merge_suggestions", "reject_suggestions"]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(craft_total=Count("crafts"))
+
+    def get_ordering(self, request):
+        pending_first = Case(When(status=Category.Status.PENDING, then=Value(0)), default=Value(1))
+        return [pending_first.asc(), "name"]
+
+    @admin.display(description="Crafts", ordering="craft_total")
+    def craft_count(self, obj):
+        url = reverse("admin:craft1_craft_changelist")
+        return format_html('<a href="{}?category__id__exact={}">{}</a>', url, obj.pk, obj.craft_total)
+
+    def report_skipped(self, request, queryset, chosen):
+        skipped = queryset.count() - chosen.count()
+        if skipped:
+            self.message_user(
+                request,
+                f"{skipped} skipped: only pending suggestions can be changed, and never \"{categories.OTHER}\".",
+                messages.WARNING,
+            )
+
+    @admin.action(description="Approve the selected suggestions", permissions=["change"])
+    def approve_suggestions(self, request, queryset):
+        chosen = categories.reviewable(queryset)
+        self.report_skipped(request, queryset, chosen)
+        count = categories.approve(queryset)
+        if count:
+            self.message_user(request, f"{count} approved.", messages.SUCCESS)
+
+    def move_crafts(self, request, queryset, action, title, intro, button, apply_change):
+        chosen = categories.reviewable(queryset)
+        if not chosen.exists():
+            self.report_skipped(request, queryset, chosen)
+            return None
+        if "apply" in request.POST:
+            form = MoveCraftsForm(request.POST)
+            if form.is_valid():
+                self.report_skipped(request, queryset, chosen)
+                count, moved = apply_change(queryset, form.cleaned_data["category"])
+                self.message_user(
+                    request,
+                    f"{count} suggestion(s) done, {moved} craft(s) moved to {form.cleaned_data['category']}.",
+                    messages.SUCCESS,
+                )
+                return None
+        else:
+            form = MoveCraftsForm()
+        labels = [f"{category} ({category.craft_total} crafts)" for category in chosen]
+        return confirm_page(
+            self,
+            request,
+            queryset,
+            action=action,
+            title=title,
+            intro=intro,
+            targets=list(chosen),
+            labels=labels,
+            button=button,
+            form=form,
+        )
+
+    @admin.action(description="Merge the selected suggestions into another category", permissions=["change"])
+    def merge_suggestions(self, request, queryset):
+        return self.move_crafts(
+            request,
+            queryset,
+            "merge_suggestions",
+            "Merge",
+            "Their crafts move to the category you choose, then these suggestions are deleted.",
+            "Merge",
+            categories.merge,
+        )
+
+    @admin.action(description="Reject the selected suggestions", permissions=["change"])
+    def reject_suggestions(self, request, queryset):
+        return self.move_crafts(
+            request,
+            queryset,
+            "reject_suggestions",
+            "Reject",
+            "Their crafts move to the category you choose. These suggestions are kept as rejected, so they can't be suggested again.",
+            "Reject",
+            categories.reject,
+        )
 
 
 @admin.register(Material)
