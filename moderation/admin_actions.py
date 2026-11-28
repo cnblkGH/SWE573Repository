@@ -6,14 +6,14 @@ from . import services
 from .forms import HideForm
 
 
-def confirm_page(modeladmin, request, queryset, *, action, title, intro, targets, button, form=None):
+def confirm_page(modeladmin, request, queryset, *, action, title, intro, targets, button, form=None, labels=None):
     return TemplateResponse(request, "admin/moderation/confirm_action.html", {
         **modeladmin.admin_site.each_context(request),
         "title": title,
         "intro": intro,
         "opts": modeladmin.model._meta,
         "queryset": queryset,
-        "target_labels": [services.label(target) for target in targets],
+        "target_labels": labels if labels is not None else [services.label(target) for target in targets],
         "form": form,
         "action": action,
         "button": button,

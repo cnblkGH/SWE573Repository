@@ -597,3 +597,39 @@ After the fix:
 - [x] Dismiss and delete work; delete asks first
 - [x] Reports can't be edited or added in the admin; hide / unhide from the craft and story admin
 - [x] Keyboard on the report form, phone width, console without errors, axe without serious issues
+
+## Entry 14: category review (#29)
+
+- **Issue / branch:** #29 / `29-category-review`
+- **How the AI was used:** throughout the issue, in small steps: first where the decision happens (the admin's Category page), what the list needs to show, approve, merge and reject as "move the crafts, then delete or mark", what the actions may touch, and deleting; then snippets while building (the operations, the craft count with a link, the target form, reusing the intermediate page).
+- **AI output:** [ai-log/14-category-review-explanation.md](ai-log/14-category-review-explanation.md)
+
+### Key points from the explanations
+
+- Everything happens in the Django admin's Category page: three actions, with the intermediate page from #28 reused.
+- The list shows the suggester and a craft count (`Count("crafts")`) that links to the crafts; pending first through a `Case` expression in `get_ordering()`. Renaming is normal editing, refused for existing names by the existing constraint.
+- Approve only changes the status: the crafts already point at the category and stop counting as "Other".
+- Merge and reject both move the crafts to a chosen approved category, then delete (merge) or mark rejected (reject), in one transaction. Rejected ones are kept so #26 can refuse the same name again. The move must come first because `Craft.category` is `PROTECT`.
+- The actions only touch pending suggestions and never "Other"; skipped rows are reported. The target is always approved and never one of the selected suggestions.
+- The operations work on a list of ids, because the admin's queryset is annotated and grouped; they live in `craft1/categories.py`.
+- Deleting a category with crafts is already refused by the admin's protected-objects page; a test keeps it that way.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/categories.py` | New: `reviewable()`, `reviewable_ids()`, `approve()`, `merge()`, `reject()` (crafts moved and the suggestion deleted or marked, in a transaction; only approved targets). |
+| `craft1/forms.py` | `MoveCraftsForm` (approved categories only). |
+| `craft1/admin.py` | `CategoryAdmin`: craft count with a link to the crafts, pending first, actions approve / merge / reject with the target page, skipped rows reported. |
+| `moderation/admin_actions.py` | The intermediate page can be given its own labels. |
+| `craft1/test_category_review.py` | New, 15 tests: list (non-staff, pending first with suggester and count, rename refused, delete refused), approve (approved and usable, skips approved and "Other"), merge (asks where to, moves and deletes, pending target refused, approved skipped, nothing to do), reject (moves and keeps rejected, name can't be suggested again, target required, "Other" never rejected). |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass
+- [x] A suggestion with two crafts: pending at the top, with its suggester and "2" linking to the two crafts
+- [x] Rename it, then approve it: it appears in the craft form and the filters, its crafts no longer under "Other"
+- [x] Merge a second suggestion into an existing category: its crafts moved, the suggestion gone
+- [x] Reject a third: its crafts moved, the suggestion rejected; suggesting the same name again is refused
+- [x] Selecting an approved category or "Other" with merge / reject leaves it alone, with a message
+- [x] Deleting a category that still has crafts is refused
