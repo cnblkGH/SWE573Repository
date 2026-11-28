@@ -633,3 +633,41 @@ After the fix:
 - [x] Reject a third: its crafts moved, the suggestion rejected; suggesting the same name again is refused
 - [x] Selecting an approved category or "Other" with merge / reject leaves it alone, with a message
 - [x] Deleting a category that still has crafts is refused
+
+## Entry 15: photo storage in the database (#30)
+
+- **Issue / branch:** #30 / `30-database-storage`
+- **How the AI was used:** throughout the issue, in small steps: first why a storage class is enough (and why the Photos rules make it work), the table, the storage methods, serving the files safely, the one setting, and what not to put in the admin; then snippets while building (the storage, the view, settings and URLs, running the tests on the database storage).
+- **AI output:** [ai-log/15-database-storage-explanation.md](ai-log/15-database-storage-explanation.md)
+
+### Key points from the explanations
+
+- Fields hand files to a storage object for saving, URLs and deleting, so a different storage in settings moves every photo without changing models, forms or views. That relies on the Photos rules (only `.url`, `.open()`, `.delete()`; no `MEDIA_ROOT` or `os.remove()`); checked with a search first.
+- `StoredFile` (unique name, `BinaryField` content, size, date) in its own app `filestore`, because it belongs to the storage, not to crafts.
+- `DatabaseStorage` implements `_save`, `_open`, `exists`, `delete`, `size`, `url`. `Storage.save()` already makes names unique through `exists()`. `bytes()` around the PostgreSQL `memoryview`; `@deconstructible`; the model imported inside the methods so settings can load the class early.
+- The view serves only jpg / png with the content type from a fixed list (an uploaded `.html` served from our domain could run scripts), a one-year `immutable` cache (names never change), `nosniff`, GET / HEAD only, 404 for anything else.
+- `MEDIA_STORAGE` from the environment: `filesystem` by default, `database` for deployment, anything else stops the site with `ImproperlyConfigured` so a typo can't silently fall back to the disk. `STORAGES` needs `staticfiles` too. The URLs follow the setting, never both.
+- `StoredFile` isn't in the admin; its rows are managed through the photos.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `filestore/` | New app: `apps.py`, `models.py` (`StoredFile`), `migrations/0001_initial.py` (made with `makemigrations`). |
+| `filestore/backends.py` | `media_backend()`: setting value → storage class, `ImproperlyConfigured` for unknown values. |
+| `filestore/storage.py` | `DatabaseStorage`. |
+| `filestore/views.py` | `serve_stored_file`: images only, cache and `nosniff` headers, `Content-Length`, GET / HEAD only. |
+| `config/settings.py` | `filestore` in `INSTALLED_APPS`; `MEDIA_STORAGE` and `STORAGES`. |
+| `config/urls.py` | The database view or the development media route, depending on `MEDIA_STORAGE`. |
+| `.env.example` | `MEDIA_STORAGE=filesystem` with a note. |
+| `filestore/test_urls.py`, `filestore/tests.py` | New, 17 tests: the setting (2), the storage (5), the view (5), photos through the site with the database storage (5). |
+
+### Checked by
+
+- [ ] `python manage.py test`: all tests pass
+- [ ] The whole suite also passes with `MEDIA_STORAGE=database`
+- [ ] With the default setting: adding a craft with a photo works as before, the file is in `media/`
+- [ ] With `MEDIA_STORAGE=database`: a new craft's photo shows on the craft page, the list and the map; nothing new in `media/`; the row is in the `filestore_storedfile` table
+- [ ] The photo URL's response headers show the cache line and `nosniff` (Network tab); a wrong name gives 404
+- [ ] Deleting that craft removes its stored file
+- [ ] `MEDIA_STORAGE=s3` stops `runserver` with the "MEDIA_STORAGE must be one of" message

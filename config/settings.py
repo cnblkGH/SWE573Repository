@@ -17,6 +17,8 @@ import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
+from filestore.backends import media_backend
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -58,6 +60,7 @@ INSTALLED_APPS = [
     'craft1',
     'moderation',
     'accounts',
+    'filestore',
 ]
 
 MIDDLEWARE = [
@@ -133,6 +136,13 @@ STATIC_URL = 'static/'
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+MEDIA_STORAGE = os.environ.get('MEDIA_STORAGE', 'filesystem')
+
+STORAGES = {
+    'default': {'BACKEND': media_backend(MEDIA_STORAGE)},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
 
 
 # Email
