@@ -68,4 +68,4 @@ No web fonts for now, so nothing extra is loaded from other sites.
 - Focus is always visible: a gold outline.
 - Every photo has alt text (required in the craft form, #25).
 - Colour is never the only way to show something (swatches have names, errors have text).
-- Before merging a page: check it at phone width (browser device toolbar) and with the axe browser extension.
+- Before merging a page: check it with the axe browser extension. (Phone widths aren't checked anymore: NFR-01 was dropped after milestone 1, see the final SRS.)
