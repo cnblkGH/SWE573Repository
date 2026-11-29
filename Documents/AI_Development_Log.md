@@ -713,3 +713,36 @@ After the fix:
 - [x] `--remove`: the sample crafts and users are gone, my own crafts are still there
 - [x] `--write-credits` wrote `CREDITS.md` with all 15 photos
 - [x] I read through every craft text and checked the sources open
+
+## Entry 17: error pages and error handling (#35)
+
+- **Issue / branch:** #35 / `35-error-pages`
+- **How the AI was used:** throughout the issue, in small steps: first what Django already does for errors, what each page should say, which pages can use `base.html`, CSRF failures, logging, and how to test errors; then snippets while building (the CSRF view, the logging setting, test-only URLs, testing the 500 page).
+- **AI output:** [ai-log/17-error-pages-explanation.md](ai-log/17-error-pages-explanation.md)
+
+### Key points from the explanations
+
+- With `DEBUG=False` Django turns `Http404`, `PermissionDenied`, `SuspiciousOperation` and other exceptions into 404 / 403 / 400 / 500 and renders `404.html`, `403.html`, `400.html`, `500.html` if they exist; no custom handlers needed. With `DEBUG=True` the debug pages stay.
+- Each page says what happened in plain words and where to go next, with a title and a heading; the number is decoration. Hidden crafts are 404, so the 404 text doesn't mention hiding from the visitor.
+- 404 and 403 are rendered with the request, so they use `base.html`; 400 is rendered without it but `base.html` still works. The 500 page is a standalone HTML file with inline CSS and no template tags, so it can't fail for the same reason as the error it reports.
+- CSRF failures get their own friendly page through `CSRF_FAILURE_VIEW`; the technical reason only with `DEBUG` on.
+- Without `ADMINS`, Django's default logging loses 500s when `DEBUG` is off; `LOGGING` now sends `django.request` errors with their traceback to the console, which the host collects. Level `ERROR`, so 404s don't fill the log.
+- Errors are tested with a test-only URL module (views that fail on purpose), `raise_request_exception=False`, `assertLogs`, `enforce_csrf_checks=True`, and `status_code=` in `assertContains`.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `templates/404.html`, `403.html`, `400.html`, `403_csrf.html` | New: error pages in the site's layout with a heading, a short explanation and links to the map and the craft list. |
+| `templates/_error_links.html` | New: the two links, shared. |
+| `templates/500.html` | New: standalone page, inline CSS in the site's colours, a plain link home. |
+| `config/views.py` | New: `csrf_failure()` rendering `403_csrf.html` with status 403, the reason only with `DEBUG`. |
+| `config/settings.py` | `CSRF_FAILURE_VIEW` and `LOGGING`. |
+| `craft1/static/craft1/style.css` | Width of the error pages and the big number. |
+| `Documents/StatusCodes.md` | New: the status codes the site uses, when, and what visitors see, for the final SRS. |
+| `config/test_urls.py`, `config/tests.py` | New, 9 tests: 404 (unknown URL, someone else's hidden craft), 403, 400, 500 (no details, logged), the CSRF page, a valid token still works, and with `DEBUG=True` the debug 404 and the CSRF reason. |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass (status codes, templates, texts and links of every error page, the 500 page without details and logged, the CSRF page, the debug pages with `DEBUG=True`)
+
