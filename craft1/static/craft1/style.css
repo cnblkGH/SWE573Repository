@@ -205,3 +205,14 @@ textarea:focus-visible {
 .story-page {
     max-width: 42rem;
 }
+
+.error-page {
+    max-width: 36rem;
+}
+
+.error-code {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--craft-terracotta);
+    margin-bottom: 0;
+}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Not allowed · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="error-page">
+        <p class="error-code" aria-hidden="true">403</p>
+        <h1 class="h2">You can't open this page</h1>
+        <p>Only the person who added this content can change it. If it's yours, check that you're logged in with the right account.</p>
+        {% include "_error_links.html" %}
+    </div>
+</div>
+{% endblock %}

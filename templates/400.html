@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Bad request · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="error-page">
+        <p class="error-code" aria-hidden="true">400</p>
+        <h1 class="h2">Something is wrong with this request</h1>
+        <p>The site couldn't understand what your browser sent. Try going back and doing it again, or start from the home page.</p>
+        {% include "_error_links.html" %}
+    </div>
+</div>
+{% endblock %}

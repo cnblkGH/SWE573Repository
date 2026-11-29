@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="error-page">
+        <p class="error-code" aria-hidden="true">404</p>
+        <h1 class="h2">Page not found</h1>
+        <p>This page doesn't exist. If you followed a link to a craft, it may have been removed or hidden.</p>
+        {% include "_error_links.html" %}
+    </div>
+</div>
+{% endblock %}

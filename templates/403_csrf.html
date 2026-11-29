@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Form expired · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="error-page">
+        <p class="error-code" aria-hidden="true">403</p>
+        <h1 class="h2">This form has expired</h1>
+        <p>For your security, a form stops working after some time, or when you log in or out in another tab. Go back, reload the page and try again. What you typed may need to be entered again.</p>
+        <p>If it keeps happening, check that your browser accepts cookies from this site.</p>
+        {% if reason %}
+            <p class="small text-body-secondary">Reason (only shown with DEBUG on): {{ reason }}</p>
+        {% endif %}
+        {% include "_error_links.html" %}
+    </div>
+</div>
+{% endblock %}
