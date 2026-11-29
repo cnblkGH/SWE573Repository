@@ -664,10 +664,52 @@ After the fix:
 
 ### Checked by
 
-- [ ] `python manage.py test`: all tests pass
-- [ ] The whole suite also passes with `MEDIA_STORAGE=database`
-- [ ] With the default setting: adding a craft with a photo works as before, the file is in `media/`
-- [ ] With `MEDIA_STORAGE=database`: a new craft's photo shows on the craft page, the list and the map; nothing new in `media/`; the row is in the `filestore_storedfile` table
-- [ ] The photo URL's response headers show the cache line and `nosniff` (Network tab); a wrong name gives 404
-- [ ] Deleting that craft removes its stored file
-- [ ] `MEDIA_STORAGE=s3` stops `runserver` with the "MEDIA_STORAGE must be one of" message
+- [x] `python manage.py test`: all tests pass
+- [x] The whole suite also passes with `MEDIA_STORAGE=database`
+- [x] With the default setting: adding a craft with a photo works as before, the file is in `media/`
+- [x] With `MEDIA_STORAGE=database`: a new craft's photo shows on the craft page, the list and the map; nothing new in `media/`; the row is in the `filestore_storedfile` table
+- [x] The photo URL's response headers show the cache line and `nosniff` (Network tab); a wrong name gives 404
+- [x] Deleting that craft removes its stored file
+- [x] `MEDIA_STORAGE=s3` stops `runserver` with the "MEDIA_STORAGE must be one of" message
+
+## Entry 16: sample data (#31)
+
+- **Issue / branch:** #31 / `31-sample-data`
+- **How the AI was used:** throughout the issue, in small steps: first why a command instead of a fixture, the data file, checking everything before writing, running twice, sample contributors, removing, photos and credits, and what the content should cover; then snippets while building (the command, loading in a transaction with file cleanup, a photo from disk, finding real sample users, writing files on Windows). The craft texts were drafted with the assistant and checked by me.
+- **AI output:** [ai-log/16-sample-data-explanation.md](ai-log/16-sample-data-explanation.md)
+
+### Key points from the explanations
+
+- A management command instead of a fixture: fixtures carry primary keys, can't resize or store photos through the storage, and can't skip or remove what they added. The logic is in `craft1/sample.py`, the command is thin.
+- One JSON file with names instead of ids; materials reused in any case like in the form; `suggest_category` becomes a pending category by its author.
+- The whole file is checked first and **all** problems are listed together; model rules stay in `full_clean()`. Writing happens in one transaction, and photo files saved before a failure are deleted again.
+- A craft is found by name and sample author and skipped if it exists, so running twice adds nothing.
+- Sample contributors start with `sample-` and have no usable password; `--remove` only touches users that are in the file, have the prefix *and* no usable password, so a real `sample-…` account is safe.
+- Removing deletes the crafts before the users (`author` is `SET_NULL`), then the users, then their suggested categories if unused; materials stay.
+- Photos only own or freely licensed; resized with the form's `resize_photo()` and saved through the storage; the credit is the caption (CC needs it visible) and `--write-credits` builds `CREDITS.md` from the same data. `--without-photos` for trying it first.
+- Tests use a small temporary file and generated photos, plus one test that the real `crafts.json` is valid.
+- **Found by the tests:** every load failed with "Ensure that there are no more than 6 decimal places". JSON numbers arrive as Python floats, and `37.87` as a float is really `37.8699999999999…`, which is what `full_clean()` checks against the `DecimalField`. The coordinates now go through `Decimal(str(value))`, rounded to 6 decimals (explanation section 15).
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/sample.py` | New: `read()`, `validate()` (every problem listed), `load()` (transaction, file cleanup), `coordinate()` (float → `Decimal` via `str`), `add_craft()`, `remove()`, `write_credits()`, `summary()`. |
+| `craft1/management/commands/load_sample_data.py` | New: the command with `--file`, `--remove`, `--without-photos`, `--write-credits`. |
+| `craft1/sample_data/crafts.json` | New: 5 sample contributors and 13 crafts from 12 countries on six continents, with region-only locations, makers, parts, details, colours (including multicolour), sources, 3 stories, an open report and a "Stone carving" suggestion; 15 photo entries with alt text written for the photos actually used and credits filled in by me. Dropped: the Hmong story cloth and the Harari basket (no suitable freely licensed photo) and the Maasai collar (its only photo came from Instagram with a license that couldn't be checked). Locations moved to where the photographed pieces come from (kilim: Van; kente: Volta Region; suzani: Tajikistan; zellige: Marrakesh; batik: Lasem); the Inuit carving got its carver and year from the photo's description. |
+| `craft1/sample_data/photos/` | The 15 photos, resized, own or freely licensed. |
+| `CREDITS.md` | Written with `--write-credits`. |
+| `README.md` | "Sample data" section. |
+| `Documents/StyleGuide.md` | The phone-width check removed (NFR-01 dropped, recorded for the final SRS). |
+| `craft1/test_sample_data.py` | New, 19 tests: loading (6), broken data (6), removing (4), credits and the real file (3). |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass
+- [x] `load_sample_data --without-photos` on my database: 13 crafts, pins on six continents
+- [x] All 15 photos in place with credits; `load_sample_data` (after `--remove`) adds them; captions show the credits
+- [x] Running it again: "Nothing to add"
+- [x] Every feature visible somewhere: region circle, maker, parts, details, colours with multicolour, several photos, sources, stories, the open report in the admin, "Stone carving" pending
+- [x] `--remove`: the sample crafts and users are gone, my own crafts are still there
+- [x] `--write-credits` wrote `CREDITS.md` with all 15 photos
+- [x] I read through every craft text and checked the sources open

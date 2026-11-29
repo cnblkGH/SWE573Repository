@@ -1,0 +1,315 @@
+import json
+from collections import Counter
+from decimal import Decimal
+from pathlib import Path
+
+from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.core.files import File
+from django.core.files.storage import default_storage
+from django.db import transaction
+from django.utils import timezone
+from django_countries import countries
+
+from moderation.models import Report
+
+from .forms import get_or_create_materials, resize_photo
+from .models import Category, Color, Craft, CraftPart, CraftStory, Photo, Source
+
+SAMPLE_DIR = Path(__file__).resolve().parent / "sample_data"
+DEFAULT_FILE = SAMPLE_DIR / "crafts.json"
+USERNAME_PREFIX = "sample-"
+NAMES = {
+    "crafts": ("craft", "crafts"),
+    "photos": ("photo", "photos"),
+    "contributors": ("contributor", "contributors"),
+    "stories": ("story", "stories"),
+    "reports": ("report", "reports"),
+    "suggested categories": ("suggested category", "suggested categories"),
+}
+REQUIRED_TEXT = ["name", "author", "description", "how_made", "culture", "country"]
+CREDIT_FIELDS = ["author", "license", "source"]
+COORDINATE_STEP = Decimal("0.000001")
+
+
+class SampleDataError(Exception):
+    def __init__(self, problems):
+        self.problems = problems
+        super().__init__("\n".join(problems))
+
+
+def read(path):
+    path = Path(path)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise SampleDataError([f"{path} doesn't exist."])
+    except json.JSONDecodeError as error:
+        raise SampleDataError([f"{path} isn't valid JSON: {error}"])
+    if not isinstance(data, dict) or not isinstance(data.get("contributors"), list) or not isinstance(data.get("crafts"), list):
+        raise SampleDataError([f'{path} needs a "contributors" list and a "crafts" list.'])
+    return data
+
+
+def caption(credit):
+    return f"Photo: {credit['author']}, {credit['license']}, {credit['source']}"
+
+
+def check_contributors(data, problems):
+    names = []
+    for contributor in data["contributors"]:
+        username = contributor.get("username", "") if isinstance(contributor, dict) else ""
+        if not username.startswith(USERNAME_PREFIX):
+            problems.append(f'Contributor "{username}": usernames must start with "{USERNAME_PREFIX}".')
+        names.append(username)
+    if len(names) != len(set(names)):
+        problems.append("Contributors: a username is listed twice.")
+    return set(names)
+
+
+def check_photos(label, item, photo_dir, problems):
+    photos = item.get("photos", [])
+    if not photos:
+        problems.append(f"{label}: needs at least one photo.")
+    for photo in photos:
+        file_name = photo.get("file", "")
+        if not (photo_dir / file_name).is_file():
+            problems.append(f'{label}: photo "{file_name}" is missing from {photo_dir}.')
+        if not photo.get("alt", "").strip():
+            problems.append(f'{label}: photo "{file_name}" needs alt text.')
+        credit = photo.get("credit", {})
+        missing = [field for field in CREDIT_FIELDS if not str(credit.get(field, "")).strip()]
+        if missing:
+            problems.append(f'{label}: photo "{file_name}" needs a credit ({", ".join(missing)}).')
+        elif len(caption(credit)) > Photo._meta.get_field("caption").max_length:
+            problems.append(f'{label}: the credit of photo "{file_name}" is too long for a caption.')
+
+
+def check_craft(label, item, contributors, photo_dir, with_photos, problems):
+    for field in REQUIRED_TEXT:
+        if not str(item.get(field, "")).strip():
+            problems.append(f'{label}: "{field}" is missing.')
+    if item.get("author") and item["author"] not in contributors:
+        problems.append(f'{label}: author "{item["author"]}" isn\'t in the contributors.')
+    if item.get("country") and not countries.name(item["country"]):
+        problems.append(f'{label}: "{item["country"]}" isn\'t a country code.')
+    for field, limit in [("latitude", 90), ("longitude", 180)]:
+        value = item.get(field)
+        if not isinstance(value, (int, float)) or not -limit <= value <= limit:
+            problems.append(f'{label}: "{field}" must be a number between -{limit} and {limit}.')
+    if item.get("precision", "exact") not in ("exact", "region"):
+        problems.append(f'{label}: "precision" must be "exact" or "region".')
+    if item.get("precision") == "region" and not item.get("region_name"):
+        problems.append(f'{label}: "region" needs a "region_name".')
+    if bool(item.get("category")) == bool(item.get("suggest_category")):
+        problems.append(f'{label}: give either "category" or "suggest_category".')
+    elif item.get("category") and not Category.objects.filter(
+        name=item["category"], status=Category.Status.APPROVED
+    ).exists():
+        problems.append(f'{label}: category "{item["category"]}" doesn\'t exist or isn\'t approved.')
+    if not item.get("materials"):
+        problems.append(f"{label}: needs at least one material.")
+    unknown_colors = set(item.get("colors", [])) - set(Color.objects.values_list("name", flat=True))
+    if unknown_colors:
+        problems.append(f'{label}: unknown colours: {", ".join(sorted(unknown_colors))}.')
+    year = item.get("year_made")
+    if year is not None and (not isinstance(year, int) or not 0 < year <= timezone.now().year):
+        problems.append(f'{label}: "year_made" must be a past year.')
+    for part in item.get("parts", []):
+        if not part.get("name") or not part.get("materials"):
+            problems.append(f"{label}: every part needs a name and materials.")
+    for source in item.get("sources", []):
+        if not source.get("url") and not source.get("description"):
+            problems.append(f"{label}: every source needs a url or a description.")
+    for story in item.get("stories", []):
+        if story.get("author") not in contributors:
+            problems.append(f'{label}: story author "{story.get("author")}" isn\'t in the contributors.')
+        if not story.get("text", "").strip() or len(story["text"]) > CraftStory.MAX_LENGTH:
+            problems.append(f"{label}: story texts must be 1 to {CraftStory.MAX_LENGTH} characters.")
+    for report in item.get("reports", []):
+        if report.get("reporter") not in contributors or report.get("reporter") == item.get("author"):
+            problems.append(f"{label}: a report needs a contributor other than the author.")
+        if report.get("reason") not in Report.Reason.values:
+            problems.append(f'{label}: report reason "{report.get("reason")}" is unknown.')
+    if with_photos:
+        check_photos(label, item, photo_dir, problems)
+
+
+def validate(data, photo_dir, with_photos=True):
+    problems = []
+    contributors = check_contributors(data, problems)
+    seen = set()
+    for number, item in enumerate(data["crafts"], start=1):
+        if not isinstance(item, dict):
+            problems.append(f"Craft {number}: must be an object.")
+            continue
+        label = f'Craft {number} ("{item.get("name", "")}")'
+        key = (item.get("name"), item.get("author"))
+        if key in seen:
+            problems.append(f"{label}: listed twice for the same author.")
+        seen.add(key)
+        check_craft(label, item, contributors, Path(photo_dir), with_photos, problems)
+    return problems
+
+
+def coordinate(value):
+    return Decimal(str(value)).quantize(COORDINATE_STEP)
+
+
+def category_for(item, author, counts):
+    if item.get("category"):
+        return Category.objects.get(name=item["category"])
+    name = item["suggest_category"]
+    category = Category.objects.filter(name__iexact=name).first()
+    if category is None:
+        category = Category.objects.create(name=name, status=Category.Status.PENDING, suggested_by=author)
+        counts["suggested categories"] += 1
+    return category
+
+
+def add_craft(item, users, photo_dir, with_photos, counts, saved_files):
+    author = users[item["author"]]
+    craft = Craft(
+        name=item["name"],
+        description=item["description"],
+        maker_name=item.get("maker_name", ""),
+        how_made=item["how_made"],
+        technique=item.get("technique", ""),
+        tools=item.get("tools", ""),
+        culture=item["culture"],
+        category=category_for(item, author, counts),
+        country=item["country"],
+        latitude=coordinate(item["latitude"]),
+        longitude=coordinate(item["longitude"]),
+        location_precision=item.get("precision", "exact"),
+        region_name=item.get("region_name", ""),
+        size=item.get("size", ""),
+        year_made=item.get("year_made"),
+        attributes=item.get("attributes", {}),
+        author=author,
+    )
+    try:
+        craft.full_clean()
+    except ValidationError as error:
+        raise SampleDataError([f'Craft "{item["name"]}": {"; ".join(error.messages)}'])
+    craft.save()
+    craft.materials.set(get_or_create_materials(item["materials"]))
+    craft.colors.set(Color.objects.filter(name__in=item.get("colors", [])))
+    for order, part in enumerate(item.get("parts", [])):
+        new_part = CraftPart.objects.create(craft=craft, name=part["name"], order=order)
+        new_part.materials.set(get_or_create_materials(part["materials"]))
+    for source in item.get("sources", []):
+        Source.objects.create(craft=craft, url=source.get("url", ""), description=source.get("description", ""))
+    if with_photos:
+        for order, photo in enumerate(item["photos"]):
+            with (photo_dir / photo["file"]).open("rb") as handle:
+                image = resize_photo(File(handle, name=photo["file"]))
+            new_photo = Photo.objects.create(
+                craft=craft, image=image, alt_text=photo["alt"], caption=caption(photo["credit"]), order=order
+            )
+            saved_files.append(new_photo.image.name)
+            counts["photos"] += 1
+    for story in item.get("stories", []):
+        CraftStory.objects.create(craft=craft, author=users[story["author"]], text=story["text"])
+        counts["stories"] += 1
+    for report in item.get("reports", []):
+        Report.objects.create(
+            craft=craft, reporter=users[report["reporter"]], reason=report["reason"], comment=report.get("comment", "")
+        )
+        counts["reports"] += 1
+    counts["crafts"] += 1
+
+
+def load(data, photo_dir, with_photos=True):
+    photo_dir = Path(photo_dir)
+    problems = validate(data, photo_dir, with_photos)
+    if problems:
+        raise SampleDataError(problems)
+    saved_files = []
+    try:
+        with transaction.atomic():
+            return add_all(data, photo_dir, with_photos, saved_files)
+    except Exception:
+        for name in saved_files:
+            default_storage.delete(name)
+        raise
+
+
+def add_all(data, photo_dir, with_photos, saved_files):
+    counts = Counter()
+    users = {}
+    for contributor in data["contributors"]:
+        user, created = User.objects.get_or_create(username=contributor["username"])
+        if created:
+            user.set_unusable_password()
+            user.save()
+            counts["contributors"] += 1
+        users[user.username] = user
+    for item in data["crafts"]:
+        if Craft.objects.filter(name=item["name"], author=users[item["author"]]).exists():
+            continue
+        add_craft(item, users, photo_dir, with_photos, counts, saved_files)
+    return counts
+
+
+def sample_users(data):
+    names = [contributor.get("username", "") for contributor in data["contributors"]]
+    users = User.objects.filter(username__in=names, username__startswith=USERNAME_PREFIX)
+    return [user for user in users if not user.has_usable_password()]
+
+
+@transaction.atomic
+def remove(data):
+    users = sample_users(data)
+    counts = Counter()
+    crafts = Craft.objects.filter(author__in=users)
+    counts["photos"] = Photo.objects.filter(craft__in=crafts).count()
+    counts["crafts"] = crafts.count()
+    suggested = list(
+        Category.objects.filter(status=Category.Status.PENDING, suggested_by__in=users).values_list("pk", flat=True)
+    )
+    crafts.delete()
+    counts["contributors"] = User.objects.filter(pk__in=[user.pk for user in users]).delete()[1].get("auth.User", 0)
+    counts["suggested categories"] = Category.objects.filter(pk__in=suggested, crafts__isnull=True).delete()[1].get(
+        "craft1.Category", 0
+    )
+    return counts
+
+
+def write_credits(data, path):
+    rows = []
+    problems = []
+    for item in data["crafts"]:
+        for photo in item.get("photos", []):
+            credit = photo.get("credit", {})
+            if any(not str(credit.get(field, "")).strip() for field in CREDIT_FIELDS):
+                problems.append(f'Craft "{item.get("name")}": photo "{photo.get("file")}" has no complete credit.')
+                continue
+            rows.append(
+                f'| {photo["file"]} | {item["name"]} | {credit["author"]} | {credit["license"]} | <{credit["source"]}> |'
+            )
+    if problems:
+        raise SampleDataError(problems)
+    lines = [
+        "# Photo credits",
+        "",
+        "The sample crafts (`python manage.py load_sample_data`) use these photos. Each one is shown on the craft page with this credit as its caption.",
+        "",
+        "| File | Craft | Author | License | Source |",
+        "| --- | --- | --- | --- | --- |",
+        *rows,
+        "",
+    ]
+    Path(path).write_text("\n".join(lines), encoding="utf-8", newline="\r\n")
+    return len(rows)
+
+
+def summary(counts, verb):
+    parts = [
+        f"{counts[key]} {singular if counts[key] == 1 else plural}"
+        for key, (singular, plural) in NAMES.items()
+        if counts[key]
+    ]
+    if not parts:
+        return "Nothing to add: the sample data is already loaded." if verb == "Added" else "Nothing to remove."
+    return f"{verb} " + ", ".join(parts) + "."

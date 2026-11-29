@@ -56,3 +56,18 @@ Then open http://127.0.0.1:8000.
 
 If you already have PostgreSQL installed, you can skip Docker and change
 `DATABASE_URL` in `.env` to point to your own database.
+
+## Sample data
+
+The demo content (13 crafts from 12 countries, with photos, stories, a report and a category suggestion) is in `craft1/sample_data/`. Load it after `migrate`:
+
+```
+python manage.py load_sample_data
+```
+
+- Running it again adds nothing.
+- `python manage.py load_sample_data --remove` removes everything it added: the `sample-` contributors and their crafts, photos, stories and reports, and their suggested category if no other craft uses it. Stories or reports that real users wrote on sample crafts go with those crafts.
+- `--without-photos` loads the crafts without photos, e.g. to try it before the photos are in `craft1/sample_data/photos/`.
+- `--write-credits` writes `CREDITS.md` from the photo credits in `crafts.json`.
+
+The sample contributors have no usable password, so nobody can log in as them. The texts were written for this project; the stories and the report are invented examples. Every photo is credited in its caption and in [CREDITS.md](CREDITS.md).

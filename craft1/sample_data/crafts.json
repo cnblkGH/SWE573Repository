@@ -1,0 +1,639 @@
+{
+  "contributors": [
+    {
+      "username": "sample-aylin"
+    },
+    {
+      "username": "sample-tomas"
+    },
+    {
+      "username": "sample-amara"
+    },
+    {
+      "username": "sample-kenji"
+    },
+    {
+      "username": "sample-lucia"
+    }
+  ],
+  "crafts": [
+    {
+      "name": "Anatolian kilim",
+      "author": "sample-aylin",
+      "category": "Textiles",
+      "country": "TR",
+      "latitude": 38.5012,
+      "longitude": 43.3729,
+      "precision": "region",
+      "description": "A flat-woven rug with no pile. Kilims are used as floor covers, wall hangings, cushion covers and bags, and their geometric motifs differ from village to village.",
+      "how_made": "The weft is packed tightly over the warp on an upright or ground loom. Where two colours meet, the threads turn back on themselves and leave a small slit between the colour areas, which gives the patterns their sharp, stepped edges.",
+      "technique": "slit tapestry weaving",
+      "tools": "upright loom, wooden beater comb, shears",
+      "materials": [
+        "Wool"
+      ],
+      "colors": [
+        "Red",
+        "Blue",
+        "White",
+        "Brown"
+      ],
+      "culture": "Woven mostly by women in rural Anatolia. Patterns are passed down within families, and each region has its own motifs; a kilim was traditionally part of a bride's dowry.",
+      "size": "about 120 x 180 cm",
+      "attributes": {
+        "Weave": "slit tapestry",
+        "Dyes": "natural and synthetic"
+      },
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Kilim",
+          "description": "Wikipedia: Kilim"
+        }
+      ],
+      "photos": [
+        {
+          "file": "anatolian-kilim-1.jpg",
+          "alt": "A kilim with rows of red, dark blue and cream stepped diamonds inside a patterned border",
+          "credit": {
+            "author": "Francesco Bini",
+            "license": "CC BY-SA 2.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Regione_di_van,_kilim,_xx_secolo_06,1.jpg"
+          }
+        },
+        {
+          "file": "anatolian-kilim-2.jpg",
+          "alt": "A long kilim with narrow horizontal bands of small red, blue and cream motifs",
+          "credit": {
+            "author": "Francesco Bini",
+            "license": "CC BY-SA 2.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Regione_di_van,_kilim,_xx_secolo_06.jpg"
+          }
+        }
+      ],
+      "stories": [
+        {
+          "author": "sample-amara",
+          "text": "My host family in Konya had a kilim like this on every wall. The grandmother could tell which village a pattern came from just by looking at the borders."
+        }
+      ],
+      "region_name": "Van, Eastern Anatolia"
+    },
+    {
+      "name": "İznik tile",
+      "author": "sample-aylin",
+      "category": "Ceramics",
+      "country": "TR",
+      "latitude": 40.4292,
+      "longitude": 29.7214,
+      "precision": "exact",
+      "description": "A glazed tile painted with tulips, carnations and leaves in cobalt blue, turquoise and a bright red. İznik tiles decorate many Ottoman mosques and palaces.",
+      "how_made": "The tile body is made from a quartz-rich paste rather than ordinary clay. It is coated with a white slip, painted by hand, covered with a clear glaze and fired.",
+      "technique": "underglaze painting",
+      "tools": "brushes, pounce patterns, kiln",
+      "materials": [
+        "Quartz",
+        "Clay",
+        "Glaze"
+      ],
+      "colors": [
+        "Blue",
+        "White",
+        "Red",
+        "Green"
+      ],
+      "culture": "The craft flourished in the town of İznik in the 15th to 17th centuries and was revived by workshops there in recent decades.",
+      "maker_name": "a workshop in İznik",
+      "attributes": {
+        "Glaze": "transparent over white slip"
+      },
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Iznik_pottery",
+          "description": "Wikipedia: İznik pottery"
+        }
+      ],
+      "photos": [
+        {
+          "file": "iznik-tile-1.jpg",
+          "alt": "A square İznik tile with blue and turquoise flowers and curling leaves on white",
+          "credit": {
+            "author": "Carole Raddato",
+            "license": "CC BY-SA 2.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Iznik_pottery,_Iznik_Archaeological_Museum_-_53477857928.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Navajo rug",
+      "author": "sample-tomas",
+      "category": "Textiles",
+      "country": "US",
+      "latitude": 35.6803,
+      "longitude": -109.0526,
+      "precision": "region",
+      "region_name": "Navajo Nation, Arizona",
+      "description": "A tightly woven wool rug or blanket with bold geometric designs. Regional styles such as Two Grey Hills and Ganado are named after trading posts.",
+      "how_made": "Wool is sheared, carded, spun and often dyed by the weaver, then woven on an upright loom. The weaver works from the bottom up and packs each row down with a wooden comb.",
+      "technique": "tapestry weaving",
+      "tools": "upright loom, spindle, carding combs, weaving fork",
+      "materials": [
+        "Wool"
+      ],
+      "colors": [
+        "Red",
+        "Black",
+        "Grey",
+        "White"
+      ],
+      "culture": "Weaving is an important part of Diné (Navajo) life and identity, and many weavers learned from their mothers and grandmothers.",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Navajo_weaving",
+          "description": "Wikipedia: Navajo weaving"
+        }
+      ],
+      "photos": [
+        {
+          "file": "navajo-rug-1.jpg",
+          "alt": "A grey Navajo rug with two large red stepped diamonds and a black zigzag border",
+          "credit": {
+            "author": "Navajo artist",
+            "license": "CC0",
+            "source": "https://commons.wikimedia.org/wiki/File:Navajo_Ganado_Rug_01.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Talavera pottery",
+      "author": "sample-lucia",
+      "category": "Ceramics",
+      "country": "MX",
+      "latitude": 19.0414,
+      "longitude": -98.2063,
+      "precision": "exact",
+      "description": "Tin-glazed earthenware with a milky white glaze and painted decoration, used for plates, vases, jars and tiles.",
+      "how_made": "Local clays are mixed, shaped on a wheel or in moulds, dried and fired once. The pieces are dipped in a white tin glaze, painted by hand and fired a second time.",
+      "technique": "tin-glazed earthenware",
+      "tools": "potter's wheel, moulds, brushes, kiln",
+      "materials": [
+        "Clay",
+        "Glaze"
+      ],
+      "colors": [
+        "Blue",
+        "White",
+        "Yellow"
+      ],
+      "culture": "The craft came to Puebla from Spain in the colonial period and mixed with local traditions. Authentic Talavera from Puebla and Tlaxcala is protected by a designation of origin.",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Talavera_pottery",
+          "description": "Wikipedia: Talavera pottery"
+        }
+      ],
+      "photos": [
+        {
+          "file": "talavera-pottery-1.jpg",
+          "alt": "Two Talavera bowls, one painted with an eagle and a snake, the other in blue and white",
+          "credit": {
+            "author": "AlejandroLinaresGarcia",
+            "license": "CC BY-SA 4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:TalaveraWashBasinsMAPDF.JPG"
+          }
+        }
+      ],
+      "reports": [
+        {
+          "reporter": "sample-kenji",
+          "reason": "wrong_info",
+          "comment": "Is this piece from Puebla, or from one of the newer workshops elsewhere? The page doesn't say."
+        }
+      ]
+    },
+    {
+      "name": "Kente cloth",
+      "author": "sample-amara",
+      "category": "Textiles",
+      "country": "GH",
+      "latitude": 6.6008,
+      "longitude": 0.4713,
+      "precision": "region",
+      "region_name": "Volta Region, Ghana",
+      "description": "A brightly coloured cloth made of narrow woven strips sewn together edge to edge. Each pattern has a name and a meaning.",
+      "how_made": "Strips about a hand's width wide are woven on a narrow horizontal treadle loom. Many strips are then laid side by side and sewn together into a large cloth.",
+      "technique": "strip weaving",
+      "tools": "narrow-strip treadle loom, shuttle, bobbins",
+      "materials": [
+        "Cotton",
+        "Silk",
+        "Rayon"
+      ],
+      "colors": [
+        "Multicolour",
+        "Gold",
+        "Green",
+        "Red"
+      ],
+      "culture": "Kente comes from the Asante and Ewe peoples. It was once reserved for royalty and is now worn at festivals, graduations and other important occasions.",
+      "attributes": {
+        "Strip width": "about 10 cm",
+        "Loom": "horizontal treadle loom"
+      },
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Kente_cloth",
+          "description": "Wikipedia: Kente cloth"
+        }
+      ],
+      "photos": [
+        {
+          "file": "kente-cloth-1.jpg",
+          "alt": "Kente cloth with blocks of green, blue, red and yellow and rows of diamond shapes",
+          "credit": {
+            "author": "Warmglow",
+            "license": "CC0",
+            "source": "https://commons.wikimedia.org/wiki/File:Traditional_Kente_of_Volta_region.jpg"
+          }
+        },
+        {
+          "file": "kente-cloth-2.jpg",
+          "alt": "Kente cloth with yellow, green and blue zigzag panels between red striped strips",
+          "credit": {
+            "author": "Jemmies02",
+            "license": "CC0",
+            "source": "https://commons.wikimedia.org/wiki/File:Kente_cloth_gh.jpg"
+          }
+        }
+      ],
+      "stories": [
+        {
+          "author": "sample-kenji",
+          "text": "At my friend's graduation in Kumasi everyone in her family wore kente. Her uncle explained that the pattern they chose stands for wisdom."
+        }
+      ]
+    },
+    {
+      "name": "Bizen ware",
+      "author": "sample-kenji",
+      "category": "Ceramics",
+      "country": "JP",
+      "latitude": 34.745,
+      "longitude": 134.188,
+      "precision": "region",
+      "region_name": "Bizen, Okayama",
+      "description": "Unglazed, reddish-brown stoneware. Its colours and marks come only from the clay and the fire, so no two pieces are the same.",
+      "how_made": "The local iron-rich clay is shaped and dried, then fired without glaze in a wood-burning kiln for many days. Ash from the wood melts onto the surface and the flames leave colour patterns.",
+      "technique": "wood firing",
+      "tools": "potter's wheel, climbing or tunnel kiln",
+      "materials": [
+        "Clay"
+      ],
+      "colors": [
+        "Brown",
+        "Red"
+      ],
+      "culture": "One of Japan's old pottery traditions, made in the area of Imbe for centuries and closely tied to the tea ceremony.",
+      "attributes": {
+        "Glaze": "none",
+        "Firing": "wood kiln, several days"
+      },
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Bizen_ware",
+          "description": "Wikipedia: Bizen ware"
+        }
+      ],
+      "photos": [
+        {
+          "file": "bizen-ware-1.jpg",
+          "alt": "A round, reddish-brown unglazed Bizen bottle with darker marks from the fire",
+          "credit": {
+            "author": "Daderot",
+            "license": "CC0",
+            "source": "https://commons.wikimedia.org/wiki/File:Bottle,_Bizen_ware,_Momoyama_period,_1500s_AD,_ceramic_-_Hakone_Museum_of_Art_-_Hakone,_Kanagawa,_Japan_-_DSC08271.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inuit soapstone carving",
+      "author": "sample-tomas",
+      "suggest_category": "Stone carving",
+      "country": "CA",
+      "latitude": 64.2306,
+      "longitude": -76.5401,
+      "precision": "region",
+      "description": "A small sculpture carved from soft stone. This one shows a person in a hooded parka with a drum; carvings often show hunting, family life, drum dancing or stories.",
+      "how_made": "The carver shapes a block of stone with saws, files and rasps, then sands and polishes it until the colour of the stone shows.",
+      "technique": "stone carving",
+      "tools": "saw, files, rasps, sandpaper",
+      "materials": [
+        "Soapstone"
+      ],
+      "colors": [
+        "Grey",
+        "Green",
+        "Black"
+      ],
+      "culture": "Carving became an important art and source of income in Inuit communities such as Kinngait from the mid-20th century.",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Inuit_art",
+          "description": "Wikipedia: Inuit art"
+        }
+      ],
+      "photos": [
+        {
+          "file": "inuit-soapstone-carving-1.jpg",
+          "alt": "A dark grey stone carving of a person in a hooded parka holding a round drum",
+          "credit": {
+            "author": "André Carrotflower",
+            "license": "CC BY-SA 2.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Bird_of_Spring,_bronze_sculpture_by_Abraham_Etungat,_Art_Gallery_of_Nova_Scotia.jpg"
+          }
+        }
+      ],
+      "maker_name": "Johanasie Tulugak",
+      "year_made": 1989,
+      "region_name": "Canadian Arctic"
+    },
+    {
+      "name": "Pounamu pendant",
+      "author": "sample-kenji",
+      "category": "Jewelry",
+      "country": "NZ",
+      "latitude": -42.7167,
+      "longitude": 170.9667,
+      "precision": "region",
+      "region_name": "West Coast, New Zealand",
+      "description": "A pendant carved from New Zealand greenstone, in shapes such as the twist, the fish hook or the spiral.",
+      "how_made": "The stone is cut and ground with diamond tools and water, shaped, drilled for the cord and polished.",
+      "technique": "stone carving",
+      "tools": "diamond saw, grinding wheels, drill",
+      "materials": [
+        "Pounamu (nephrite)",
+        "Flax cord"
+      ],
+      "colors": [
+        "Green"
+      ],
+      "culture": "Pounamu is a treasure (taonga) for Māori. Pendants are traditionally given as gifts rather than bought for oneself.",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Pounamu",
+          "description": "Wikipedia: Pounamu"
+        }
+      ],
+      "photos": [
+        {
+          "file": "pounamu-pendant-1.jpg",
+          "alt": "A polished green pounamu pendant in the shape of a spiral (koru) on a black cord",
+          "credit": {
+            "author": "Sarang",
+            "license": "Public domain",
+            "source": "https://commons.wikimedia.org/wiki/File:Pounamu_2.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chinchero textile",
+      "author": "sample-lucia",
+      "category": "Textiles",
+      "country": "PE",
+      "latitude": -13.3923,
+      "longitude": -72.0478,
+      "precision": "exact",
+      "description": "A narrow woven band or cloth with dense geometric patterns, used for belts, shawls and carrying cloths.",
+      "how_made": "Wool is spun on a drop spindle, dyed with plants and cochineal, and woven on a backstrap loom tied between the weaver and a post.",
+      "technique": "backstrap weaving",
+      "tools": "backstrap loom, drop spindle, llama-bone pick",
+      "materials": [
+        "Sheep wool",
+        "Alpaca wool",
+        "Natural dyes"
+      ],
+      "colors": [
+        "Red",
+        "Black",
+        "Orange",
+        "White"
+      ],
+      "culture": "Quechua communities around Cusco have woven like this since before the Inca. Weaving cooperatives keep the patterns and natural dyeing alive.",
+      "year_made": 2021,
+      "sources": [
+        {
+          "description": "Centro de Textiles Tradicionales del Cusco"
+        }
+      ],
+      "photos": [
+        {
+          "file": "chinchero-textile-1.jpg",
+          "alt": "A Quechua weaver in a traditional hat sitting on the grass at a backstrap loom with a red striped cloth",
+          "credit": {
+            "author": "Jarek Tuszyński",
+            "license": "CC BY 4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:2015_Smithsonian_folklife_festival_DC_-_Cusco_Weavers_-_02.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Suzani",
+      "author": "sample-aylin",
+      "category": "Textiles",
+      "country": "TJ",
+      "latitude": 38.5598,
+      "longitude": 68.787,
+      "precision": "region",
+      "description": "A large embroidered textile with big flowers, vines and circular medallions, hung on walls or spread over beds.",
+      "how_made": "The design is drawn on cotton panels, which are often embroidered by several women at once and sewn together afterwards.",
+      "technique": "embroidery",
+      "tools": "needles, embroidery hoop",
+      "materials": [
+        "Cotton",
+        "Silk thread"
+      ],
+      "colors": [
+        "Red",
+        "Pink",
+        "Green",
+        "White"
+      ],
+      "culture": "Suzanis are made across Central Asia, in Tajikistan and Uzbekistan among other places. They are part of the dowry, and girls traditionally started embroidering them for their weddings.",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Suzani_(textile)",
+          "description": "Wikipedia: Suzani"
+        }
+      ],
+      "photos": [
+        {
+          "file": "suzani-1.jpg",
+          "alt": "A suzani with a large red round medallion surrounded by black and red curling flowers",
+          "credit": {
+            "author": "Parvision",
+            "license": "CC BY-SA 4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Tajik_black_and_red_suzani.jpg"
+          }
+        }
+      ],
+      "region_name": "Tajikistan"
+    },
+    {
+      "name": "Zellige tilework",
+      "author": "sample-amara",
+      "category": "Ceramics",
+      "country": "MA",
+      "latitude": 31.6318,
+      "longitude": -7.9861,
+      "precision": "exact",
+      "description": "A mosaic of small glazed terracotta pieces set into geometric star patterns on walls, floors and fountains.",
+      "how_made": "Square tiles are glazed in single colours and fired, then each piece is chipped into shape by hand with a sharp hammer and fitted face down into the pattern before it is set in mortar.",
+      "technique": "cut-tile mosaic",
+      "tools": "sharp-edged hammer, kiln",
+      "materials": [
+        "Clay",
+        "Glaze"
+      ],
+      "colors": [
+        "Multicolour",
+        "Blue",
+        "Green",
+        "White"
+      ],
+      "culture": "Fès and Marrakesh are among the main centres of zellige, which decorates mosques, madrasas and houses across Morocco.",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Zellij",
+          "description": "Wikipedia: Zellij"
+        }
+      ],
+      "photos": [
+        {
+          "file": "zellige-tilework-1.jpg",
+          "alt": "Zellige tiles forming eight-pointed stars in brown, blue, green, black and white",
+          "credit": {
+            "author": "M0tty",
+            "license": "CC BY-SA 3.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Mosa%C3%AFc_in_the_Ben_Youssef_Madrasa,_Morocco_(2).jpg"
+          }
+        }
+      ],
+      "stories": [
+        {
+          "author": "sample-aylin",
+          "text": "In Fès I watched a craftsman shape the little pieces with a hammer so quickly that I couldn't follow his hands. Every piece fitted."
+        }
+      ]
+    },
+    {
+      "name": "Sámi knife",
+      "author": "sample-tomas",
+      "category": "Metalwork",
+      "country": "NO",
+      "latitude": 69.0125,
+      "longitude": 23.0412,
+      "precision": "region",
+      "region_name": "Kautokeino, Norway",
+      "description": "A sturdy knife with a decorated handle and sheath, used for everyday work outdoors.",
+      "how_made": "A steel blade is fitted into a handle built from birch and antler. The sheath is made of antler or carved and stitched leather, often engraved with patterns.",
+      "technique": "duodji",
+      "tools": "knives, files, engraving tools, awl",
+      "materials": [
+        "Steel",
+        "Reindeer antler",
+        "Birch wood",
+        "Leather"
+      ],
+      "colors": [
+        "Brown",
+        "White",
+        "Silver"
+      ],
+      "culture": "Duodji is the Sámi word for handicraft. Knives like this are both tools and a sign of skill and identity.",
+      "parts": [
+        {
+          "name": "Blade",
+          "materials": [
+            "Steel"
+          ]
+        },
+        {
+          "name": "Handle",
+          "materials": [
+            "Birch wood",
+            "Reindeer antler"
+          ]
+        },
+        {
+          "name": "Sheath",
+          "materials": [
+            "Leather",
+            "Reindeer antler"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Duodji",
+          "description": "Wikipedia: Duodji"
+        }
+      ],
+      "photos": [
+        {
+          "file": "sami-knife-1.jpg",
+          "alt": "A Sámi knife in its sheath, with a pale antler handle and an engraved antler tip",
+          "credit": {
+            "author": "Christopher Forster",
+            "license": "CC BY-SA 3.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Duodji_niibi_knife_kniv.JPG"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Javanese batik",
+      "author": "sample-kenji",
+      "category": "Textiles",
+      "country": "ID",
+      "latitude": -6.6969,
+      "longitude": 111.4469,
+      "precision": "exact",
+      "description": "Cotton cloth decorated by wax-resist dyeing, here with small flowers and a diagonal band.",
+      "how_made": "Hot wax is drawn onto the cloth with a small spouted tool or stamped with a copper block. The cloth is dyed, the wax keeps the covered parts from taking the colour, and the steps are repeated for each colour before the wax is boiled off.",
+      "technique": "wax-resist dyeing",
+      "tools": "canting, copper stamps, dye baths",
+      "materials": [
+        "Cotton",
+        "Wax",
+        "Natural dyes"
+      ],
+      "colors": [
+        "Red",
+        "Blue",
+        "Green"
+      ],
+      "culture": "Lasem, a coastal town in Central Java with a long-established Chinese community, is known for batik in a deep red called 'chicken blood red'. Indonesian batik is on UNESCO's list of intangible cultural heritage.",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Batik",
+          "description": "Wikipedia: Batik"
+        }
+      ],
+      "photos": [
+        {
+          "file": "javanese-batik-1.jpg",
+          "alt": "Red batik cloth with small flowers and a diagonal band in blue and green",
+          "credit": {
+            "author": "Gandrasta Bangko",
+            "license": "CC BY-SA 3.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Batik_Lasem_Tulis.jpg"
+          }
+        }
+      ]
+    }
+  ]
+}
