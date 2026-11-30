@@ -778,12 +778,12 @@ After the fix:
 
 ### Checked by
 
-- [ ] `python manage.py test`: all tests pass (also once with `DEBUG=False` after `collectstatic`)
-- [ ] `check --deploy` with the Render settings: only W021
-- [ ] Render: the Blueprint created the database and the web service; the build log shows `collectstatic`, `migrate` and `load_sample_data` without errors
-- [ ] The site loads over HTTPS, `http://` redirects; styles, map and sample photos show
-- [ ] After a manual redeploy, the sample photos and a newly uploaded photo are still there
-- [ ] Registering with a weak password is refused; a new user can add a craft with a photo and write a story
-- [ ] The staff demo account (made from the laptop) can open the admin and review reports and categories
-- [ ] Error pages on the site (moved from #35): 404, 403, "form expired", the crash in the log, axe on 404 and 403
-- [ ] The README has the real address and the database's expiry date; no secret in the repository
+- [x] `python manage.py test`: all tests pass (also once with `DEBUG=False` after `collectstatic`)
+- [x] `check --deploy` with the Render settings: only W021
+- [x] Render: the Blueprint created the database and the web service; the build log shows `collectstatic`, `migrate` and `load_sample_data` without errors
+- [x] The site loads over HTTPS, `http://` redirects; styles, map and sample photos show
+- [x] After a manual redeploy, the sample photos and a newly uploaded photo are still there
+- [x] Registering with a weak password is refused; a new user can add a craft with a photo and write a story
+- [x] The staff demo account (made from the laptop) can open the admin and review reports and categories
+- [x] Error pages on the site (moved from #35): 404, 403, "form expired", the crash in the log, axe on 404 and 403
+- [x] The README has the real address and the database's expiry date; no secret in the repository

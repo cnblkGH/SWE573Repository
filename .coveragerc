@@ -1,0 +1,15 @@
+[run]
+source = .
+branch = True
+omit =
+    .venv/*
+    venv/*
+    */migrations/*
+    */tests.py
+    */test_*.py
+    manage.py
+    config/asgi.py
+    config/wsgi.py
+
+[report]
+show_missing = True

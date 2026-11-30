@@ -17,7 +17,7 @@ The problem it addresses: information about crafts is spread across museum archi
 Two methods were used (issue #6, [elicitation_notes.md](elicitation_notes.md)):
 
 - **Analysis of existing sites:** UNESCO's Intangible Cultural Heritage lists, the V&A and British Museum online collections, Google Arts & Culture and Etsy. The main finding: official sources are reliable but closed to contributions, open ones are not reliable about culture, and none of them puts crafts on a map with their background.
-- **Interviews** with 4 people (a frequent traveller, someone who does embroidery, a classmate with no special interest in crafts, an anthropology graduate), with the same 6 questions each.
+- **Interviews** with 4 people (a frequent traveller, someone who used to do embroidery, former classmate with no special interest in crafts, a former anthropology student), with the same 6 questions each.
 
 These gave the main themes: map-first browsing for travellers, no login needed to look around, detailed craft pages with the cultural context, credit for makers, showing where information comes from, a way to report wrong content, and not exposing people's home locations.
 

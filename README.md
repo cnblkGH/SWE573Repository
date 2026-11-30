@@ -30,11 +30,27 @@ where they come from and how they relate to each other.
 
 ## Technology
 
-Python, Django, PostgreSQL, Leaflet for the map.
+Python, Django, PostgreSQL, Leaflet for the map, Docker.
+
+## Deliverables
+
+Everything handed in for the final release is in [deliverables/](deliverables/README.md): the SRS, the design, the requirement status, the API documentation, the test plan and results, the installation guide, the individual contributions and the AI usage.
+
+The milestone 2 report is in [reports/Milestone2_Report.md](reports/Milestone2_Report.md).
+
+## Running with Docker
+
+With only Docker installed:
+
+```
+docker compose up --build
+```
+
+Then open http://localhost:8000. The site runs with the sample data, like the deployed one. Details, system requirements and troubleshooting are in [deliverables/Installation.md](deliverables/Installation.md).
 
 ## Running locally
 
-Requirements: Python 3.13, Docker Desktop (for the database).
+For development and the tests. Requirements: Python 3.13, Docker Desktop (for the database).
 
 ```
 git clone <repo url>
@@ -47,7 +63,7 @@ pip install -r requirements.txt
 copy .env.example .env           # macOS / Linux: cp .env.example .env
 # then put a new SECRET_KEY in .env (the command is in the file)
 
-docker compose up -d             # starts PostgreSQL
+docker compose up -d db          # starts PostgreSQL only
 python manage.py migrate
 python manage.py runserver
 ```
@@ -76,8 +92,8 @@ The sample contributors have no usable password, so nobody can log in as them. T
 
 The site runs on [Render](https://render.com) on the free plan: one web service and one PostgreSQL database, both described in `render.yaml`.
 
-- **Address:** https://indigenous-crafts.onrender.com (the real address is shown in the Render dashboard; update this line after the first deploy)
-- **Database expires on:** YYYY-MM-DD (fill in: 30 days after the database was created)
+- **Address:** https://indigenous-crafts-uhi6.onrender.com
+- **Database expires on:** 2026-12-30 (created on 2026-11-30)
 - **The first visit after a quiet period takes about a minute.** Free web services sleep after 15 minutes without visitors and wake up on the next request.
 
 ### Deploying

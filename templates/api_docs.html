@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>API documentation · Indigenous Crafts Showcase</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui.css"
+          integrity="sha256-frn1oSXkvJs/C3GGm2bRo9fFAfly9T1E75HCrmxb2l4=" crossorigin="anonymous">
+    <style>
+        .docs-header { font-family: system-ui, sans-serif; padding: 0.75rem 1.25rem; background: #f1e7da; }
+        .docs-header a { color: #6b4226; }
+    </style>
+</head>
+<body>
+    <header class="docs-header">
+        <a href="{% url 'home' %}">Back to Indigenous Crafts Showcase</a>
+        · <a href="{% url 'openapi_schema' %}">openapi.yaml</a>
+    </header>
+    <main id="swagger-ui"></main>
+    <noscript>The interactive documentation needs JavaScript. The description itself is in <a href="{% url 'openapi_schema' %}">openapi.yaml</a>.</noscript>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js"
+            integrity="sha256-sWTFoiU15A2uCMACcWdKZ+Q37BlQmMVfzt+P+sesPIg=" crossorigin="anonymous"></script>
+    <script>
+        window.addEventListener("load", function () {
+            SwaggerUIBundle({
+                url: "{% url 'openapi_schema' %}",
+                dom_id: "#swagger-ui",
+                supportedSubmitMethods: ["get", "head"],
+                deepLinking: true
+            });
+        });
+    </script>
+</body>
+</html>

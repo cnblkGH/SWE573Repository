@@ -1,0 +1,1032 @@
+openapi: 3.0.3
+info:
+  title: Indigenous Crafts Showcase
+  version: "1.0.0"
+  description: |
+    Every URL of the Indigenous Crafts Showcase, release 1.0.
+
+    The site is server-rendered Django (TD-02): most endpoints return HTML pages, and forms are sent as
+    `application/x-www-form-urlencoded` (or `multipart/form-data` when they carry photos). The only JSON
+    endpoint is the map data (TD-07). This description lists every URL with its methods, parameters,
+    form fields and status codes, so the whole surface of the site is in one place.
+
+    **Sessions and CSRF.** Logging in sets the `sessionid` cookie. Every POST needs the `csrftoken`
+    cookie and the same value in the `csrfmiddlewaretoken` form field; both come from the GET of the
+    same page. A POST without them gets the 403 "This form has expired" page.
+
+    **Login required.** A visitor who opens a page marked "login required" is redirected (302) to
+    `/accounts/login/?next=<the page>`.
+
+    **Hidden content.** A craft or story hidden by an admin is "not found" (404) for everyone except
+    its owner and staff.
+
+    **Free hosting.** The first request after 15 minutes without visitors takes about a minute while
+    the server wakes up.
+
+    The status codes are described in `Documents/StatusCodes.md`. "Try it out" is enabled for GET
+    requests only.
+servers:
+  - url: https://indigenous-crafts-uhi6.onrender.com
+    description: Deployed site (Render)
+  - url: http://localhost:8000
+    description: Local (Docker or runserver)
+tags:
+  - name: Crafts
+    description: Map, list, craft pages, adding, editing and deleting crafts
+  - name: Stories
+    description: A user's own story about a craft
+  - name: Reports
+    description: Reporting crafts and stories
+  - name: Accounts
+    description: Register, log in, log out, delete account
+  - name: Photos
+    description: Stored photo files
+  - name: Admin and docs
+    description: The Django admin and this documentation
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: sessionid
+      description: Set by logging in at /accounts/login/.
+  parameters:
+    CraftId:
+      name: pk
+      in: path
+      required: true
+      description: The craft's id.
+      schema:
+        type: integer
+        example: 1
+    StoryId:
+      name: pk
+      in: path
+      required: true
+      description: The story's id.
+      schema:
+        type: integer
+        example: 1
+    Search:
+      name: q
+      in: query
+      description: Part of the craft's name, any case.
+      schema:
+        type: string
+        maxLength: 100
+        example: kilim
+    Country:
+      name: country
+      in: query
+      description: Two-letter country code. Only countries with visible crafts are accepted; anything else is ignored.
+      schema:
+        type: string
+        example: TR
+    Category:
+      name: category
+      in: query
+      description: Id of an approved category. "Other" also finds crafts with a pending category. Invalid values are ignored.
+      schema:
+        type: integer
+    Material:
+      name: material
+      in: query
+      description: Id of a material. Also finds crafts that use it only in a part. Invalid values are ignored.
+      schema:
+        type: integer
+    Color:
+      name: color
+      in: query
+      description: Id of a colour. Invalid values are ignored.
+      schema:
+        type: integer
+  schemas:
+    Html:
+      type: string
+      description: An HTML page.
+    CsrfToken:
+      type: string
+      description: The value of the csrftoken cookie.
+    Location:
+      type: object
+      description: The public location (NFR-06). For region-only crafts the point is rounded to 1 decimal (about 10 km) and the exact point never leaves the server.
+      properties:
+        latitude:
+          type: number
+          example: 38.5
+        longitude:
+          type: number
+          example: 43.4
+        precision:
+          type: string
+          enum: [exact, region]
+        region_name:
+          type: string
+          description: Empty for exact locations.
+    MapCraft:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        url:
+          type: string
+          description: The craft page.
+        category:
+          type: string
+          description: The category name (a pending suggestion shows its own name here).
+        country:
+          type: string
+        photo:
+          type: string
+          nullable: true
+          description: URL of the main photo, or null.
+        photo_alt:
+          type: string
+          description: The main photo's alt text, or empty.
+        location:
+          $ref: "#/components/schemas/Location"
+    ReportForm:
+      type: object
+      required: [csrfmiddlewaretoken, reason]
+      properties:
+        csrfmiddlewaretoken:
+          $ref: "#/components/schemas/CsrfToken"
+        reason:
+          type: string
+          enum: [wrong_info, inappropriate, copyright, other]
+        comment:
+          type: string
+          maxLength: 1000
+          description: Optional.
+    MapData:
+      type: object
+      properties:
+        crafts:
+          type: array
+          items:
+            $ref: "#/components/schemas/MapCraft"
+  responses:
+    Page:
+      description: The page.
+      content:
+        text/html:
+          schema:
+            $ref: "#/components/schemas/Html"
+    FormWithErrors:
+      description: The form again, with an error summary at the top and the errors under the fields. What was entered is kept (except passwords and files).
+      content:
+        text/html:
+          schema:
+            $ref: "#/components/schemas/Html"
+    ToLogin:
+      description: Not logged in. Redirect to `/accounts/login/?next=<this page>`.
+    Forbidden:
+      description: Not allowed (someone else's craft, or your own craft or story for reports). The 403 page.
+      content:
+        text/html:
+          schema:
+            $ref: "#/components/schemas/Html"
+    NotFound:
+      description: Doesn't exist, or hidden from this user. The 404 page.
+      content:
+        text/html:
+          schema:
+            $ref: "#/components/schemas/Html"
+    MethodNotAllowed:
+      description: Method not allowed.
+    CsrfFailed:
+      description: Missing or expired CSRF token. The "This form has expired" page.
+      content:
+        text/html:
+          schema:
+            $ref: "#/components/schemas/Html"
+paths:
+  /:
+    get:
+      tags: [Crafts]
+      summary: Home page with the map
+      description: The map with the filter row. The pins are loaded from `/crafts/map-data/` with the same filters.
+      parameters:
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/Country"
+        - $ref: "#/components/parameters/Category"
+        - $ref: "#/components/parameters/Material"
+        - $ref: "#/components/parameters/Color"
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+  /crafts/:
+    get:
+      tags: [Crafts]
+      summary: List of crafts
+      description: Cards with the main photo, name, country and category, 12 per page, newest first. Uses the same filters as the map.
+      parameters:
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/Country"
+        - $ref: "#/components/parameters/Category"
+        - $ref: "#/components/parameters/Material"
+        - $ref: "#/components/parameters/Color"
+        - name: page
+          in: query
+          description: Page number. A number past the end shows the last page.
+          schema:
+            type: integer
+            example: 2
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+  /crafts/map-data/:
+    get:
+      tags: [Crafts]
+      summary: Crafts for the map (JSON)
+      description: |
+        Every craft the user may see, with only what the map pins and popups need. Takes the same filters
+        as the list. The location always comes from `public_location()`, so region-only crafts are rounded.
+
+        Example request (deployed site):
+
+        ```
+        GET https://indigenous-crafts-uhi6.onrender.com/crafts/map-data/?q=kilim
+        ```
+      parameters:
+        - $ref: "#/components/parameters/Search"
+        - $ref: "#/components/parameters/Country"
+        - $ref: "#/components/parameters/Category"
+        - $ref: "#/components/parameters/Material"
+        - $ref: "#/components/parameters/Color"
+      responses:
+        "200":
+          description: The visible crafts, newest first.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MapData"
+              examples:
+                search:
+                  summary: "?q=kilim (from the deployed site): a region-only craft"
+                  value:
+                    crafts:
+                      - id: 1
+                        name: Anatolian kilim
+                        url: /crafts/1/
+                        category: Textiles
+                        country: Türkiye
+                        photo: /media/crafts/1/d5b7ed2f3ace45edac5d1e0d955bffcb.jpg
+                        photo_alt: A kilim with rows of red, dark blue and cream stepped diamonds inside a patterned border
+                        location:
+                          latitude: 38.5
+                          longitude: 43.4
+                          precision: region
+                          region_name: Van, Eastern Anatolia
+                country:
+                  summary: "?country=TR (from the deployed site): an exact and a region-only craft"
+                  value:
+                    crafts:
+                      - id: 2
+                        name: İznik tile
+                        url: /crafts/2/
+                        category: Ceramics
+                        country: Türkiye
+                        photo: /media/crafts/2/3a9c0f5a8afd4ccd8a9f6b93057294fd.jpg
+                        photo_alt: A square İznik tile with blue and turquoise flowers and curling leaves on white
+                        location:
+                          latitude: 40.4292
+                          longitude: 29.7214
+                          precision: exact
+                          region_name: ""
+                      - id: 1
+                        name: Anatolian kilim
+                        url: /crafts/1/
+                        category: Textiles
+                        country: Türkiye
+                        photo: /media/crafts/1/d5b7ed2f3ace45edac5d1e0d955bffcb.jpg
+                        photo_alt: A kilim with rows of red, dark blue and cream stepped diamonds inside a patterned border
+                        location:
+                          latitude: 38.5
+                          longitude: 43.4
+                          precision: region
+                          region_name: Van, Eastern Anatolia
+                nothing:
+                  summary: "?q=zzz: nothing matches"
+                  value:
+                    crafts: []
+  /crafts/add/:
+    get:
+      tags: [Crafts]
+      summary: Form for a new craft (login required)
+      security:
+        - session: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          $ref: "#/components/responses/ToLogin"
+    post:
+      tags: [Crafts]
+      summary: Add a craft (login required)
+      description: |
+        The craft form with four formsets: photos (prefix `photos`, at least 1, at most 10), parts (`parts`),
+        details (`attributes`) and sources (`sources`). Each formset needs its management fields
+        (`<prefix>-TOTAL_FORMS`, `<prefix>-INITIAL_FORMS`, `<prefix>-MIN_NUM_FORMS`, `<prefix>-MAX_NUM_FORMS`)
+        and its rows as `<prefix>-<n>-<field>`. Photos are resized to at most 1600 px and stored as JPEG.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [csrfmiddlewaretoken, name, description, how_made, culture, country, latitude, longitude, location_precision, photos-TOTAL_FORMS, photos-INITIAL_FORMS, photos-0-image, photos-0-alt_text]
+              properties:
+                csrfmiddlewaretoken:
+                  $ref: "#/components/schemas/CsrfToken"
+                name:
+                  type: string
+                  maxLength: 200
+                  example: Anatolian kilim
+                description:
+                  type: string
+                maker_name:
+                  type: string
+                  maxLength: 150
+                how_made:
+                  type: string
+                technique:
+                  type: string
+                  maxLength: 100
+                tools:
+                  type: string
+                  maxLength: 200
+                materials:
+                  type: array
+                  description: Ids of existing materials. At least one material, from this list or `new_materials`.
+                  items:
+                    type: integer
+                new_materials:
+                  type: string
+                  description: Comma-separated names; existing names (any case) are reused.
+                  example: wool, walnut
+                colors:
+                  type: array
+                  items:
+                    type: integer
+                culture:
+                  type: string
+                category:
+                  type: integer
+                  description: An approved category. Either this or `new_category`.
+                new_category:
+                  type: string
+                  maxLength: 50
+                  description: A suggested category, saved as pending.
+                country:
+                  type: string
+                  example: TR
+                size:
+                  type: string
+                  maxLength: 100
+                year_made:
+                  type: integer
+                  description: Not in the future.
+                latitude:
+                  type: number
+                  minimum: -90
+                  maximum: 90
+                longitude:
+                  type: number
+                  minimum: -180
+                  maximum: 180
+                location_precision:
+                  type: string
+                  enum: [exact, region]
+                region_name:
+                  type: string
+                  description: Required when location_precision is region.
+                photos-TOTAL_FORMS:
+                  type: integer
+                photos-INITIAL_FORMS:
+                  type: integer
+                photos-0-image:
+                  type: string
+                  format: binary
+                  description: JPG or PNG, at most 5 MB.
+                photos-0-alt_text:
+                  type: string
+                  maxLength: 250
+                photos-0-caption:
+                  type: string
+                  maxLength: 200
+                parts-0-name:
+                  type: string
+                  maxLength: 80
+                parts-0-material_names:
+                  type: string
+                  example: walnut, brass
+                attributes-0-name:
+                  type: string
+                  maxLength: 50
+                attributes-0-value:
+                  type: string
+                  maxLength: 200
+                sources-0-url:
+                  type: string
+                  format: uri
+                sources-0-description:
+                  type: string
+                  maxLength: 300
+      responses:
+        "302":
+          description: Saved. Redirect to the new craft page, `/crafts/{pk}/`. Not logged in -> redirect to the login page.
+        "200":
+          $ref: "#/components/responses/FormWithErrors"
+        "403":
+          $ref: "#/components/responses/CsrfFailed"
+  /crafts/{pk}/:
+    get:
+      tags: [Crafts]
+      summary: Craft page
+      description: |
+        Everything about one craft: photos with alt text and credit, the map (a pin, or a circle and the
+        region name), contributor and date, maker, technique, tools, materials, parts, colours, size, year,
+        details, description, how it was made, culture, sources and the visible stories.
+
+        Example request (deployed site):
+
+        ```
+        GET https://indigenous-crafts-uhi6.onrender.com/crafts/1/
+        ```
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      responses:
+        "200":
+          description: The craft page.
+          content:
+            text/html:
+              schema:
+                $ref: "#/components/schemas/Html"
+              examples:
+                kilim:
+                  summary: /crafts/1/ on the deployed site, shortened to the main content
+                  value: |
+                    <title>Anatolian kilim · Indigenous Crafts Showcase</title>
+                    ...
+                    <h1>Anatolian kilim</h1>
+                    <p>Textiles · Türkiye</p>
+                    <figure>
+                      <img src="/media/crafts/1/d5b7ed2f3ace45edac5d1e0d955bffcb.jpg"
+                           alt="A kilim with rows of red, dark blue and cream stepped diamonds inside a patterned border">
+                      <figcaption>Photo: Francesco Bini, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Regione_di_van,_kilim,_xx_secolo_06,1.jpg</figcaption>
+                    </figure>
+                    <p>Region: Van, Eastern Anatolia (the exact location is not shown)</p>
+                    <dl>
+                      <dt>Added by</dt><dd>sample-aylin · 30 November 2026</dd>
+                      <dt>Technique</dt><dd>slit tapestry weaving</dd>
+                      <dt>Tools</dt><dd>upright loom, wooden beater comb, shears</dd>
+                      <dt>Size</dt><dd>about 120 x 180 cm</dd>
+                    </dl>
+                    <h2>Materials</h2> ... Wool
+                    <h2>Colours</h2> ... Red, Blue, Brown, White
+                    <h2>Details</h2> ... Dyes: natural and synthetic; Weave: slit tapestry
+                    <h2>About</h2> ...
+                    <h2>How it was made</h2> ...
+                    <h2>Culture and community</h2> ...
+                    <h2>Sources</h2> ... Wikipedia: Kilim
+                    <h2>Stories</h2>
+                    <a href="/accounts/login/?next=/crafts/1/story/">Log in to write a story</a>
+                    <article> ... sample-amara · 30 November 2026</article>
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /crafts/{pk}/edit/:
+    get:
+      tags: [Crafts]
+      summary: Edit form for your own craft (login required)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          $ref: "#/components/responses/ToLogin"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [Crafts]
+      summary: Save changes to your own craft (login required)
+      description: The same fields as adding a craft. Existing rows carry their `id` and can be removed with `<prefix>-<n>-DELETE`; the last photo can't be removed.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              description: As for POST /crafts/add/.
+      responses:
+        "302":
+          description: Saved. Redirect to the craft page.
+        "200":
+          $ref: "#/components/responses/FormWithErrors"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /crafts/{pk}/delete/:
+    get:
+      tags: [Crafts]
+      summary: Confirmation page for deleting your own craft (login required)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          $ref: "#/components/responses/ToLogin"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [Crafts]
+      summary: Delete your own craft (login required)
+      description: Deletes the craft with its photos (and their files), parts, sources, stories and the reports about them.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [csrfmiddlewaretoken]
+              properties:
+                csrfmiddlewaretoken:
+                  $ref: "#/components/schemas/CsrfToken"
+      responses:
+        "302":
+          description: Deleted. Redirect to the home page.
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /crafts/{pk}/story/:
+    get:
+      tags: [Stories]
+      summary: Write or edit your story on a craft (login required)
+      description: An empty form if you have no story on this craft yet, otherwise your story to edit. There is never a second story.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          $ref: "#/components/responses/ToLogin"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [Stories]
+      summary: Save your story (login required)
+      description: |
+        Creates your story, or changes it if you already have one. A story hidden by an admin stays hidden.
+
+        Example request:
+
+        ```
+        POST /crafts/1/story/
+        Cookie: sessionid=...; csrftoken=...
+        Content-Type: application/x-www-form-urlencoded
+
+        csrfmiddlewaretoken=...&text=My+grandmother+wove+a+kilim+like+this+one.
+        ```
+
+        Example response:
+
+        ```
+        HTTP/1.1 302 Found
+        Location: /crafts/1/#story-<story id>
+        ```
+        The craft page then shows "Your story has been saved." and the story with your name and the date.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [csrfmiddlewaretoken, text]
+              properties:
+                csrfmiddlewaretoken:
+                  $ref: "#/components/schemas/CsrfToken"
+                text:
+                  type: string
+                  maxLength: 3000
+                  description: Plain text; not only spaces. A line break counts as one character.
+            examples:
+              story:
+                value:
+                  csrfmiddlewaretoken: "..."
+                  text: My grandmother wove a kilim like this one.
+              empty:
+                summary: Refused, the form comes back with "This field is required."
+                value:
+                  csrfmiddlewaretoken: "..."
+                  text: "   "
+      responses:
+        "302":
+          description: Saved. Redirect to `/crafts/{pk}/#story-<story id>`.
+        "200":
+          $ref: "#/components/responses/FormWithErrors"
+        "403":
+          $ref: "#/components/responses/CsrfFailed"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /crafts/{pk}/story/delete/:
+    get:
+      tags: [Stories]
+      summary: Confirmation page for deleting your story (login required)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          $ref: "#/components/responses/ToLogin"
+        "404":
+          description: The craft doesn't exist or is hidden, or you have no story on it.
+    post:
+      tags: [Stories]
+      summary: Delete your story (login required)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [csrfmiddlewaretoken]
+              properties:
+                csrfmiddlewaretoken:
+                  $ref: "#/components/schemas/CsrfToken"
+      responses:
+        "302":
+          description: Deleted. Redirect to `/crafts/{pk}/#stories`.
+        "404":
+          description: The craft doesn't exist or is hidden, or you have no story on it.
+  /crafts/{pk}/report/:
+    get:
+      tags: [Reports]
+      summary: Report form for a craft (login required)
+      description: Says "You already reported this craft" if your earlier report on it is still open.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          $ref: "#/components/responses/ToLogin"
+        "403":
+          description: Your own craft.
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [Reports]
+      summary: Report a craft (login required)
+      description: |
+        Saves an open report. Not for your own craft, and only once while your report is open.
+
+        Example request:
+
+        ```
+        POST /crafts/4/report/
+        Cookie: sessionid=...; csrftoken=...
+        Content-Type: application/x-www-form-urlencoded
+
+        csrfmiddlewaretoken=...&reason=wrong_info&comment=The+photo+shows+a+different+town%27s+style.
+        ```
+
+        Example response:
+
+        ```
+        HTTP/1.1 302 Found
+        Location: /crafts/4/
+        ```
+        The craft page then shows "Thanks, an admin will check this." The report appears in the admin
+        under Reports, open.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ReportForm"
+            examples:
+              wrongInfo:
+                value:
+                  csrfmiddlewaretoken: "..."
+                  reason: wrong_info
+                  comment: The photo shows a different town's style.
+      responses:
+        "302":
+          description: Saved. Redirect to the craft page.
+        "200":
+          description: The form with errors (no or unknown reason, comment too long), or "You already reported this craft" (nothing is saved).
+          content:
+            text/html:
+              schema:
+                $ref: "#/components/schemas/Html"
+        "403":
+          description: Your own craft, or a missing CSRF token.
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /stories/{pk}/report/:
+    get:
+      tags: [Reports]
+      summary: Report form for a story (login required)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/StoryId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          $ref: "#/components/responses/ToLogin"
+        "403":
+          description: Your own story.
+        "404":
+          description: The story or its craft doesn't exist or is hidden.
+    post:
+      tags: [Reports]
+      summary: Report a story (login required)
+      description: Like reporting a craft. Redirects to the story on its craft page.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/StoryId"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ReportForm"
+      responses:
+        "302":
+          description: Saved. Redirect to the story on the craft page.
+        "200":
+          description: The form with errors, or "You already reported this story".
+        "403":
+          description: Your own story, or a missing CSRF token.
+        "404":
+          description: The story or its craft doesn't exist or is hidden.
+  /accounts/register/:
+    get:
+      tags: [Accounts]
+      summary: Registration form
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          description: Already logged in. Redirect to the home page.
+    post:
+      tags: [Accounts]
+      summary: Register
+      description: Creates the account, logs the user in and redirects to the home page.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [csrfmiddlewaretoken, username, email, password1, password2]
+              properties:
+                csrfmiddlewaretoken:
+                  $ref: "#/components/schemas/CsrfToken"
+                username:
+                  type: string
+                  maxLength: 150
+                  description: Not used by another account, in any case.
+                email:
+                  type: string
+                  format: email
+                  description: Not used by another account, in any case.
+                password1:
+                  type: string
+                  format: password
+                  description: Must pass Django's four password validators.
+                password2:
+                  type: string
+                  format: password
+      responses:
+        "302":
+          description: Registered and logged in. Redirect to the home page.
+        "200":
+          $ref: "#/components/responses/FormWithErrors"
+  /accounts/login/:
+    get:
+      tags: [Accounts]
+      summary: Login form
+      parameters:
+        - name: next
+          in: query
+          description: Where to go after logging in. Only addresses on this site are used.
+          schema:
+            type: string
+            example: /crafts/1/
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          description: Already logged in. Redirect to the home page.
+    post:
+      tags: [Accounts]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [csrfmiddlewaretoken, username, password]
+              properties:
+                csrfmiddlewaretoken:
+                  $ref: "#/components/schemas/CsrfToken"
+                username:
+                  type: string
+                password:
+                  type: string
+                  format: password
+                next:
+                  type: string
+      responses:
+        "302":
+          description: Logged in, sets the `sessionid` cookie. Redirect to `next` (same site only) or the home page.
+        "200":
+          description: The form with one message that doesn't say whether the username or the password was wrong.
+  /accounts/logout/:
+    post:
+      tags: [Accounts]
+      summary: Log out
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [csrfmiddlewaretoken]
+              properties:
+                csrfmiddlewaretoken:
+                  $ref: "#/components/schemas/CsrfToken"
+      responses:
+        "302":
+          description: Logged out. Redirect to the home page.
+        "403":
+          $ref: "#/components/responses/CsrfFailed"
+    get:
+      tags: [Accounts]
+      summary: Not allowed; logging out is a POST
+      responses:
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+  /accounts/delete/:
+    get:
+      tags: [Accounts]
+      summary: Delete-account page (login required)
+      security:
+        - session: []
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          $ref: "#/components/responses/ToLogin"
+    post:
+      tags: [Accounts]
+      summary: Delete your account (login required)
+      description: Needs the password. The user's crafts stay and show "deleted user"; their stories and reports are deleted.
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [csrfmiddlewaretoken, password]
+              properties:
+                csrfmiddlewaretoken:
+                  $ref: "#/components/schemas/CsrfToken"
+                password:
+                  type: string
+                  format: password
+      responses:
+        "302":
+          description: Deleted and logged out. Redirect to the home page.
+        "200":
+          description: Wrong password; nothing is deleted.
+  /media/{name}:
+    get:
+      tags: [Photos]
+      summary: A stored photo (deployed site)
+      description: |
+        With `MEDIA_STORAGE=database` (the deployed site and Docker) photos are served from the database
+        (TD-08). Only JPG and PNG are served. In local development with `MEDIA_STORAGE=filesystem` the
+        files are served from disk at the same URL.
+
+        Example: `GET https://indigenous-crafts-uhi6.onrender.com/media/crafts/1/d5b7ed2f3ace45edac5d1e0d955bffcb.jpg`
+      parameters:
+        - name: name
+          in: path
+          required: true
+          description: The file name from the photo URL.
+          schema:
+            type: string
+            example: crafts/1/d5b7ed2f3ace45edac5d1e0d955bffcb.jpg
+      responses:
+        "200":
+          description: The image, with `Cache-Control public, max-age=31536000, immutable` and `X-Content-Type-Options nosniff`.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: No such file, or not an image.
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+    head:
+      tags: [Photos]
+      summary: Headers of a stored photo
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The headers only.
+        "404":
+          description: No such file, or not an image.
+  /admin/:
+    get:
+      tags: [Admin and docs]
+      summary: The Django admin (staff only)
+      description: Moderation (reports, hiding and unhiding crafts and stories) and category review (approve, merge, reject), TD-06. Everything under /admin/ is Django's admin; non-staff users are sent to the admin login.
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          description: Not logged in as staff. Redirect to `/admin/login/`.
+  /api/docs/:
+    get:
+      tags: [Admin and docs]
+      summary: This documentation (Swagger UI)
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+  /api/openapi.yaml:
+    get:
+      tags: [Admin and docs]
+      summary: This description as OpenAPI YAML
+      responses:
+        "200":
+          description: The file `deliverables/openapi.yaml`.
+          content:
+            application/yaml:
+              schema:
+                type: string
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"

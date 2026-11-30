@@ -1,5 +1,3 @@
-# Only the database runs in Docker, Django runs locally (TD-03).
-# Start it with: docker compose up -d
 services:
   db:
     image: postgres:17
@@ -11,6 +9,23 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U crafts -d crafts"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgres://crafts:crafts@db:5432/crafts
+      DEBUG: "False"
+      MEDIA_STORAGE: database
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata:

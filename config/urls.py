@@ -3,10 +3,13 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
 
+from config.views import api_docs, openapi_schema
 from filestore.views import serve_stored_file
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/docs/', api_docs, name='api_docs'),
+    path('api/openapi.yaml', openapi_schema, name='openapi_schema'),
     path('accounts/', include('accounts.urls')),
     path('', include('moderation.urls')),
     path('', include('craft1.urls')),
