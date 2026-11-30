@@ -746,3 +746,44 @@ After the fix:
 
 - [x] `python manage.py test`: all tests pass (status codes, templates, texts and links of every error page, the 500 page without details and logged, the CSRF page, the debug pages with `DEBUG=True`)
 
+## Entry 18: deployment (#32)
+
+- **Issue / branch:** #32 / `32-deployment`
+- **How the AI was used:** throughout the issue, in small steps: first comparing free hosts with their current terms (I chose Render alone), then the Blueprint, gunicorn and WhiteNoise, settings from the environment, the HTTPS settings behind Render's proxy, turning the password rules back on, working without a shell, and what the README needs; then snippets while building (`render.yaml`, `build.sh`, the settings helpers, testing the HTTPS settings, commands against the Render database).
+- **AI output:** [ai-log/18-deployment-explanation.md](ai-log/18-deployment-explanation.md)
+
+### Key points from the explanations
+
+- Host (TD-10): Render's free web service and free PostgreSQL. Trade-offs accepted: the database is deleted after 30 days, the app sleeps after 15 minutes (first visit about a minute), no shell, no backups. Render + Neon, Railway, Koyeb and PythonAnywhere were compared.
+- A Blueprint (`render.yaml`) creates the database, the web service and its variables, so re-creating after 30 days is repeatable. gunicorn binds to `0.0.0.0:$PORT`. `SECRET_KEY` with `sync: false` (Render's generated key is 44 characters, `check --deploy` wants 50), pasted in the dashboard, never in the repo. Python pinned with `.python-version`.
+- `build.sh` (run with `bash`, LF endings via `.gitattributes`): install, `collectstatic`, `migrate`, `load_sample_data` (safe to repeat, so the sample data comes back after a new database).
+- WhiteNoise right after the security middleware serves static files; the manifest storage (hashed, compressed names) only with `DEBUG` off, because it needs `collectstatic`.
+- Hosts and CSRF origins include `RENDER_EXTERNAL_HOSTNAME` automatically; database connections are health-checked. The logic is in small functions taking the environment as a dict, so it can be tested.
+- HTTPS settings only with `HTTPS_ONLY=True` (so `DEBUG=False` on a laptop still works): trust the proxy's `X-Forwarded-Proto` (or the redirect loops), redirect to HTTPS, secure cookies, HSTS one hour to start; preload left off and explained (W021).
+- Password rules back on. One-off commands (the demo staff account) run on the laptop against the database's external address.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `render.yaml` | New: database `crafts-db` and web service `indigenous-crafts` on the free plan, build and start commands, environment variables. |
+| `build.sh`, `.gitattributes`, `.python-version` | New: the build script; LF endings for shell scripts; Python 3.13. |
+| `config/deploy.py` | New: `allowed_hosts()`, `trusted_origins()`, `https_settings()`, `static_backend()`. |
+| `config/settings.py` | Hosts and CSRF origins from the helpers, WhiteNoise middleware, `STATIC_ROOT`, the static storage by `DEBUG`, database health checks, password rules back on, HTTPS settings from `HTTPS_ONLY`. |
+| `requirements.txt` | gunicorn 26.2.0, whitenoise 6.12.0. |
+| `.env.example` | The server-only variables, commented out. |
+| `README.md` | "Deployment": address and database expiry date, the one-minute wake-up, deploying with the Blueprint, the environment variables, commands against the Render database, starting over after expiry, the W021 note. |
+| `config/test_deploy.py` | New, 12 tests: the settings helpers (6), middleware order and password rules (2), HTTPS redirect, HSTS behind the proxy and secure cookies (3), a weak password refused with the real settings (1). |
+| Issues doc, #32 | TD-10. |
+
+### Checked by
+
+- [ ] `python manage.py test`: all tests pass (also once with `DEBUG=False` after `collectstatic`)
+- [ ] `check --deploy` with the Render settings: only W021
+- [ ] Render: the Blueprint created the database and the web service; the build log shows `collectstatic`, `migrate` and `load_sample_data` without errors
+- [ ] The site loads over HTTPS, `http://` redirects; styles, map and sample photos show
+- [ ] After a manual redeploy, the sample photos and a newly uploaded photo are still there
+- [ ] Registering with a weak password is refused; a new user can add a craft with a photo and write a story
+- [ ] The staff demo account (made from the laptop) can open the admin and review reports and categories
+- [ ] Error pages on the site (moved from #35): 404, 403, "form expired", the crash in the log, axe on 404 and 403
+- [ ] The README has the real address and the database's expiry date; no secret in the repository

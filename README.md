@@ -71,3 +71,59 @@ python manage.py load_sample_data
 - `--write-credits` writes `CREDITS.md` from the photo credits in `crafts.json`.
 
 The sample contributors have no usable password, so nobody can log in as them. The texts were written for this project; the stories and the report are invented examples. Every photo is credited in its caption and in [CREDITS.md](CREDITS.md).
+
+## Deployment
+
+The site runs on [Render](https://render.com) on the free plan: one web service and one PostgreSQL database, both described in `render.yaml`.
+
+- **Address:** https://indigenous-crafts.onrender.com (the real address is shown in the Render dashboard; update this line after the first deploy)
+- **Database expires on:** YYYY-MM-DD (fill in: 30 days after the database was created)
+- **The first visit after a quiet period takes about a minute.** Free web services sleep after 15 minutes without visitors and wake up on the next request.
+
+### Deploying
+
+1. Push `main` to GitHub.
+2. In Render: **New → Blueprint**, pick the repository, and confirm the web service `indigenous-crafts` and the database `crafts-db` from `render.yaml`. Render asks for `SECRET_KEY`: paste a new key made with `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`.
+3. Render runs `build.sh` (install, `collectstatic`, `migrate`, `load_sample_data`) and starts the site with gunicorn. Every push to `main` deploys again.
+4. Create the demo accounts from your own computer against the Render database (see below).
+
+### Environment variables
+
+| Variable | Locally | On Render | What it's for |
+| --- | --- | --- | --- |
+| `SECRET_KEY` | in `.env` | typed into the Render dashboard when the Blueprint is created (`sync: false`), made with `get_random_secret_key()` | signing sessions and tokens; never the same as locally, never in the repository |
+| `DEBUG` | `True` | `False` | detailed error pages; never on in production |
+| `DATABASE_URL` | Docker database | from `crafts-db` | the PostgreSQL connection |
+| `MEDIA_STORAGE` | `filesystem` | `database` | where photos are kept (TD-08); Render's disk is wiped on every deploy |
+| `HTTPS_ONLY` | not set | `True` | HTTPS redirect, secure cookies, HSTS |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1` | not needed | Render's address is added automatically from `RENDER_EXTERNAL_HOSTNAME` |
+| `CSRF_TRUSTED_ORIGINS` | not set | not needed | extra origins; Render's address is added automatically |
+| `SECURE_HSTS_SECONDS` | not set | optional (default 3600) | how long browsers must use HTTPS |
+| `WEB_CONCURRENCY` | not set | `2` | gunicorn workers |
+
+### Running commands against the Render database
+
+Free Render services have no shell, so one-off commands run on your own computer with the database's **External Database URL** (Render dashboard → `crafts-db` → Connect), in PowerShell:
+
+```
+$env:DATABASE_URL = "<External Database URL>?sslmode=require"
+$env:MEDIA_STORAGE = "database"
+python manage.py createsuperuser
+Remove-Item Env:DATABASE_URL
+Remove-Item Env:MEDIA_STORAGE
+```
+
+The demo accounts (one staff account made with `createsuperuser`, one normal user registered on the site) are created this way. Their passwords are never written into the repository.
+
+### When the database expires
+
+Free Render databases are deleted 30 days after creation (with 14 more days to upgrade). To start over:
+
+1. In Render, delete the expired `crafts-db` and create it again from the Blueprint (**Blueprints → Sync**).
+2. Trigger a deploy of the web service. `build.sh` runs `migrate` and `load_sample_data` again.
+3. Create the demo accounts again and update the expiry date above.
+
+### `check --deploy`
+
+`python manage.py check --deploy` with the Render settings warns only about `SECURE_HSTS_PRELOAD` (W021). That's on purpose: preloading is for a domain we own, not a subdomain of onrender.com, and it can't be undone quickly.
+
