@@ -36,7 +36,7 @@ Python, Django, PostgreSQL, Leaflet for the map, Docker.
 
 Everything handed in for the final release is in [deliverables/](deliverables/README.md): the SRS, the design, the requirement status, the API documentation, the test plan and results, the installation guide, the individual contributions and the AI usage.
 
-The milestone 2 report is in [reports/Milestone2_Report.md](reports/Milestone2_Report.md).
+The milestone 2 report is in [reports/m2_Bilik.md](reports/m2_Bilik.md).
 
 ## Running with Docker
 

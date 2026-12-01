@@ -1,19 +1,49 @@
 {
   "contributors": [
     {
-      "username": "sample-aylin"
+      "username": "sample-aylin",
+      "first_name": "Aylin",
+      "last_name": "Demir"
     },
     {
-      "username": "sample-tomas"
+      "username": "sample-tomas",
+      "first_name": "Tomas",
+      "last_name": "Berg"
     },
     {
-      "username": "sample-amara"
+      "username": "sample-amara",
+      "first_name": "Amara",
+      "last_name": "Mensah"
     },
     {
-      "username": "sample-kenji"
+      "username": "sample-kenji",
+      "first_name": "Kenji",
+      "last_name": "Sato"
     },
     {
-      "username": "sample-lucia"
+      "username": "sample-lucia",
+      "first_name": "Lucía",
+      "last_name": "Herrera"
+    },
+    {
+      "username": "sample-mehmet",
+      "first_name": "Mehmet",
+      "last_name": "Yıldız"
+    },
+    {
+      "username": "sample-rosa",
+      "first_name": "Rosa",
+      "last_name": "Coj"
+    },
+    {
+      "username": "sample-diego",
+      "first_name": "Diego",
+      "last_name": "Quispe"
+    },
+    {
+      "username": "sample-hannah",
+      "first_name": "Hannah",
+      "last_name": "Becker"
     }
   ],
   "crafts": [
@@ -349,9 +379,9 @@
           "file": "inuit-soapstone-carving-1.jpg",
           "alt": "A dark grey stone carving of a person in a hooded parka holding a round drum",
           "credit": {
-            "author": "André Carrotflower",
-            "license": "CC BY-SA 2.0",
-            "source": "https://commons.wikimedia.org/wiki/File:Bird_of_Spring,_bronze_sculpture_by_Abraham_Etungat,_Art_Gallery_of_Nova_Scotia.jpg"
+            "author": "Yanajin33",
+            "license": "CC BY-SA 3.0",
+            "source": "https://commons.wikimedia.org/?curid=30543670"
           }
         }
       ],
@@ -632,6 +662,531 @@
             "license": "CC BY-SA 3.0",
             "source": "https://commons.wikimedia.org/wiki/File:Batik_Lasem_Tulis.jpg"
           }
+        }
+      ]
+    },
+    {
+      "name": "Kütahya pottery plate",
+      "author": "sample-mehmet",
+      "category": "Ceramics",
+      "country": "TR",
+      "latitude": 39.4192,
+      "longitude": 29.9857,
+      "precision": "exact",
+      "description": "A large plate painted with tulips, carnations and long curved saz leaves under a clear glaze.",
+      "how_made": "The plate is thrown from clay, covered with a white slip and fired once. The design is transferred by pouncing charcoal through a pricked paper pattern, outlined in black and filled in by hand with cobalt blue, turquoise, green and red. A clear glaze goes on top and the plate is fired again.",
+      "technique": "underglaze painting",
+      "tools": "potter's wheel, pricked paper patterns, fine brushes, kiln",
+      "materials": [
+        "Clay",
+        "Glaze",
+        "Mineral pigments"
+      ],
+      "colors": [
+        "Blue",
+        "Green",
+        "Red",
+        "White"
+      ],
+      "culture": "Kütahya has made glazed pottery and tiles since the 14th century. When the İznik workshops declined in the 17th century, Kütahya became the main centre of Turkish çini, and family workshops in the town still work in the same style.",
+      "size": "about 40 cm across",
+      "attributes": {
+        "Pattern": "saz leaves, tulips and carnations"
+      },
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/K%C3%BCtahya_pottery",
+          "description": "Wikipedia: Kütahya pottery"
+        }
+      ],
+      "photos": [
+        {
+          "file": "kutahya-pottery-1.jpg",
+          "alt": "A round plate painted with blue, turquoise and green flowers and long curved leaves on white, with a red patterned rim",
+          "credit": {
+            "author": "Dosseman",
+            "license": "CC BY-SA 4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:K%C3%9Ctahya_Ceramics_Museum_plate_9026.jpg"
+          }
+        }
+      ],
+      "stories": [
+        {
+          "author": "sample-amara",
+          "text": "In Kütahya I watched a painter outline a plate like this without any sketch, just from the pricked paper pattern. The colours look dull before the second firing and come out bright afterwards."
+        }
+      ]
+    },
+    {
+      "name": "Gaziantep copper tray",
+      "author": "sample-mehmet",
+      "category": "Metalwork",
+      "country": "TR",
+      "latitude": 37.0632,
+      "longitude": 37.3855,
+      "precision": "exact",
+      "description": "A large copper tray, hammered into shape and chased all over with a dense pattern of flowers and medallions.",
+      "how_made": "A copper sheet is hammered into a shallow tray over an anvil. The pattern is drawn on the surface and then chased into it with small punches and a hammer, one blow at a time. Pieces used for food are lined with tin on the inside.",
+      "technique": "chasing (kalemkâr)",
+      "tools": "hammers, punches, chasing tools, anvil",
+      "materials": [
+        "Copper",
+        "Tin"
+      ],
+      "colors": [
+        "Brown",
+        "Silver"
+      ],
+      "culture": "Copperwork is one of the oldest trades of Gaziantep. The covered coppersmiths' bazaar (Bakırcılar Çarşısı) still has workshops where trays, pots and coffee sets are made and repaired by hand.",
+      "size": "about 70 cm across",
+      "attributes": {
+        "Lining": "tin (kalay)"
+      },
+      "sources": [
+        {
+          "url": "",
+          "description": "Coppersmiths' bazaar (Bakırcılar Çarşısı), Gaziantep"
+        }
+      ],
+      "photos": [
+        {
+          "file": "gaziantep-copper-1.jpg",
+          "alt": "A coppersmith in his bazaar workshop chasing a pattern into a large copper tray, with shelves of copper pots behind him",
+          "credit": {
+            "author": "Erhanaydin6428",
+            "license": "CC BY-SA 4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Gaziantep_bakircilar_carsisi_usta.jpg"
+          }
+        }
+      ],
+      "stories": [
+        {
+          "author": "sample-hannah",
+          "text": "I watched a coppersmith in Gaziantep work on a tray like this for almost an hour. Every tap moved the pattern a few millimetres further, and he never looked at a drawing."
+        }
+      ]
+    },
+    {
+      "name": "Nazar beads",
+      "author": "sample-aylin",
+      "category": "Other",
+      "country": "TR",
+      "latitude": 38.2376,
+      "longitude": 27.1328,
+      "precision": "region",
+      "region_name": "Görece, İzmir",
+      "description": "Flat glass beads with a dark blue body and rings of white, light blue and black, hung in homes and cars and pinned to babies' clothes to keep away the evil eye.",
+      "how_made": "Glass is melted in a furnace. The bead maker winds molten glass around an iron rod, adds the white, light blue and black rings one drop at a time, and presses the bead flat while it is still soft. The beads cool slowly in ash.",
+      "technique": "furnace glass",
+      "tools": "furnace, iron rods, tongs",
+      "materials": [
+        "Glass"
+      ],
+      "colors": [
+        "Blue",
+        "White",
+        "Black"
+      ],
+      "culture": "The belief in the evil eye is shared around the eastern Mediterranean. Görece and Kurudere near İzmir are among the last villages where the beads are still made by hand in traditional furnaces.",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Nazar_(amulet)",
+          "description": "Wikipedia: Nazar (amulet)"
+        }
+      ],
+      "photos": [
+        {
+          "file": "nazar-boncugu-1.jpg",
+          "alt": "Dozens of blue nazar beads tied with ribbons to a bare branch, with a hillside town blurred behind",
+          "credit": {
+            "author": "Eylulkizil",
+            "license": "CC BY-SA 4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Nazar_boncu%C4%9Fu.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bağlama",
+      "author": "sample-mehmet",
+      "category": "Woodwork",
+      "country": "TR",
+      "latitude": 39.7505,
+      "longitude": 37.015,
+      "precision": "region",
+      "region_name": "Sivas",
+      "description": "A long-necked lute with a pear-shaped body carved from one block of wood, the main instrument of Turkish folk music.",
+      "how_made": "The bowl is carved from a single block of mulberry, the soundboard is cut from thin spruce, and the neck is made from juniper. Tied frets of fishing line are set along the neck, and seven steel strings run in three courses over a small wooden bridge.",
+      "technique": "carved bowl",
+      "tools": "chisels, gouges, planes, clamps",
+      "materials": [
+        "Mulberry wood",
+        "Spruce",
+        "Juniper wood",
+        "Steel"
+      ],
+      "colors": [
+        "Brown",
+        "Yellow"
+      ],
+      "culture": "The bağlama accompanies the songs of the âşıks, the poet-musicians of Anatolia, and is played in the cem ceremonies of the Alevis. Sivas is known for its âşık tradition.",
+      "attributes": {
+        "Strings": "7, in three courses",
+        "Frets": "tied, movable"
+      },
+      "parts": [
+        {
+          "name": "Body",
+          "materials": [
+            "Mulberry wood"
+          ]
+        },
+        {
+          "name": "Soundboard",
+          "materials": [
+            "Spruce"
+          ]
+        },
+        {
+          "name": "Neck",
+          "materials": [
+            "Juniper wood"
+          ]
+        },
+        {
+          "name": "Strings",
+          "materials": [
+            "Steel"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Ba%C4%9Flama",
+          "description": "Wikipedia: Bağlama"
+        }
+      ],
+      "photos": [
+        {
+          "file": "baglama-1.jpg",
+          "alt": "An elderly man in a cap plays a bağlama in his workshop, with more bağlama bodies hanging by the window",
+          "credit": {
+            "author": "Yagznl",
+            "license": "CC BY-SA 4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Alevi_Baglama_(Turkish_folk_instrument)_repairman,_who_has_been_making_baglama_for_years,_plays_the_instrument_he_has_repaired.jpg"
+          }
+        }
+      ],
+      "stories": [
+        {
+          "author": "sample-aylin",
+          "text": "My grandfather played the bağlama at every wedding in his village near Sivas. He kept his instrument wrapped in a cloth and let nobody else tune it."
+        }
+      ]
+    },
+    {
+      "name": "Alebrije toucan",
+      "author": "sample-lucia",
+      "category": "Woodwork",
+      "country": "MX",
+      "latitude": 16.8619,
+      "longitude": -96.6936,
+      "precision": "exact",
+      "description": "A brightly painted toucan carved from copal wood and covered in fine painted patterns.",
+      "how_made": "The figure is carved with a machete and knives from a branch of copal while the wood is still green, then left to dry for weeks. Cracks are filled, the piece is sanded, and it is painted by hand in several layers of colour, dots and fine lines.",
+      "technique": "carving and painting",
+      "tools": "machete, knives, chisels, fine brushes",
+      "materials": [
+        "Copal wood",
+        "Acrylic paint"
+      ],
+      "colors": [
+        "Yellow",
+        "Orange",
+        "Blue",
+        "Purple",
+        "Brown"
+      ],
+      "culture": "Oaxacan alebrijes grew out of the papier-mâché fantasy creatures of Pedro Linares in Mexico City. In the 1980s carvers in San Martín Tilcajete and San Antonio Arrazola took up the idea in copal wood, and whole families now share the carving and the painting.",
+      "size": "about 25 cm tall",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Alebrije",
+          "description": "Wikipedia: Alebrije"
+        }
+      ],
+      "photos": [
+        {
+          "file": "alebrije-1.jpg",
+          "alt": "A wooden toucan with a yellow chest, purple and blue wings and a large orange beak, standing on a tree stump",
+          "credit": {
+            "author": "Álvaro de la Paz Franco",
+            "license": "CC BY-SA 4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Tuc%C3%A1n_alebrije.jpg"
+          }
+        }
+      ],
+      "stories": [
+        {
+          "author": "sample-kenji",
+          "text": "I bought a small armadillo in San Martín Tilcajete. The father carved it, the daughter painted it, and both signed it underneath."
+        }
+      ]
+    },
+    {
+      "name": "Barro negro pots",
+      "author": "sample-lucia",
+      "category": "Ceramics",
+      "country": "MX",
+      "latitude": 16.959,
+      "longitude": -96.7096,
+      "precision": "exact",
+      "description": "Black clay pots with cut-out lattice patterns, polished to a soft shine without any glaze.",
+      "how_made": "The pots are built from local clay. While still leather-hard they are polished with a smooth quartz stone, and the lattice is cut out by hand. They are fired at a low temperature in an underground kiln; cutting off the air at the end of the firing turns the clay black.",
+      "technique": "burnishing and reduction firing",
+      "tools": "quartz stones, knives, underground kiln",
+      "materials": [
+        "Clay"
+      ],
+      "colors": [
+        "Black"
+      ],
+      "culture": "Black pottery has been made in San Bartolo Coyotepec since Zapotec times. The shiny finish was developed in the 1950s by the potter Doña Rosa Real, and her family's workshop still runs in the village.",
+      "attributes": {
+        "Glaze": "none, polished by hand"
+      },
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Barro_negro_pottery",
+          "description": "Wikipedia: Barro negro pottery"
+        }
+      ],
+      "photos": [
+        {
+          "file": "barro-negro-1.jpg",
+          "alt": "Two round black clay pots with lattice cut-outs on woven rings, with two small black pots in front",
+          "credit": {
+            "author": "Slevinr",
+            "license": "CC BY 3.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Barro_negro_de_Oaxaca.JPG"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wixárika beaded mask",
+      "author": "sample-rosa",
+      "category": "Other",
+      "country": "MX",
+      "latitude": 22.0215,
+      "longitude": -104.0302,
+      "precision": "region",
+      "region_name": "Sierra Huichola, Jalisco",
+      "description": "A wooden mask covered entirely in tiny glass beads set into wax, with symbols such as the peyote flower and the deer.",
+      "how_made": "A carved wooden mask is coated with a mixture of beeswax and pine resin. The beads are picked up one by one on a needle and pressed into the warm wax, building up the patterns from the centre outwards.",
+      "technique": "bead inlay in wax",
+      "tools": "needles, small knives",
+      "materials": [
+        "Wood",
+        "Glass beads",
+        "Wax"
+      ],
+      "colors": [
+        "Multicolour",
+        "Red",
+        "Orange",
+        "Green",
+        "Blue"
+      ],
+      "culture": "For the Wixárika (Huichol) people of the Sierra Madre Occidental, the colours and symbols come from their religion, in which the deer, maize and peyote are closely linked. Beadwork is an offering and, today, an important source of income.",
+      "parts": [
+        {
+          "name": "Mask",
+          "materials": [
+            "Wood"
+          ]
+        },
+        {
+          "name": "Bead layer",
+          "materials": [
+            "Glass beads",
+            "Wax"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Huichol_art",
+          "description": "Wikipedia: Huichol art"
+        }
+      ],
+      "photos": [
+        {
+          "file": "huichol-mask-1.jpg",
+          "alt": "An oval mask covered in tiny beads in red, orange, green, blue and white, with flower-like circles around the eyes and on the forehead",
+          "credit": {
+            "author": "PLBechly",
+            "license": "CC BY-SA 4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Huichol_Beaded_Mask.jpg"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Huipil",
+      "author": "sample-rosa",
+      "category": "Textiles",
+      "country": "GT",
+      "latitude": 14.5401,
+      "longitude": -90.7744,
+      "precision": "exact",
+      "description": "A woman's blouse woven on a backstrap loom, with birds, fish and flowers that look the same on both sides of the cloth.",
+      "how_made": "The cloth is woven on a backstrap loom stretched between a post and the weaver's waist. The figures are added during weaving with extra weft threads, in the two-faced brocade the village is known for. Two or three woven panels are then sewn together.",
+      "technique": "backstrap weaving, two-faced brocade",
+      "tools": "backstrap loom, picks, needles",
+      "materials": [
+        "Cotton"
+      ],
+      "colors": [
+        "Multicolour",
+        "Pink",
+        "Red",
+        "Blue",
+        "Green"
+      ],
+      "culture": "The huipil is the traditional blouse of Maya women in Guatemala, and each town has its own patterns. San Antonio Aguas Calientes, near Antigua, is known for brocade that can be worn on either side.",
+      "attributes": {
+        "Loom": "backstrap"
+      },
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Huipil",
+          "description": "Wikipedia: Huipil"
+        }
+      ],
+      "photos": [
+        {
+          "file": "huipil-1.jpg",
+          "alt": "Close-up of woven cloth in bright colours, with an orange fish and a red fish among blue flowers above a band of zigzags",
+          "credit": {
+            "author": "Hubertl",
+            "license": "CC BY-SA 4.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Huipil_San_Antonio_Aguas_Calientes_Front_weaving_and_stitching.JPG"
+          }
+        }
+      ],
+      "reports": [
+        {
+          "reporter": "sample-hannah",
+          "reason": "wrong_info",
+          "comment": "The description says the figures look the same on both sides, but the photo only shows the front. Is this really two-faced brocade?"
+        }
+      ]
+    },
+    {
+      "name": "Retablo ayacuchano",
+      "author": "sample-diego",
+      "category": "Woodwork",
+      "country": "PE",
+      "latitude": -13.1588,
+      "longitude": -74.2232,
+      "precision": "exact",
+      "description": "A painted wooden box with two doors that opens onto shelves full of small figures, here the processions of Holy Week in Ayacucho.",
+      "how_made": "The box and its doors are cut from wood and painted with large flowers. The figures are modelled from a paste of boiled potato and plaster, dried, painted by hand and glued onto the shelves one scene at a time.",
+      "technique": "modelling and painting",
+      "tools": "saws, modelling knives, fine brushes",
+      "materials": [
+        "Wood",
+        "Plaster",
+        "Potato paste",
+        "Paint"
+      ],
+      "colors": [
+        "Multicolour",
+        "Red",
+        "Blue",
+        "White",
+        "Purple"
+      ],
+      "culture": "Retablos began as portable altars carried by travelling traders in the Andes. In Ayacucho they grew into scenes of festivals, work and history, made by families of retablistas who pass the craft on.",
+      "size": "about 90 cm tall with the doors open",
+      "parts": [
+        {
+          "name": "Box and doors",
+          "materials": [
+            "Wood",
+            "Paint"
+          ]
+        },
+        {
+          "name": "Figures",
+          "materials": [
+            "Potato paste",
+            "Plaster",
+            "Paint"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "url": "https://es.wikipedia.org/wiki/Retablo_ayacuchano",
+          "description": "Wikipedia (Spanish): Retablo ayacuchano"
+        }
+      ],
+      "photos": [
+        {
+          "file": "retablo-1.jpg",
+          "alt": "An open retablo with red-framed doors painted with large flowers and five shelves crowded with tiny painted figures in a procession",
+          "credit": {
+            "author": "EduardoZambrano",
+            "license": "CC BY-SA 2.0",
+            "source": "https://commons.wikimedia.org/wiki/File:Retablo_ayacuchano_(38621536495).jpg"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Taquile knitted chullo",
+      "author": "sample-diego",
+      "category": "Textiles",
+      "country": "PE",
+      "latitude": -15.772,
+      "longitude": -69.683,
+      "precision": "region",
+      "region_name": "Taquile Island, Lake Titicaca",
+      "description": "A finely knitted wool cap with red and white patterns, knitted by the men of Taquile Island.",
+      "how_made": "The wool is spun with a drop spindle and knitted in the round on five very thin needles, so tightly that the cap keeps its shape. The patterns are knitted in as the cap grows.",
+      "technique": "fine knitting",
+      "tools": "drop spindle, thin steel needles",
+      "materials": [
+        "Wool"
+      ],
+      "colors": [
+        "Red",
+        "White"
+      ],
+      "culture": "On Taquile, knitting is men's work, and the colours of a man's chullo show whether he is married or single. The island's textile art is recognised by UNESCO as intangible cultural heritage.",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Taquile_Island",
+          "description": "Wikipedia: Taquile Island"
+        }
+      ],
+      "photos": [
+        {
+          "file": "taquile-knitting-1.jpg",
+          "alt": "Three men in red patterned caps sit on a stone bench against an adobe wall, knitting",
+          "credit": {
+            "author": "Bcasterline",
+            "license": "Public domain",
+            "source": "https://commons.wikimedia.org/wiki/File:Taquilenos_knitting.jpg"
+          }
+        }
+      ],
+      "stories": [
+        {
+          "author": "sample-hannah",
+          "text": "On Taquile I saw men knitting while they walked between the fields. A man told me he learned when he was eight, and that his first cap was given to his father."
         }
       ]
     }

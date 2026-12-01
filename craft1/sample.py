@@ -19,6 +19,8 @@ from .models import Category, Color, Craft, CraftPart, CraftStory, Photo, Source
 SAMPLE_DIR = Path(__file__).resolve().parent / "sample_data"
 DEFAULT_FILE = SAMPLE_DIR / "crafts.json"
 USERNAME_PREFIX = "sample-"
+NAME_FIELDS = ["first_name", "last_name"]
+NAME_LENGTH = User._meta.get_field("first_name").max_length
 NAMES = {
     "crafts": ("craft", "crafts"),
     "photos": ("photo", "photos"),
@@ -61,6 +63,10 @@ def check_contributors(data, problems):
         username = contributor.get("username", "") if isinstance(contributor, dict) else ""
         if not username.startswith(USERNAME_PREFIX):
             problems.append(f'Contributor "{username}": usernames must start with "{USERNAME_PREFIX}".')
+        for field in NAME_FIELDS:
+            value = contributor.get(field, "") if isinstance(contributor, dict) else ""
+            if not isinstance(value, str) or len(value) > NAME_LENGTH:
+                problems.append(f'Contributor "{username}": "{field}" must be text of at most {NAME_LENGTH} characters.')
         names.append(username)
     if len(names) != len(set(names)):
         problems.append("Contributors: a username is listed twice.")
@@ -242,8 +248,16 @@ def add_all(data, photo_dir, with_photos, saved_files):
         user, created = User.objects.get_or_create(username=contributor["username"])
         if created:
             user.set_unusable_password()
-            user.save()
             counts["contributors"] += 1
+        if created or not user.has_usable_password():
+            changed = created
+            for field in NAME_FIELDS:
+                value = contributor.get(field, "")
+                if getattr(user, field) != value:
+                    setattr(user, field, value)
+                    changed = True
+            if changed:
+                user.save()
         users[user.username] = user
     for item in data["crafts"]:
         if Craft.objects.filter(name=item["name"], author=users[item["author"]]).exists():

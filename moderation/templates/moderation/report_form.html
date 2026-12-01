@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load crispy_forms_tags %}
+{% load crispy_forms_tags people %}
 
 {% block title %}Report {% if kind == "craft" %}a craft{% else %}a story{% endif %} · Indigenous Crafts Showcase{% endblock %}
 
@@ -11,7 +11,7 @@
             <p class="text-body-secondary">"{{ target.name }}"</p>
         {% else %}
             <h1 class="h2 mb-1">Report a story</h1>
-            <p class="text-body-secondary">By {{ target.author.username }} about "{{ target.craft.name }}"</p>
+            <p class="text-body-secondary">By {{ target.author|display_name }} about "{{ target.craft.name }}"</p>
             <blockquote class="border-start ps-3 text-body-secondary">{{ target.text|truncatewords:40|linebreaksbr }}</blockquote>
         {% endif %}
 
