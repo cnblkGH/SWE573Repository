@@ -6,8 +6,8 @@ from django.utils.html import format_html
 from moderation.admin_actions import confirm_page, hide_targets, unhide_targets
 from moderation.models import Report
 
-from . import categories
-from .forms import MoveCraftsForm
+from . import categories, materials
+from .forms import MergeMaterialsForm, MoveCraftsForm
 from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Photo, Source
 
 
@@ -195,8 +195,62 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Material)
 class MaterialAdmin(admin.ModelAdmin):
-    list_display = ["name"]
+    list_display = ["name", "craft_count", "part_count"]
     search_fields = ["name"]
+    actions = ["merge_materials"]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(
+            craft_total=Count("crafts", distinct=True),
+            part_total=Count("craft_parts", distinct=True),
+        )
+
+    @admin.display(description="Crafts", ordering="craft_total")
+    def craft_count(self, obj):
+        return obj.craft_total
+
+    @admin.display(description="Parts", ordering="part_total")
+    def part_count(self, obj):
+        return obj.part_total
+
+    @admin.action(description="Merge the selected materials into one", permissions=["change"])
+    def merge_materials(self, request, queryset):
+        if "apply" in request.POST:
+            form = MergeMaterialsForm(request.POST)
+            if form.is_valid():
+                target = form.cleaned_data["material"]
+                count, crafts, parts = materials.merge(queryset, target)
+                if count:
+                    self.message_user(
+                        request,
+                        f"{count} material(s) merged into {target}: {crafts} craft(s) and {parts} part(s) updated.",
+                        messages.SUCCESS,
+                    )
+                else:
+                    self.message_user(
+                        request,
+                        f"Nothing to merge: only {target} was selected.",
+                        messages.WARNING,
+                    )
+                return None
+        else:
+            form = MergeMaterialsForm()
+        labels = [
+            f"{material}: used by {material.craft_total} craft(s) and {material.part_total} part(s)"
+            for material in queryset
+        ]
+        return confirm_page(
+            self,
+            request,
+            queryset,
+            action="merge_materials",
+            title="Merge",
+            intro="The crafts and parts that use these materials get the material you keep instead, then the others are deleted. The material you keep can be one of these or another one.",
+            targets=list(queryset),
+            labels=labels,
+            button="Merge",
+            form=form,
+        )
 
 
 @admin.register(Color)

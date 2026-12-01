@@ -2,7 +2,7 @@
 
 Indigenous Crafts Showcase, release 1.0 (#34). Repository: <https://github.com/cnblkGH/SWE573Repository>. Deployed site: <https://indigenous-crafts-uhi6.onrender.com>.
 
-I worked on this project alone, as **cnblkGH**, from 28 September to 30 November 2026. All 32 issues (#5 to #35, #33 folded into #34), every branch, commit and merge, the deployment and the user tests are mine. The issues and their acceptance criteria were written in an issues document; each one was built on its own branch (`<number>-<name>`) and merged into `main` with `--no-ff`. Where an AI assistant helped, and how much, is in [AI_USAGE.md](AI_USAGE.md).
+I worked on this project alone, as **cnblkGH**, from 28 September to 30 November 2026. All 32 issues (#5 to #35, #33 folded into #34), every branch, commit and merge, the deployment and the unit tests are done by me. The issues and their acceptance criteria were written in an issues document; each one was built on its own branch (`<number>-<name>`) and merged into `main` with `--no-ff`. Where an AI assistant helped, and how much, is in [AI_USAGE.md](AI_USAGE.md).
 
 ## Timeline
 
@@ -27,7 +27,7 @@ I worked on this project alone, as **cnblkGH**, from 28 September to 30 November
 
 ## A request through the system: region-only locations
 
-The feature I'd use to explain the project is the region-only location (FR-15, NFR-06), because it crosses the model, the form, the page, the map and the JSON, and it came straight from the interviews: people shouldn't have to show where a maker lives.
+The feature I'd use to explain the project is the region-only location (FR-15, NFR-06), because it crosses the model, the form, the page, the map and the JSON.
 
 When a contributor picks "Region or city only" in the craft form, the exact point is still stored. `Craft.public_location()` is the only code that decides what leaves the server: for region-only crafts it rounds the point to one decimal (about 10 km) and adds the region name. The craft page draws a circle instead of a pin, and the map data uses the same method, so the exact coordinates are in neither the HTML nor the JSON. Tests check that the exact values never appear in the response (`PublicLocationTests`, `test_region_only_never_shows_the_exact_point`, `test_region_only_is_rounded_and_never_exact`).
 
@@ -59,7 +59,7 @@ GET https://indigenous-crafts-uhi6.onrender.com/crafts/map-data/?q=kilim
 }
 ```
 
-I wrote the view (`craft_map_data` in `craft1/views.py`, #22), the shared filters (`craft1/filters.py`, #23), the model method (#15) and the map script that draws the circle or the pin. Every endpoint is described in [openapi.yaml](openapi.yaml).
+I added the view (`craft_map_data` in `craft1/views.py`, #22), the shared filters (`craft1/filters.py`, #23), the model method (#15) and the map script that draws the circle or the pin. Every endpoint is described in [openapi.yaml](openapi.yaml).
 
 ## Problems I had to solve
 

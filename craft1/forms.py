@@ -427,3 +427,6 @@ class MoveCraftsForm(forms.Form):
         queryset=Category.objects.filter(status=Category.Status.APPROVED),
     )
 
+
+class MergeMaterialsForm(forms.Form):
+    material = forms.ModelChoiceField(label="Keep this material", queryset=Material.objects.all())
