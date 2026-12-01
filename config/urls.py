@@ -6,6 +6,10 @@ from django.urls import path, include
 from config.views import api_docs, openapi_schema
 from filestore.views import serve_stored_file
 
+admin.site.site_header = "Indigenous Crafts Showcase Administration"
+admin.site.site_title = "Indigenous Crafts Showcase Admin"
+admin.site.index_title = "Crafts, moderation and users"
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/docs/', api_docs, name='api_docs'),
