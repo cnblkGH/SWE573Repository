@@ -23,7 +23,7 @@ def open_reports_on_same_target():
 @admin.register(Report)
 class ReportAdmin(admin.ModelAdmin):
     list_display = [
-        "target_link",
+        "target_name",
         "open_on_target",
         "reason",
         "short_comment",
@@ -65,6 +65,10 @@ class ReportAdmin(admin.ModelAdmin):
         actions = super().get_actions(request)
         actions.pop("delete_selected", None)
         return actions
+
+    @admin.display(description="Reported")
+    def target_name(self, obj):
+        return services.label(obj.target)
 
     @admin.display(description="Reported")
     def target_link(self, obj):

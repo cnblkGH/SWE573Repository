@@ -36,7 +36,7 @@ class ReportListTests(ModerationAdminTestBase):
         self.report(story=self.story)
         response = self.client.get(self.url)
         self.assertContains(response, "Craft: Kilim")
-        self.assertContains(response, reverse("admin:craft1_craft_change", args=[self.craft.pk]))
+        self.assertNotContains(response, reverse("admin:craft1_craft_change", args=[self.craft.pk]))
         counts = {report.pk: report.open_count for report in response.context["cl"].result_list}
         self.assertEqual(sorted(counts.values()), [1, 2, 2])
 
@@ -46,6 +46,22 @@ class ReportListTests(ModerationAdminTestBase):
         rows = list(self.client.get(self.url).context["cl"].result_list)
         self.assertEqual(rows[0], open_report)
         self.assertEqual(rows[-1], closed)
+
+    def test_reported_item_links_to_the_report(self):
+        report = self.report(craft=self.craft)
+        response = self.client.get(self.url)
+        report_url = reverse("admin:moderation_report_change", args=[report.pk])
+        self.assertContains(response, f'<a href="{report_url}">Craft: Kilim</a>', html=True)
+
+    def test_report_page_links_to_the_reported_item(self):
+        craft_report = self.report(craft=self.craft)
+        story_report = self.report(story=self.story)
+        response = self.client.get(reverse("admin:moderation_report_change", args=[craft_report.pk]))
+        self.assertContains(response, reverse("admin:craft1_craft_change", args=[self.craft.pk]))
+        self.assertContains(response, self.craft.get_absolute_url())
+        response = self.client.get(reverse("admin:moderation_report_change", args=[story_report.pk]))
+        self.assertContains(response, reverse("admin:craft1_craftstory_change", args=[self.story.pk]))
+        self.assertContains(response, f"#story-{self.story.pk}")
 
     def test_report_content_is_read_only(self):
         report = self.report(craft=self.craft, comment="Wrong date")
