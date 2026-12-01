@@ -233,6 +233,11 @@ class PhotoForm(forms.ModelForm):
 
 
 class BasePhotoFormSet(BaseInlineFormSet):
+    def add_fields(self, form, index):
+        super().add_fields(form, index)
+        if "DELETE" in form.fields:
+            form.fields["DELETE"].label = "Remove this photo"
+
     def clean(self):
         super().clean()
         if any(self.errors):

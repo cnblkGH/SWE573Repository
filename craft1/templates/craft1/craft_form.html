@@ -93,6 +93,9 @@
                         {% for field in photo_form.visible_fields %}
                             {{ field|as_crispy_field }}
                         {% endfor %}
+                        {% if not photo_form.instance.pk %}
+                            <button type="button" class="btn btn-sm btn-outline-secondary remove-photo" hidden>Remove photo</button>
+                        {% endif %}
                     </fieldset>
                 {% endfor %}
             </div>
@@ -163,6 +166,27 @@
                 row.querySelector("legend").textContent += ` ${index + 1}`;
                 row.querySelector("input:not([type=hidden])").focus();
             });
+        });
+
+        document.querySelectorAll(".photo-row").forEach((row) => {
+            const button = row.querySelector(".remove-photo");
+            if (!button) return;
+            const fields = row.querySelectorAll("input:not([type=hidden]), textarea");
+            const update = () => {
+                button.hidden = !Array.from(fields).some((field) => field.value);
+            };
+            fields.forEach((field) => {
+                field.addEventListener("input", update);
+                field.addEventListener("change", update);
+            });
+            button.addEventListener("click", () => {
+                fields.forEach((field) => {
+                    field.value = "";
+                });
+                update();
+                row.querySelector("input[type=file]").focus();
+            });
+            update();
         });
 
         if (latInput.value && lngInput.value) {
