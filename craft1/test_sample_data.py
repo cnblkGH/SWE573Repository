@@ -26,7 +26,10 @@ def credit():
 
 def test_data():
     return {
-        "contributors": [{"username": "sample-ana"}, {"username": "sample-ben"}],
+        "contributors": [
+            {"username": "sample-ana", "first_name": "Ana", "last_name": "Silva"},
+            {"username": "sample-ben"},
+        ],
         "crafts": [
             {
                 "name": "Test rug", "author": "sample-ana", "category": "Textiles", "country": "TR",
@@ -191,6 +194,40 @@ class BrokenDataTests(SampleDataTestBase):
         data["crafts"][2]["attributes"] = {"Weight": 5}
         self.assert_refused(data, "the value must be text")
         self.assertEqual([path for path in Path(TEMP_MEDIA).rglob("*") if path.is_file()], [])
+
+
+class ContributorNameTests(SampleDataTestBase):
+    def test_names_are_set(self):
+        self.run_command()
+        ana = User.objects.get(username="sample-ana")
+        self.assertEqual((ana.first_name, ana.last_name), ("Ana", "Silva"))
+        self.assertEqual(User.objects.get(username="sample-ben").get_full_name(), "")
+
+    def test_names_of_existing_sample_contributors_are_updated(self):
+        self.run_command()
+        data = test_data()
+        data["contributors"][1].update(first_name="Ben", last_name="Okafor")
+        self.write(data)
+        output = self.run_command()
+        self.assertIn("Nothing to add", output)
+        self.assertEqual(User.objects.get(username="sample-ben").get_full_name(), "Ben Okafor")
+
+    def test_a_real_user_with_a_sample_name_keeps_its_name(self):
+        User.objects.create_user("sample-ana", password="test-pass-123", first_name="Real")
+        self.run_command()
+        self.assertEqual(User.objects.get(username="sample-ana").first_name, "Real")
+
+    def test_bad_names_are_refused(self):
+        data = test_data()
+        data["contributors"][0]["first_name"] = "x" * 151
+        data["contributors"][1]["last_name"] = 42
+        self.write(data)
+        with self.assertRaises(CommandError) as raised:
+            self.run_command()
+        message = str(raised.exception)
+        self.assertIn('Contributor "sample-ana": "first_name" must be text', message)
+        self.assertIn('Contributor "sample-ben": "last_name" must be text', message)
+        self.assertFalse(Craft.objects.exists())
 
 
 class RemoveTests(SampleDataTestBase):

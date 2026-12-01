@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load people %}
 
 {% block title %}{{ craft.name }} · Indigenous Crafts Showcase{% endblock %}
 
@@ -71,7 +72,7 @@
                     <dt class="col-sm-4">Maker</dt><dd class="col-sm-8">{{ craft.maker_name }}</dd>
                 {% endif %}
                 <dt class="col-sm-4">Added by</dt>
-                <dd class="col-sm-8">{{ craft.author.username|default:"deleted user" }} · {{ craft.created_at|date:"j F Y" }}</dd>
+                <dd class="col-sm-8">{{ craft.author|display_name }} · {{ craft.created_at|date:"j F Y" }}</dd>
                 {% if craft.technique %}
                     <dt class="col-sm-4">Technique</dt><dd class="col-sm-8">{{ craft.technique }}</dd>
                 {% endif %}
@@ -192,7 +193,7 @@
                             {% if story.hidden_reason %}Reason: {{ story.hidden_reason }}{% endif %}</p>
                     {% endif %}
                     <p class="card-text">{{ story.text|linebreaksbr }}</p>
-                    <p class="small text-body-secondary mb-0">{{ story.author.username }} · {{ story.created_at|date:"j F Y" }}</p>
+                    <p class="small text-body-secondary mb-0">{{ story.author|display_name }} · {{ story.created_at|date:"j F Y" }}</p>
                     {% if story.author_id == user.id %}
                         <p class="small mt-2 mb-0">
                             <a href="{% url 'story_edit' craft.pk %}">Edit<span class="visually-hidden"> your story</span></a> ·
@@ -200,7 +201,7 @@
                         </p>
                     {% elif user.is_authenticated %}
                         <p class="small mt-2 mb-0">
-                            <a href="{% url 'report_story' story.pk %}">Report<span class="visually-hidden"> the story by {{ story.author.username }}</span></a>
+                            <a href="{% url 'report_story' story.pk %}">Report<span class="visually-hidden"> the story by {{ story.author|display_name }}</span></a>
                         </p>
                     {% endif %}
                 </div>
