@@ -8,11 +8,43 @@
 
 {% block content %}
     <h1 class="visually-hidden">Crafts on the map</h1>
+    <section id="intro" class="intro-band px-3 py-3" aria-labelledby="intro-title" data-cookie="{{ intro_cookie }}"{% if intro_hidden %} hidden{% endif %}>
+        <div class="d-flex gap-3 align-items-start">
+            <div class="row g-3 flex-grow-1">
+                <div class="col-lg-6">
+                    <h2 id="intro-title" class="h4 mb-2" tabindex="-1">Welcome to Indigenous Crafts Showcase</h2>
+                    <p class="mb-2">A shared collection of handmade and traditional crafts from around the world. Each craft shows where it comes from, what it is made of and how its parts fit together, with stories from the people who know it.</p>
+                    {% if totals.crafts %}
+                        <p class="small text-body-secondary mb-0">{{ totals.crafts }} craft{{ totals.crafts|pluralize }} from {{ totals.countries }} countr{{ totals.countries|pluralize:"y,ies" }}, shared by {{ totals.contributors }} contributor{{ totals.contributors|pluralize }}.</p>
+                    {% endif %}
+                </div>
+                <div class="col-lg-6">
+                    <h3 class="h6 mb-2">How it works</h3>
+                    <ol class="intro-steps small mb-0 d-none d-md-block">
+                        <li><strong>Explore:</strong> click a pin on the map, or switch to the list.</li>
+                        <li><strong>Narrow it down:</strong> search, or filter by country, category, material or colour.</li>
+                        <li><strong>Open a craft:</strong> photos, materials, parts and stories.</li>
+                        {% if user.is_authenticated %}
+                            <li><strong>Join in:</strong> <a href="{% url 'craft_add' %}">add a craft</a> or a story to one you know, and report anything that looks wrong.</li>
+                        {% else %}
+                            <li><strong>Join in:</strong> <a href="{% url 'register' %}">register</a> to add crafts and stories, and report anything that looks wrong.</li>
+                        {% endif %}
+                    </ol>
+                    <p class="small mb-0 d-md-none">
+                        Tap a pin or switch to the list.
+                        {% if user.is_authenticated %}<a href="{% url 'craft_add' %}">Add a craft</a>.{% else %}<a href="{% url 'register' %}">Register</a> to add your own.{% endif %}
+                    </p>
+                </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="intro-hide">Hide</button>
+        </div>
+    </section>
     <div class="map-toolbar px-3 py-2">
         {% url 'home' as home_url %}
         {% include "craft1/_filters.html" with action=home_url %}
-        <div class="mt-2">
+        <div class="mt-2 d-flex align-items-center gap-2">
             {% include "craft1/_view_switch.html" with current="map" %}
+            <button type="button" class="btn btn-sm btn-link" id="intro-show"{% if not intro_hidden %} hidden{% endif %}>What is this site?</button>
         </div>
     </div>
     <div class="map-wrapper flex-grow-1 d-flex flex-column">
@@ -72,6 +104,27 @@
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             attribution: "&copy; OpenStreetMap contributors",
         }).addTo(map);
+
+        const intro = document.getElementById("intro");
+        const showIntroButton = document.getElementById("intro-show");
+
+        function setIntroHidden(hidden) {
+            intro.hidden = hidden;
+            showIntroButton.hidden = !hidden;
+            const value = hidden ? "1; max-age=31536000" : "; max-age=0";
+            const secure = window.location.protocol === "https:" ? "; Secure" : "";
+            document.cookie = intro.dataset.cookie + "=" + value + "; path=/; SameSite=Lax" + secure;
+            map.invalidateSize();
+        }
+
+        document.getElementById("intro-hide").addEventListener("click", () => {
+            setIntroHidden(true);
+            showIntroButton.focus();
+        });
+        showIntroButton.addEventListener("click", () => {
+            setIntroHidden(false);
+            document.getElementById("intro-title").focus();
+        });
 
         fetch(mapElement.dataset.url + window.location.search, { headers: { Accept: "application/json" } })
             .then((response) => {

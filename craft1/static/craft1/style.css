@@ -165,6 +165,23 @@ textarea:focus-visible {
     border-bottom: 1px solid rgba(var(--craft-brown-rgb), 0.2);
 }
 
+.intro-band {
+    background: #fff;
+    border-bottom: 1px solid rgba(var(--craft-brown-rgb), 0.2);
+}
+
+.intro-band h2 {
+    color: var(--craft-brown-dark);
+}
+
+.intro-steps {
+    padding-left: 1.2rem;
+}
+
+.intro-steps li + li {
+    margin-top: 0.15rem;
+}
+
 .craft-card-img {
     height: 180px;
     object-fit: cover;

@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Count, Prefetch
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
@@ -33,11 +33,22 @@ def querystring_without_page(request):
     return params.urlencode()
 
 
+INTRO_COOKIE = "intro_hidden"
+
+
 def home(request):
     form, _ = filtered_crafts(request)
+    totals = Craft.objects.filter(is_hidden=False).aggregate(
+        crafts=Count("pk"),
+        countries=Count("country", distinct=True),
+        contributors=Count("author", distinct=True),
+    )
     return render(request, "craft1/home.html", {
         "form": form,
         "querystring": querystring_without_page(request),
+        "totals": totals,
+        "intro_cookie": INTRO_COOKIE,
+        "intro_hidden": request.COOKIES.get(INTRO_COOKIE) == "1",
     })
 
 
