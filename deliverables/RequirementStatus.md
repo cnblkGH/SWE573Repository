@@ -1,22 +1,22 @@
 # Requirement status
 
-Release 1.0 (#34). Every requirement from [SRS.md](SRS.md), with its status, the code that implements it, the tests that check it, and where to see it on the deployed site.
+Milestone review (`main` after #40). Every requirement from [SRS.md](SRS.md), with its status, the code that implements it, the tests that check it, and where to see it on the deployed site.
 
 - **Completed:** documented (in the SRS and the design), tested (automated tests, or a manual check where stated) and deployed.
 - **Partial:** built and deployed, but not everything the requirement asks for is verified.
-- **Not started:** not built in this release.
+- **Planned:** decided after the demo feedback and scheduled for the final milestone, with its issue; not built yet.
 - **Dropped:** no longer a requirement (see the SRS, section 1.3).
 
 Deployed site: <https://indigenous-crafts-uhi6.onrender.com> (the first visit after a quiet period takes about a minute). Pages marked "log in" need an account: register on the site. Pages marked "staff" need the staff demo account. Code and test links point to the files in this repository.
 
 ## Summary
 
-| | Completed | Partial | Not started | Dropped | Total |
+| | Completed | Partial | Planned | Dropped | Total |
 | --- | --- | --- | --- | --- | --- |
-| Functional | 28 | 0 | 3 | 0 | 31 |
+| Functional | 30 | 0 | 18 | 0 | 48 |
 | Non-functional | 11 | 1 | 0 | 1 | 13 |
 
-Every Must requirement is completed.
+Every Must requirement that isn't planned is completed. The Must requirements planned for the final milestone are FR-18, FR-34, FR-36, FR-40 and FR-42.
 
 ## Functional requirements
 
@@ -29,8 +29,8 @@ Every Must requirement is completed.
 | FR-05 | The map uses the same filters | Should | Completed | [craft1/views.py](../craft1/views.py) (`filtered_crafts`) | [craft1/tests.py](../craft1/tests.py) (`SearchAndFilterTests.test_filters_combine`, `MapDataTests`) | [Map filtered to Türkiye](https://indigenous-crafts-uhi6.onrender.com/?country=TR) |
 | FR-06 | Craft page with all fields | Must | Completed | [craft1/views.py](../craft1/views.py) (`craft_detail`), [craft_detail.html](../craft1/templates/craft1/craft_detail.html) | [craft1/tests.py](../craft1/tests.py) (`CraftPageTests`) | [Anatolian kilim](https://indigenous-crafts-uhi6.onrender.com/crafts/1/) |
 | FR-07 | At least one photo, with alt text | Must | Completed | [craft1/forms.py](../craft1/forms.py) (`PhotoForm`, `BasePhotoFormSet`) | [craft1/test_craft_form.py](../craft1/test_craft_form.py) (`AddCraftTests.test_a_photo_is_required`, `test_alt_text_is_required`) | [Anatolian kilim](https://indigenous-crafts-uhi6.onrender.com/crafts/1/) |
-| FR-08 | Several photos (up to 10) | Should | Completed | [craft1/forms.py](../craft1/forms.py) (`PhotoFormSet`) | [craft1/test_craft_form.py](../craft1/test_craft_form.py) (`EditCraftTests.test_a_photo_can_be_added`) | [Anatolian kilim, 2 photos](https://indigenous-crafts-uhi6.onrender.com/crafts/1/) |
-| FR-09 | Who added it and when | Must | Completed | [craft_detail.html](../craft1/templates/craft1/craft_detail.html) | [craft1/tests.py](../craft1/tests.py) (`CraftPageTests.test_visible_craft_shows_its_details`, `test_deleted_author_shows_deleted_user`) | [Anatolian kilim](https://indigenous-crafts-uhi6.onrender.com/crafts/1/) ("Added by") |
+| FR-08 | Several photos (up to 10) | Should | Completed | [craft1/forms.py](../craft1/forms.py) (`PhotoFormSet`) | [craft1/test_craft_form.py](../craft1/test_craft_form.py) (`EditCraftTests.test_a_photo_can_be_added`), [craft1/test_remove_photo.py](../craft1/test_remove_photo.py) | [Anatolian kilim, 2 photos](https://indigenous-crafts-uhi6.onrender.com/crafts/1/) |
+| FR-09 | Who added it and when | Must | Completed | [craft_detail.html](../craft1/templates/craft1/craft_detail.html), [people.py](../craft1/templatetags/people.py) (`display_name`) | [craft1/tests.py](../craft1/tests.py) (`CraftPageTests.test_visible_craft_shows_its_details`, `test_deleted_author_shows_deleted_user`), [craft1/test_display_names.py](../craft1/test_display_names.py) | [Anatolian kilim](https://indigenous-crafts-uhi6.onrender.com/crafts/1/) ("Added by") |
 | FR-10 | Sources | Should | Completed | [craft1/models.py](../craft1/models.py) (`Source`), [craft1/forms.py](../craft1/forms.py) (`SourceFormSet`) | [craft1/test_craft_form_extras.py](../craft1/test_craft_form_extras.py) (`SourceFormTests`), [craft1/tests.py](../craft1/tests.py) (`SourceTests`) | [Anatolian kilim](https://indigenous-crafts-uhi6.onrender.com/crafts/1/) ("Sources") |
 | FR-11 | Register, log in, log out | Must | Completed | [accounts/views.py](../accounts/views.py), [accounts/forms.py](../accounts/forms.py) | [accounts/tests.py](../accounts/tests.py) (`RegisterTests`, `LoginLogoutTests`, `HeaderTests`) | [Register](https://indigenous-crafts-uhi6.onrender.com/accounts/register/), [log in](https://indigenous-crafts-uhi6.onrender.com/accounts/login/) |
 | FR-12 | Add a craft | Must | Completed | [craft1/views.py](../craft1/views.py) (`craft_add`, `craft_form_page`), [craft1/forms.py](../craft1/forms.py) (`CraftForm`) | [craft1/test_craft_form.py](../craft1/test_craft_form.py) (`AddCraftTests`) | [Add craft](https://indigenous-crafts-uhi6.onrender.com/crafts/add/) (log in) |
@@ -39,9 +39,9 @@ Every Must requirement is completed.
 | FR-15 | Region or city only | Should | Completed | [craft1/models.py](../craft1/models.py) (`Craft.public_location`) | [craft1/tests.py](../craft1/tests.py) (`PublicLocationTests`), [craft1/test_craft_form.py](../craft1/test_craft_form.py) (`test_region_only_hides_the_exact_location`) | [Anatolian kilim](https://indigenous-crafts-uhi6.onrender.com/crafts/1/) ("Region: Van, Eastern Anatolia") |
 | FR-16 | Report a craft | Must | Completed | [moderation/views.py](../moderation/views.py) (`report_craft`), [moderation/forms.py](../moderation/forms.py) | [moderation/test_report_views.py](../moderation/test_report_views.py) (`ReportCraftTests`), [moderation/tests.py](../moderation/tests.py) | [Report the kilim](https://indigenous-crafts-uhi6.onrender.com/crafts/1/report/) (log in) |
 | FR-17 | Admins hide, unhide, delete, dismiss | Must | Completed | [moderation/admin.py](../moderation/admin.py), [moderation/services.py](../moderation/services.py), [craft1/admin.py](../craft1/admin.py) | [moderation/test_admin.py](../moderation/test_admin.py) | [Reports in the admin](https://indigenous-crafts-uhi6.onrender.com/admin/moderation/report/) (staff) |
-| FR-18 | Comments | Could | Not started | – | – | – |
-| FR-19 | Ratings | Could | Not started | – | – | – |
-| FR-20 | Related crafts | Could | Not started | – | – | – |
+| FR-18 | Comments, reportable like stories | Must | Planned (#49) | – | – | – |
+| FR-19 | Appreciate a craft (instead of ratings) | Should | Planned (#51) | – | – | – |
+| FR-20 | Related crafts | Should | Planned (#54) | – | – | – |
 | FR-21 | Maker's name | Should | Completed | [craft1/models.py](../craft1/models.py) (`maker_name`), [craft_detail.html](../craft1/templates/craft1/craft_detail.html) | [craft1/tests.py](../craft1/tests.py) (`CraftPageTests.test_visible_craft_shows_its_details`) | [İznik tile](https://indigenous-crafts-uhi6.onrender.com/crafts/2/) |
 | FR-22 | Size and year made | Could | Completed | [craft1/forms.py](../craft1/forms.py) (`CraftForm.clean_year_made`) | [craft1/test_craft_form.py](../craft1/test_craft_form.py) (`test_year_made_in_the_future_is_refused`) | [Inuit soapstone carving](https://indigenous-crafts-uhi6.onrender.com/crafts/7/) |
 | FR-23 | Suggest a category | Should | Completed | [craft1/forms.py](../craft1/forms.py) (`CraftForm.new_category`) | [craft1/test_craft_form_extras.py](../craft1/test_craft_form_extras.py) (`CategorySuggestionTests`) | [Add craft](https://indigenous-crafts-uhi6.onrender.com/crafts/add/) (log in); "Stone carving" on the [Inuit carving](https://indigenous-crafts-uhi6.onrender.com/crafts/7/) is a pending suggestion |
@@ -53,6 +53,23 @@ Every Must requirement is completed.
 | FR-29 | Report stories; admins handle them | Should | Completed | [moderation/views.py](../moderation/views.py) (`report_story`), [craft1/admin.py](../craft1/admin.py) (story hide / unhide) | [moderation/test_report_views.py](../moderation/test_report_views.py) (`ReportStoryTests`), [moderation/test_admin.py](../moderation/test_admin.py) (`test_hiding_a_story`, `test_story_admin_hide`) | "Report" under a story on the [Anatolian kilim](https://indigenous-crafts-uhi6.onrender.com/crafts/1/) (log in) |
 | FR-30 | Delete your account | Should | Completed | [accounts/views.py](../accounts/views.py) (`delete_account`), [accounts/forms.py](../accounts/forms.py) (`DeleteAccountForm`) | [accounts/tests.py](../accounts/tests.py) (`DeleteAccountTests`) | [Delete account](https://indigenous-crafts-uhi6.onrender.com/accounts/delete/) (log in) |
 | FR-31 | Type new materials | Should | Completed | [craft1/forms.py](../craft1/forms.py) (`parse_material_names`, `get_or_create_materials`) | [craft1/test_craft_form_extras.py](../craft1/test_craft_form_extras.py) (`MaterialTests`) | [Add craft](https://indigenous-crafts-uhi6.onrender.com/crafts/add/) (log in) |
+| FR-32 | Merge duplicate materials | Should | Completed | [craft1/materials.py](../craft1/materials.py) (`merge`), [craft1/admin.py](../craft1/admin.py) (`MaterialAdmin.merge_materials`) | [craft1/test_material_merge.py](../craft1/test_material_merge.py) | [Materials in the admin](https://indigenous-crafts-uhi6.onrender.com/admin/craft1/material/) (staff) |
+| FR-33 | Welcome section on the home page | Could | Completed | [craft1/views.py](../craft1/views.py) (`home`), [home.html](../craft1/templates/craft1/home.html) | [craft1/test_home_intro.py](../craft1/test_home_intro.py) | [Home](https://indigenous-crafts-uhi6.onrender.com/) |
+| FR-34 | Search across everything on a craft page | Must | Planned (#42) | – | – | – |
+| FR-35 | Searchable filter lists | Should | Planned (#43) | – | – | – |
+| FR-36 | Measurements with units | Must | Planned (#44) | – | – | – |
+| FR-37 | Year made with precision | Should | Planned (#45) | – | – | – |
+| FR-38 | Techniques and tools as shared lists | Should | Planned (#46) | – | – | – |
+| FR-39 | Descriptions and a glossary | Should | Planned (#46) | – | – | – |
+| FR-40 | Profile pages; search finds contributors | Must | Planned (#47) | – | – | – |
+| FR-41 | My crafts, with hidden ones and the reason | Could | Planned (#47) | – | – | – |
+| FR-42 | Follow users; feed | Must | Planned (#48) | – | – | – |
+| FR-43 | Follow a craft | Should | Planned (#50) | – | – | – |
+| FR-44 | Activity for owners | Should | Planned (#52) | – | – | – |
+| FR-45 | Collections | Should | Planned (#53) | – | – | – |
+| FR-46 | Search the visible map area | Should | Planned (#55) | – | – | – |
+| FR-47 | Ban users | Could | Planned (#57) | – | – | – |
+| FR-48 | Themed admin with a "needs attention" box | Could | Planned (#56) | – | – | – |
 
 ## Non-functional requirements
 

@@ -1,6 +1,6 @@
 # Installation
 
-Project: **Indigenous Crafts Showcase**, release 1.0 (#34)
+Project: **Indigenous Crafts Showcase**, milestone review (`main` after #40)
 
 There are two ways to run the site on your own computer:
 
@@ -36,13 +36,13 @@ cd SWE573Repository
 docker compose up --build
 ```
 
-The first build takes a few minutes. The log then shows the migrations, the sample data being loaded (`Added 13 crafts, …`) and gunicorn starting:
+The first build takes a few minutes. The log then shows the migrations, the sample data being loaded (`Added 23 crafts, …`) and gunicorn starting:
 
 ```
 web-1  | Listening at: http://0.0.0.0:8000
 ```
 
-Open <http://localhost:8000>. You should see the map with the 13 sample crafts. The API documentation is at <http://localhost:8000/api/docs/>.
+Open <http://localhost:8000>. You should see the welcome section and the map with the 23 sample crafts. The API documentation is at <http://localhost:8000/api/docs/>.
 
 What the containers do:
 
@@ -56,7 +56,7 @@ What the containers do:
 docker compose run --rm web python manage.py createsuperuser
 ```
 
-Then log in at <http://localhost:8000/admin/>.
+Then log in at <http://localhost:8000/admin/> (the page is titled "Indigenous Crafts Showcase Administration").
 
 **Stop and start again:**
 
@@ -116,7 +116,7 @@ With your own PostgreSQL instead of Docker, create a database and a user and cha
 
 ## 5. Sample data
 
-`python manage.py load_sample_data` adds 13 crafts from 12 countries, with 15 freely licensed photos (credited in [CREDITS.md](../CREDITS.md)), stories, a report and a category suggestion. Running it again adds nothing. Options:
+`python manage.py load_sample_data` adds 23 crafts from 13 countries, with 25 freely licensed photos (credited in [CREDITS.md](../CREDITS.md)), 9 sample contributors with names, stories, two reports and a category suggestion. If a sample contributor already exists without a usable password, its name is updated. Running it again adds nothing. Options:
 
 | Option | What it does |
 | --- | --- |
@@ -134,7 +134,7 @@ In the development setup (section 4), with the database running:
 python manage.py test
 ```
 
-The tests create their own empty test database (the `crafts` user is allowed to), so your data isn't touched. Expected: `Ran 329 tests` and `OK`.
+The tests create their own empty test database (the `crafts` user is allowed to), so your data isn't touched. Expected: `Ran 365 tests` and `OK`.
 
 **Verbose output and coverage**, saved as the files in [test-results/](test-results/). In PowerShell, run them through `cmd` so the files are plain UTF-8 text:
 

@@ -1,6 +1,6 @@
 # AI usage
 
-Indigenous Crafts Showcase, release 1.0 (#34). Covers the whole project, from the milestone 1 documents to the release on 30 November 2026.
+Indigenous Crafts Showcase, milestone review (`main` after #40). Covers the whole project, from the milestone 1 documents to the milestone review on 5 December 2026.
 
 **Tool:** Claude (Anthropic), in the Claude app. No other AI assistant was used. From #20 on, the assistant could read the project folder on my computer, so it could see the code and documents it was talking about.
 
@@ -45,9 +45,15 @@ The assistant compared the free hosts with their current terms (Render, Render w
 
 ### Final deliverables (#34)
 
-After #32 I stopped keeping a per-issue AI log. The deliverables (SRS, design, requirement status, API documentation, test plan, installation guide, the Docker setup, this document and the individual contributions) were drafted with the assistant from the code, the issues, the log and the deployed site. I decided what counts as completed, partial, not started or dropped (dropping NFR-01, mobile, was my decision). I checked the documents against the code and the live site, ran the tests and the Docker setup, and ran the user tests myself.
+After #32 I stopped keeping a per-issue AI log. The deliverables (SRS, design, requirement status, API documentation, test plan, installation guide, the Docker setup, this document and the individual contributions) were drafted with the assistant from the code, the issues, the log and the deployed site. I decided what counts as completed, partial, not started or dropped (dropping NFR-01, mobile, was my decision). I checked the documents against the code and the live site and ran the tests and the Docker setup.
 
-**Reliance:** high for the text. The checking, the user tests and the decisions were mine.
+**Reliance:** high for the text. The checking and the decisions were mine.
+
+### Demo preparation and the milestone review (#36 to #40)
+
+Before the demo I made five more changes: contributors shown by name with ten more sample crafts (#36), merging materials and the site name in the admin (#37), the welcome section (#38), "Remove photo" (#39) and the report list link (#40). For each, the assistant explained the change and drafted the code, the tests and a change log entry; I ran the tests, tried every change in the browser and on the deployed site, and made the branches, commits and merges. After the demo, it helped me sort the class's feedback into a plan (#41 to #57) and update the SRS, the other deliverables and the milestone review. Which feedback to take, drop or put on hold was my decision.
+
+**Reliance:** high for the code and the text. Two of my own finds came from this period: the report list opened the craft instead of the report (#40), and after I capitalised the admin titles the next full test run showed two tests still expecting the old wording. A sample detail that described the loom instead of the huipil got past both of us; the class found it.
 
 ## Reliance at a glance
 
@@ -59,14 +65,15 @@ After #32 I stopped keeping a per-issue AI log. The deliverables (SRS, design, r
 | Models | #15, #17, #18, #19 | Moderate | Changed and rejected parts of the code (log entries 1 to 4), tests, admin checks |
 | Pages, forms, moderation, storage, sample data, error pages | #20 to #31, #35 | High | Tests for every acceptance criterion, manual and axe checks, bugs fixed before merging (log entries 5 to 17) |
 | Deployment | #32 | High (files) | Live checks on the deployed site, `check --deploy` (log entry 18) |
-| Final deliverables, Docker, API docs | #34 | High (text) | Checked against the code and the site; tests, Docker run, user tests |
-| User tests, scope and hosting decisions, photo choice, commits and merges | all | None | – |
+| Final deliverables, Docker, API docs | #34 | High (text) | Checked against the code and the site; tests, Docker run |
+| Demo preparation, plan for the final milestone, milestone review | #36 to #40 | High | Tests, checks in the browser and on the deployed site; the feedback decisions were mine |
+| Scope and hosting decisions, photo choice, commits and merges | all | None | – |
 
 ## What I took from it
 
 - **Passing tests don't prove an acceptance criterion.** The hidden-story bug got through tests that looked complete. Since then I checked each criterion by hand as well, and added a test whenever a manual check found something.
 - **Ask for the explanation before the code.** In #15 I got finished files and spent my time changing them. From #20, asking first what the issue needs, and why, meant I understood the code before it existed, and could tell when a snippet didn't fit.
 - **The assistant is confident when it's wrong.** It gave a wrong reason for alt text, an ordering that crashed, and a float that broke a decimal field. Each looked fine until it was run or checked.
-- **Some answers can't come from it.** Whether a photo's licence is real, which host I could live with, what the interviewees meant, and what happened in the user tests all had to come from me.
+- **Some answers can't come from it.** Whether a photo's licence is real, which host I could live with and what the interviewees meant all had to come from me.
 
 All of the repository and its documents are my responsibility. Everything the assistant produced was read, run and checked by me before I committed it.

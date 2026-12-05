@@ -1,6 +1,6 @@
 # Design
 
-Project: **Indigenous Crafts Showcase**, release 1.0 (#34)
+Project: **Indigenous Crafts Showcase**, milestone review (`main` after #40)
 
 The design as it was built and deployed. The milestone 1 design ([DataModel.md](../Documents/DataModel.md), [ER_Diagram.png](../Documents/ER_Diagram.png), [Architecture.md](../Documents/Architecture.md), [wireframes](../Documents/wireframes/Wireframes.md)) stays unchanged as the record of the plan; this document says what the system looks like now and what changed. It was checked against `craft1/models.py`, `moderation/models.py`, `filestore/models.py`, the settings and the URL files. The requirements are in [SRS.md](SRS.md).
 
@@ -40,18 +40,18 @@ The home page is two requests: the page with an empty map, then `GET /crafts/map
 
 | App | What it owns |
 | --- | --- |
-| `craft1` | Craft, Category, Material, Color, CraftPart, Photo, Source, CraftStory. Home page and map data, search and filters (`filters.py`), list, craft page, craft form with its formsets, stories, category review in the admin (`categories.py`), the `load_sample_data` command and the sample data |
+| `craft1` | Craft, Category, Material, Color, CraftPart, Photo, Source, CraftStory. Home page with the welcome section and map data, search and filters (`filters.py`), list, craft page, craft form with its formsets, stories, category review (`categories.py`) and material merging (`materials.py`) in the admin, the `display_name` template filter (`templatetags/people.py`), the `load_sample_data` command and the sample data |
 | `accounts` | Register, log in, log out, delete account. Django's built-in User and auth views |
 | `moderation` | Report. Report pages for crafts and stories, the report admin and its actions (`services.py`, `admin_actions.py`) |
 | `filestore` | StoredFile, `DatabaseStorage` and the view that serves stored photos (TD-08) |
-| `config` | Settings, URLs, deployment helpers (`deploy.py`), the CSRF failure view, the API documentation views |
+| `config` | Settings, URLs (also the admin's site name), deployment helpers (`deploy.py`), the CSRF failure view, the API documentation views |
 
 ### 1.3 Repository layout
 
 ```
 SWE573Repository/
   config/          settings, urls, deploy.py, views (CSRF page, API docs)
-  craft1/          models, views, forms, filters, admin, sample_data/, templates/craft1/, static/craft1/
+  craft1/          models, views, forms, filters, admin, categories, materials, templatetags/, sample_data/, templates/craft1/, static/craft1/
   accounts/        views, forms, templates/accounts/
   moderation/      models, views, forms, admin, services
   filestore/       StoredFile, storage, serve view
@@ -161,6 +161,8 @@ The rules from DataModel.md are implemented as planned, each in one place:
 - **Hidden content:** `visible_to(user)` on crafts and stories (not hidden, plus the user's own, all for staff) is used by every list, map and detail view.
 - **Closing reports:** every admin action closes all open reports on the same item and sets `resolved_at` (`moderation/services.py`).
 - **Categories:** merge moves the crafts and deletes the suggestion; reject moves the crafts and keeps the name as rejected; both in one transaction (`craft1/categories.py`).
+- **Merging materials:** the kept material is added to every craft and part that used one of the merged materials, then those are deleted, in one transaction (`craft1/materials.py`). A craft or part that had both ends up with the kept material once; the kept material is never deleted.
+- **Contributor names:** pages show a user through the `display_name` filter: the full name if there is one, otherwise the username, and "deleted user" when the account is gone. The admin keeps usernames.
 - **Deleting:** a deleted user's crafts stay (`author` set to empty), their stories and reports go. Deleting a craft deletes its photos (with their files), parts, sources, stories and the reports about them.
 - **Material filter:** `Craft.objects.with_material()` finds a material in the craft or in any of its parts, each craft once.
 
@@ -173,6 +175,7 @@ As planned in Architecture.md:
 - **Photos:** only `ImageField`, `photo.image.url` and `photo.image.delete()` are used, so the storage can change by setting; JPG and PNG up to 5 MB; resized to 1600 px and saved as JPEG.
 - **Settings:** everything that differs between development, Docker and Render comes from environment variables (`config/settings.py`, `config/deploy.py`).
 - **Errors:** custom 400, 403, 404 and 500 pages and a CSRF failure page; unexpected errors are logged with their traceback.
+- **Cookies:** besides Django's `sessionid` and `csrftoken`, the home page sets `intro_hidden=1` when a visitor hides the welcome section (one year, `SameSite=Lax`, `Secure` over HTTPS). It holds only that choice. The `home` view reads it and leaves the section out of the page, so it doesn't flash before a script could hide it.
 
 ## 4. Changes to the architecture since milestone 1
 
@@ -187,8 +190,13 @@ As planned in Architecture.md:
 | `render.yaml` and `build.sh`; gunicorn serves the app, WhiteNoise the static files | TD-10 | #32 |
 | `Dockerfile`, `docker/entrypoint.sh` and a `web` service in `docker-compose.yml` | TD-11 | #34 |
 | `deliverables/openapi.yaml`, shown with Swagger UI at `/api/docs/` | API documentation | #34 |
+| `craft1/templatetags/people.py` with the `display_name` filter, used on the craft page and the report form | Contributors shown by name (FR-09) | #36 |
+| `craft1/materials.py` and a merge action on the Materials page with a confirmation step; craft and part counts per material; the admin's site name set in `config/urls.py` | FR-32 | #37 |
+| A welcome section on the home page with counts from the `home` view, and the `intro_hidden` cookie | FR-33 | #38 |
+| A "Remove photo" button and its script on new photo rows in the craft form; the checkbox for saved photos labelled "Remove this photo" | FR-08 | #39 |
+| The admin's report list shows the reported item as plain text, so Django's link on the first column opens the report; the report page keeps the links to the item | FR-17 | #40 |
 
-The pages follow the milestone 1 wireframes: the home page with the filter row above the map, the craft page with photos, a small map and the key facts beside them, and the add / edit form with the location picker. The form also has the parts added after milestone 1 (colours, other materials, parts, details, sources, a category suggestion).
+The pages follow the milestone 1 wireframes: the home page with the filter row above the map (and, since #38, a welcome section above the filters that visitors can hide), the craft page with photos, a small map and the key facts beside them, and the add / edit form with the location picker. The form also has the parts added after milestone 1 (colours, other materials, parts, details, sources, a category suggestion, and "Remove photo" on new photo rows).
 
 ## 5. Technology decisions
 
@@ -228,3 +236,20 @@ All eight milestone 1 decisions were kept. TD-07 also holds for the API document
 - **Decision:** a `Dockerfile` (Python 3.13 slim, the requirements, `collectstatic` at build time, a non-root user) and a `web` service in `docker-compose.yml` next to `db`. On start, `docker/entrypoint.sh` runs `migrate` and `load_sample_data` and starts gunicorn on port 8000. The container runs like the deployed site: `DEBUG=False`, WhiteNoise for static files, photos in the database. If no `SECRET_KEY` is given, a random one is made for each start. Render keeps its Python runtime and `build.sh`.
 - **Alternatives:** deploying the Docker image on Render too (one setup, but slower builds and a second way to break the working deployment just before the deadline); a separate `docker-compose` file for the full site (two files to keep in step); keeping Docker for the database only (the venv setup stays the only way to run the app).
 - **Consequences:** `docker compose up --build` gives the whole site with the sample data at `http://localhost:8000`. Development in a venv keeps working, but now starts only the database: `docker compose up -d db`. The image and the deployment install from the same `requirements.txt`, but are built differently, so a change to `build.sh` also has to be made in the entrypoint. Logins in Docker end when the container restarts unless `SECRET_KEY` is set.
+
+## 6. Planned design changes (final milestone)
+
+The requirements planned after the demo feedback (FR-18 to FR-20, FR-34 to FR-48 in the [SRS](SRS.md)) change the design as follows. Each is recorded here in detail once it is built.
+
+| Change | For | Reasoning | Issue |
+| --- | --- | --- | --- |
+| A search text column on Craft, rebuilt on save from the craft, its parts, details, materials, technique and tools, searched with PostgreSQL full-text search; the `unaccent` and `pg_trgm` extensions | FR-34 | One indexed column is simpler and faster than searching a dozen fields and tables; accents and small typos are common with craft and place names | #42 |
+| A Measurement model (craft, kind, value in a base unit, the unit typed, approximate) | FR-36 | Which dimensions apply differs per craft, so fixed width/height/length columns would mostly be empty; numbers in one unit can later be filtered | #44 |
+| `year_from`, `year_to` and a precision choice on Craft, replacing `year_made` | FR-37 | Covers exact, around, between, century and unknown with two numbers | #45 |
+| Technique and Tool models shared like Material, each with an optional description; a data migration splits the current text fields | FR-38, FR-39 | A description belongs to one shared entry, not to every craft's text; shared entries can be merged like materials (FR-32) | #46 |
+| Profile pages on top of Django's User; Follow (user to user), CraftFollow, Comment, Appreciation and Collection models | FR-18, FR-19, FR-40 to FR-45 | The community features build on public profiles; feeds are plain queries over these tables, filtered by `visible_to()` | #47 to #53 |
+| Report gets a third target, a comment | FR-18 | Comments are user content, moderated like crafts and stories | #49 |
+| Public latitude and longitude stored on Craft, the rounded point for region-only crafts | FR-46, NFR-06 | Filtering by map area on the exact coordinates would let someone narrow down a region-only craft's location | #55 |
+| A ban with a reason on the user; contact messages stored for the admin | FR-47 | The site sends no email, so messages to the moderators are kept and listed in the admin | #57 |
+
+The ER diagram will be redrawn once these models exist.

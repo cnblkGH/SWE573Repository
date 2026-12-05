@@ -1,8 +1,8 @@
 # Individual contributions
 
-Indigenous Crafts Showcase, release 1.0 (#34). Repository: <https://github.com/cnblkGH/SWE573Repository>. Deployed site: <https://indigenous-crafts-uhi6.onrender.com>.
+Indigenous Crafts Showcase, milestone review (`main` after #40). Repository: <https://github.com/cnblkGH/SWE573Repository>. Deployed site: <https://indigenous-crafts-uhi6.onrender.com>.
 
-I worked on this project alone, as **cnblkGH**, from 28 September to 30 November 2026. All 32 issues (#5 to #35, #33 folded into #34), every branch, commit and merge, the deployment and the unit tests are done by me. The issues and their acceptance criteria were written in an issues document; each one was built on its own branch (`<number>-<name>`) and merged into `main` with `--no-ff`. Where an AI assistant helped, and how much, is in [AI_USAGE.md](AI_USAGE.md).
+I worked on this project alone, as **cnblkGH**, from 28 September to 1 December 2026. All 37 issues (#5 to #40, #33 folded into #34), every branch, commit and merge, the deployment and the unit tests are done by me. The issues and their acceptance criteria were written in an issues document; each one was built on its own branch (`<number>-<name>`) and merged into `main` with `--no-ff`. Where an AI assistant helped, and how much, is in [AI_USAGE.md](AI_USAGE.md).
 
 ## Timeline
 
@@ -14,15 +14,17 @@ I worked on this project alone, as **cnblkGH**, from 28 September to 30 November
 | 23 to 25 Nov | #22 to #24 | The clustered map and its JSON view, search and filters shared by the list and the map, accounts |
 | 26 to 28 Nov | #25 to #30 | The craft form with photos and its extras, stories, reporting and moderation, category review, photo storage in the database |
 | 29 to 30 Nov | #31, #35, #32 | Sample data with licensed photos, error pages, deployment to Render |
-| 30 Nov | #34 | Docker image, API documentation, coverage, the final documents, user tests |
+| 30 Nov | #34 | Docker image, API documentation, coverage, the final documents |
+| 1 Dec | #36 to #40 | Demo preparation: contributors shown by name, 10 more sample crafts with licensed photos, merging materials and the site name in the admin, the welcome section, "Remove photo", the report list link |
+| 5 Dec | – | Planned the final milestone from the demo feedback (#41 to #57), wrote the milestone review, updated the SRS and the other deliverables |
 
 ## What I built
 
 - **The data model.** Ten models (Django's user aside) with the rules in the database where possible: names unique in any case, one story per user per craft, a report about exactly one craft or story, at most one open report per user per item, coordinates in range. Two rules live in one place each: `public_location()` (what location may be shown) and `visible_to()` (who can see hidden content).
 - **The pages.** Home with the map, the list with filters and pagination, the craft page, the craft form with four formsets and a location picker, story and report pages, account pages, error pages. All server-rendered with Bootstrap, keyboard usable, with an error summary that screen readers announce.
-- **Moderation.** Report pages for crafts and stories, and admin actions to hide, unhide, delete or dismiss, each closing every open report on the item; category review with approve, merge and reject.
+- **Moderation.** Report pages for crafts and stories, and admin actions to hide, unhide, delete or dismiss, each closing every open report on the item; category review with approve, merge and reject; merging duplicate materials.
 - **Storage and deployment.** A storage class that keeps photos in PostgreSQL (TD-08), the Render Blueprint with HTTPS settings (TD-10), and a Docker image that runs the whole site with one command (TD-11).
-- **Tests.** 329 automated tests, added issue by issue for each acceptance criterion, including query counts, `DEBUG=False` runs and a check that every URL is in the API documentation.
+- **Tests.** 365 automated tests, added issue by issue for each acceptance criterion, including query counts, `DEBUG=False` runs and a check that every URL is in the API documentation.
 - **Documents.** Everything in `Documents/` and `deliverables/`, the README, the photo credits and the AI log.
 
 ## A request through the system: region-only locations
@@ -90,5 +92,8 @@ Each issue from #13 on is one merge:
 | #21 Craft page | `0233c33` | #31 Sample data | `ede1203` |
 | #22 Map pins | `60bdf83` | #35 Error pages | `b53c924` |
 | #23 Search and filters | `17ea83b` | #32 Deployment | `bd8990e` |
+| #36 Demo data | `d07826c` | #37 Material merge, admin name | `81abf6a` |
+| #38 Welcome section | `40bd277` | #39 Remove photo | `48c1c58` |
+| #40 Report list link | `6d47733` | | |
 
-#34 is merged the same way. The milestone 1 documents (#5 to #12, #16) were committed directly to `main` before I started using branches.
+#34 was committed directly to `main` (`755382b`). The milestone 1 documents (#5 to #12, #16) were committed directly to `main` before I started using branches.

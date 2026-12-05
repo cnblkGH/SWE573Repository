@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
   title: Indigenous Crafts Showcase
-  version: "1.0.0"
+  version: "1.1.0"
   description: |
-    Every URL of the Indigenous Crafts Showcase, release 1.0.
+    Every URL of the Indigenous Crafts Showcase (`main` after #40).
 
     The site is server-rendered Django (TD-02): most endpoints return HTML pages, and forms are sent as
     `application/x-www-form-urlencoded` (or `multipart/form-data` when they carry photos). The only JSON
@@ -207,7 +207,11 @@ paths:
     get:
       tags: [Crafts]
       summary: Home page with the map
-      description: The map with the filter row. The pins are loaded from `/crafts/map-data/` with the same filters.
+      description: >-
+        The welcome section (what the site is, the number of public crafts, countries and contributors,
+        and how to use it), the filter row and the map. The pins are loaded from `/crafts/map-data/` with the
+        same filters. A visitor who hides the welcome section gets the `intro_hidden=1` cookie (one year,
+        SameSite=Lax), and the page is then served without the section.
       parameters:
         - $ref: "#/components/parameters/Search"
         - $ref: "#/components/parameters/Country"
@@ -482,7 +486,7 @@ paths:
                     </figure>
                     <p>Region: Van, Eastern Anatolia (the exact location is not shown)</p>
                     <dl>
-                      <dt>Added by</dt><dd>sample-aylin · 30 November 2026</dd>
+                      <dt>Added by</dt><dd>Aylin Demir · 30 November 2026</dd>
                       <dt>Technique</dt><dd>slit tapestry weaving</dd>
                       <dt>Tools</dt><dd>upright loom, wooden beater comb, shears</dd>
                       <dt>Size</dt><dd>about 120 x 180 cm</dd>
@@ -496,7 +500,7 @@ paths:
                     <h2>Sources</h2> ... Wikipedia: Kilim
                     <h2>Stories</h2>
                     <a href="/accounts/login/?next=/crafts/1/story/">Log in to write a story</a>
-                    <article> ... sample-amara · 30 November 2026</article>
+                    <article> ... Amara Mensah · 30 November 2026</article>
         "404":
           $ref: "#/components/responses/NotFound"
   /crafts/{pk}/edit/:

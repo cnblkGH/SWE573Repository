@@ -34,7 +34,7 @@ Python, Django, PostgreSQL, Leaflet for the map, Docker.
 
 ## Deliverables
 
-Everything handed in for the final release is in [deliverables/](deliverables/README.md): the SRS, the design, the requirement status, the API documentation, the test plan and results, the installation guide, the individual contributions and the AI usage.
+Everything handed in is in [deliverables/](deliverables/README.md): the SRS, the design, the requirement status, the API documentation, the test plan and results, the installation guide, the individual contributions and the AI usage.
 
 The milestone 2 report is in [reports/m2_Bilik.md](reports/m2_Bilik.md).
 
@@ -75,7 +75,7 @@ If you already have PostgreSQL installed, you can skip Docker and change
 
 ## Sample data
 
-The demo content (13 crafts from 12 countries, with photos, stories, a report and a category suggestion) is in `craft1/sample_data/`. Load it after `migrate`:
+The demo content (23 crafts from 13 countries, with photos, stories, reports and a category suggestion) is in `craft1/sample_data/`. Load it after `migrate`:
 
 ```
 python manage.py load_sample_data

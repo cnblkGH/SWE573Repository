@@ -68,7 +68,7 @@ Two limits of the free plan matter for grading: the server sleeps after 15 minut
 
 ## 7. AI use in this period
 
-I used one assistant, Claude, throughout. For the first models (#15 to #19) I asked for code and changed or rejected much of it; from #20 on I asked for an explanation of each issue first and then built it with its snippets and drafts, so my reliance was high there. The issues, the acceptance criteria, every decision, the tests I ran, the manual checks, the user tests, and all branches, commits and merges were mine. Several of its mistakes were caught by my checks (a crashing admin ordering, a float that broke a decimal field, a wrong reason for a field). Per issue, the details are in the [AI development log](../Documents/AI_Development_Log.md); the overview, including the final deliverables, is in [AI_USAGE.md](../deliverables/AI_USAGE.md).
+I used one assistant, Claude, throughout. For the first models (#15 to #19) I asked for code and changed or rejected much of it; from #20 on I asked for an explanation of each issue first and then built it with its snippets and drafts, so my reliance was high there. The issues, the acceptance criteria, every decision, the tests I ran, the manual checks, and all branches, commits and merges were mine. Several of its mistakes were caught by my checks (a crashing admin ordering, a float that broke a decimal field, a wrong reason for a field). Per issue, the details are in the [AI development log](../Documents/AI_Development_Log.md); the overview, including the final deliverables, is in [AI_USAGE.md](../deliverables/AI_USAGE.md).
 
 ## 8. Contributions
 
