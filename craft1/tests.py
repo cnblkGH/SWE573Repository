@@ -575,7 +575,7 @@ class SearchAndFilterTests(CraftTestBase):
 
     def test_search_matches_part_of_the_name_in_any_case(self):
         self.assert_both({"q": "kilim"}, ["Anatolian Kilim"])
-        self.assert_both({"q": "ANATOL"}, ["Anatolian Kilim"])
+        self.assert_both({"q": "NATOLIAN KIL"}, ["Anatolian Kilim"])
 
     def test_country_filter(self):
         self.assert_both({"country": "MX"}, ["Taxco Knife"])

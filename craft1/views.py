@@ -19,6 +19,7 @@ from .forms import (
     attribute_rows,
 )
 from .models import Craft, CraftPart, CraftStory
+from .search import matched_in
 
 
 def filtered_crafts(request):
@@ -55,8 +56,13 @@ def home(request):
 def craft_list(request):
     form, crafts = filtered_crafts(request)
     crafts = crafts.select_related("category").prefetch_related("photos")
+    query = form.cleaned_data.get("q", "") if form.is_bound and form.is_valid() else ""
+    if query:
+        crafts = crafts.select_related("author").prefetch_related("materials", "parts__materials")
     paginator = Paginator(crafts, 12)
     page_obj = paginator.get_page(request.GET.get("page"))
+    for craft in page_obj:
+        craft.matched_in = matched_in(craft, query) if query else []
     return render(request, "craft1/craft_list.html", {
         "form": form,
         "page_obj": page_obj,

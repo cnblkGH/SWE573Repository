@@ -14,5 +14,6 @@ fi
 python manage.py migrate --no-input
 python manage.py load_sample_data
 python manage.py load_sample_data --update
+python manage.py rebuild_search
 
 exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --access-logfile -

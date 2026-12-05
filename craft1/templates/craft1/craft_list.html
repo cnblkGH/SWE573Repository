@@ -33,6 +33,9 @@
                             <p class="card-text small text-body-secondary mb-0">
                                 {{ craft.country.name }} · {{ craft.category }}
                             </p>
+                            {% if craft.matched_in %}
+                                <p class="card-text small mb-0 mt-1">Matched in {{ craft.matched_in|join:"; " }}</p>
+                            {% endif %}
                             {% if craft.is_hidden %}
                                 <span class="badge text-bg-warning mt-2">Hidden by admin</span>
                             {% endif %}
