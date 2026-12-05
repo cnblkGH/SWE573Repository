@@ -1,6 +1,7 @@
 from django.db import transaction
 
 from .models import Category, Craft
+from .search import rebuild_many
 
 OTHER = "Other"
 
@@ -25,7 +26,11 @@ def check_target(target):
 
 
 def move_crafts(ids, target):
-    return Craft.objects.filter(category_id__in=ids).update(category=target)
+    crafts = Craft.objects.filter(category_id__in=ids)
+    pks = list(crafts.values_list("pk", flat=True))
+    moved = crafts.update(category=target)
+    rebuild_many(pks)
+    return moved
 
 
 @transaction.atomic

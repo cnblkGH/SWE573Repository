@@ -3,6 +3,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.search import SearchVectorField
 from django.core.exceptions import ValidationError
 from django.core.validators import (
     MaxLengthValidator,
@@ -188,6 +190,9 @@ class Craft(models.Model):
     # Shown on the craft page, not filtered.
     attributes = models.JSONField(default=dict, blank=True)
 
+    search_name = models.CharField(max_length=200, blank=True, default="", editable=False)
+    search_vector = SearchVectorField(null=True, editable=False)
+
     MAX_ATTRIBUTES = 20
     MAX_ATTRIBUTE_NAME_LENGTH = 50
     MAX_ATTRIBUTE_VALUE_LENGTH = 200
@@ -200,6 +205,7 @@ class Craft(models.Model):
             # the map and visible_to() query on these all the time
             models.Index(fields=["latitude", "longitude"], name="craft_location_idx"),
             models.Index(fields=["is_hidden"], name="craft_is_hidden_idx"),
+            GinIndex(fields=["search_vector"], name="craft_search_vector_idx"),
         ]
         constraints = [
             # validators only run in forms, these also stop bad data from scripts / the shell

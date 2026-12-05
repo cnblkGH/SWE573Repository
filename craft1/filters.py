@@ -3,6 +3,7 @@ from django.db.models import Q
 from django_countries import countries
 
 from .models import Category, Color, Material
+from .search import search
 
 OTHER_CATEGORY = "Other"
 
@@ -46,7 +47,7 @@ def filter_crafts(crafts, form):
     form.is_valid()
     data = form.cleaned_data
     if data.get("q"):
-        crafts = crafts.filter(name__icontains=data["q"])
+        crafts = search(crafts, data["q"])
     if data.get("country"):
         crafts = crafts.filter(country=data["country"])
     category = data.get("category")
