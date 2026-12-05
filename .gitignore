@@ -19,3 +19,6 @@ staticfiles/
 .idea/
 Thumbs.db
 .DS_Store
+
+.coverage
+htmlcov/

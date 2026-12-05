@@ -15,7 +15,7 @@ from filestore.models import StoredFile
 from moderation.models import Report
 
 from . import sample
-from .models import Category, Craft, CraftPart, CraftStory, Photo
+from .models import Category, Craft, CraftPart, CraftStory, Material, Photo
 
 TEMP_MEDIA = tempfile.mkdtemp()
 
@@ -271,6 +271,64 @@ class RemoveTests(SampleDataTestBase):
         self.assertIn("Nothing to remove", self.run_command("--remove"))
 
 
+class UpdateTests(SampleDataTestBase):
+    def setUp(self):
+        super().setUp()
+        self.real_user = User.objects.create_user("ayse", password="test-pass-123")
+        self.real_craft = Craft.objects.create(
+            name="Test rug", description="x", how_made="x", culture="x",
+            category=Category.objects.get(name="Textiles"), country="TR",
+            latitude=1, longitude=1, author=self.real_user, attributes={"Weave": "plain"},
+        )
+        self.real_craft.materials.set(sample.get_or_create_materials(["Steel"]))
+        self.run_command()
+        self.data = test_data()
+
+    def test_existing_sample_crafts_are_updated(self):
+        rug = self.data["crafts"][0]
+        rug.update(attributes={"Motifs": "diamonds"}, tools="upright loom", materials=["Wool", "Cotton"])
+        rug["photos"][1]["credit"]["author"] = "New Author"
+        self.data["crafts"][1]["parts"][0]["materials"] = ["Birch wood", "Reindeer antler"]
+        self.write(self.data)
+        output = self.run_command("--update")
+        self.assertIn("Updated 2 crafts, removed 1 unused material.", output)
+        craft = Craft.objects.get(name="Test rug", author__username="sample-ana")
+        self.assertEqual(craft.attributes, {"Motifs": "diamonds"})
+        self.assertEqual(craft.tools, "upright loom")
+        self.assertEqual(set(craft.materials.values_list("name", flat=True)), {"Wool", "Cotton"})
+        captions = list(craft.photos.order_by("order").values_list("caption", flat=True))
+        self.assertEqual(captions[1], "Photo: New Author, CC BY 4.0, https://example.org/photo")
+        part = CraftPart.objects.get(name="Handle")
+        self.assertEqual(set(part.materials.values_list("name", flat=True)), {"Birch wood", "Reindeer antler"})
+        self.assertFalse(Material.objects.filter(name="Antler").exists())
+
+    def test_a_replaced_material_used_by_a_real_craft_is_kept(self):
+        self.data["crafts"][1]["materials"] = ["Carbon steel"]
+        self.write(self.data)
+        output = self.run_command("--update")
+        self.assertIn("Updated 1 craft.", output)
+        self.assertTrue(Material.objects.filter(name="Steel").exists())
+        self.assertEqual(list(self.real_craft.materials.values_list("name", flat=True)), ["Steel"])
+
+    def test_crafts_of_real_users_are_left_alone(self):
+        self.data["crafts"][0]["attributes"] = {"Motifs": "diamonds"}
+        self.write(self.data)
+        self.run_command("--update")
+        self.real_craft.refresh_from_db()
+        self.assertEqual(self.real_craft.attributes, {"Weave": "plain"})
+
+    def test_updating_twice_changes_nothing_the_second_time(self):
+        self.data["crafts"][0]["tools"] = "upright loom"
+        self.write(self.data)
+        self.run_command("--update")
+        self.assertIn("Nothing to update", self.run_command("--update"))
+
+    def test_update_adds_no_crafts(self):
+        Craft.objects.filter(name="Test carving").delete()
+        self.assertIn("Nothing to update", self.run_command("--update"))
+        self.assertFalse(Craft.objects.filter(name="Test carving").exists())
+
+
 class CreditsAndContentTests(SampleDataTestBase):
     def test_credits_file(self):
         target = self.folder / "CREDITS.md"
@@ -291,3 +349,27 @@ class CreditsAndContentTests(SampleDataTestBase):
         self.assertGreaterEqual(len(data["crafts"]), 13)
         countries = {item["country"] for item in data["crafts"]}
         self.assertGreaterEqual(len(countries), 10)
+
+    def test_details_describe_the_object_not_how_it_was_made(self):
+        data = sample.read(sample.DEFAULT_FILE)
+        for item in data["crafts"]:
+            made = f'{item.get("technique", "")}, {item.get("tools", "")}'.lower()
+            for name, value in item.get("attributes", {}).items():
+                with self.subTest(craft=item["name"], detail=name):
+                    self.assertNotIn(name.lower(), {"loom", "firing", "weave", "technique", "tools"})
+                    self.assertNotIn(value.lower(), made)
+
+    def test_tool_names_are_consistent(self):
+        data = sample.read(sample.DEFAULT_FILE)
+        tools = {tool.strip() for item in data["crafts"] for tool in item.get("tools", "").split(",") if tool.strip()}
+        self.assertEqual(len({tool.lower() for tool in tools}), len(tools))
+        for tool in tools:
+            with self.subTest(tool=tool):
+                self.assertNotIn(f"{tool}s", tools)
+
+    def test_one_material_for_wool(self):
+        data = sample.read(sample.DEFAULT_FILE)
+        names = {name for item in data["crafts"] for name in item["materials"]}
+        self.assertNotIn("Sheep wool", names)
+        wool = [item["name"] for item in data["crafts"] if "Wool" in item["materials"]]
+        self.assertIn("Chinchero textile", wool)

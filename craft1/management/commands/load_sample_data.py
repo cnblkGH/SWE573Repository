@@ -16,6 +16,11 @@ class Command(BaseCommand):
             "--without-photos", action="store_true", help="Load the crafts without photos, to try it before the photos are there."
         )
         parser.add_argument("--write-credits", action="store_true", help="Write CREDITS.md from the photo credits.")
+        parser.add_argument(
+            "--update",
+            action="store_true",
+            help="Update the details, technique, tools, size, materials and photo captions of sample crafts already loaded.",
+        )
 
     def handle(self, *args, **options):
         path = Path(options["file"])
@@ -23,6 +28,8 @@ class Command(BaseCommand):
             data = sample.read(path)
             if options["remove"]:
                 message = sample.summary(sample.remove(data), "Removed")
+            elif options["update"]:
+                message = sample.update_summary(sample.update(data, path.parent / "photos"))
             elif options["write_credits"]:
                 credits_file = Path(settings.BASE_DIR) / "CREDITS.md"
                 count = sample.write_credits(data, credits_file)
