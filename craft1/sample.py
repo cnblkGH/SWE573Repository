@@ -14,7 +14,7 @@ from django_countries import countries
 from moderation.models import Report
 
 from .forms import get_or_create_materials, resize_photo
-from .models import Category, Color, Craft, CraftPart, CraftStory, Photo, Source
+from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Photo, Source
 
 SAMPLE_DIR = Path(__file__).resolve().parent / "sample_data"
 DEFAULT_FILE = SAMPLE_DIR / "crafts.json"
@@ -288,6 +288,75 @@ def remove(data):
         "craft1.Category", 0
     )
     return counts
+
+
+def update_craft(craft, item, old_materials):
+    changed = False
+    for field, value in [
+        ("technique", item.get("technique", "")),
+        ("tools", item.get("tools", "")),
+        ("size", item.get("size", "")),
+        ("attributes", item.get("attributes", {})),
+    ]:
+        if getattr(craft, field) != value:
+            setattr(craft, field, value)
+            changed = True
+    if changed:
+        try:
+            craft.full_clean()
+        except ValidationError as error:
+            raise SampleDataError([f'Craft "{item["name"]}": {"; ".join(error.messages)}'])
+        craft.save()
+    targets = [(craft, item["materials"])]
+    for part in item.get("parts", []):
+        found = craft.parts.filter(name__iexact=part["name"]).first()
+        if found is not None:
+            targets.append((found, part["materials"]))
+    for target, names in targets:
+        wanted = set(get_or_create_materials(names))
+        current = set(target.materials.all())
+        if wanted != current:
+            old_materials.update(material.pk for material in current - wanted)
+            target.materials.set(wanted)
+            changed = True
+    for photo, entry in zip(craft.photos.order_by("order", "pk"), item.get("photos", [])):
+        credit = entry.get("credit", {})
+        if any(not str(credit.get(field, "")).strip() for field in CREDIT_FIELDS):
+            continue
+        if photo.caption != caption(credit):
+            photo.caption = caption(credit)
+            photo.save(update_fields=["caption"])
+            changed = True
+    return changed
+
+
+@transaction.atomic
+def update(data, photo_dir=SAMPLE_DIR / "photos"):
+    problems = validate(data, Path(photo_dir), with_photos=False)
+    if problems:
+        raise SampleDataError(problems)
+    users = {user.username: user for user in sample_users(data)}
+    counts = Counter()
+    old_materials = set()
+    for item in data["crafts"]:
+        author = users.get(item["author"])
+        craft = Craft.objects.filter(name=item["name"], author=author).first() if author else None
+        if craft is not None and update_craft(craft, item, old_materials):
+            counts["crafts"] += 1
+    unused = Material.objects.filter(pk__in=old_materials, crafts__isnull=True, craft_parts__isnull=True)
+    counts["materials"] = unused.delete()[1].get("craft1.Material", 0)
+    return counts
+
+
+def update_summary(counts):
+    if not counts["crafts"] and not counts["materials"]:
+        return "Nothing to update: the sample crafts match the sample data."
+    crafts = counts["crafts"]
+    message = f"Updated {crafts} {'craft' if crafts == 1 else 'crafts'}"
+    if counts["materials"]:
+        materials = counts["materials"]
+        message += f", removed {materials} unused {'material' if materials == 1 else 'materials'}"
+    return message + "."
 
 
 def write_credits(data, path):

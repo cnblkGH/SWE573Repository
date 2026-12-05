@@ -58,7 +58,7 @@
       "description": "A flat-woven rug with no pile. Kilims are used as floor covers, wall hangings, cushion covers and bags, and their geometric motifs differ from village to village.",
       "how_made": "The weft is packed tightly over the warp on an upright or ground loom. Where two colours meet, the threads turn back on themselves and leave a small slit between the colour areas, which gives the patterns their sharp, stepped edges.",
       "technique": "slit tapestry weaving",
-      "tools": "upright loom, wooden beater comb, shears",
+      "tools": "upright loom, beater comb, shears",
       "materials": [
         "Wool"
       ],
@@ -71,7 +71,7 @@
       "culture": "Woven mostly by women in rural Anatolia. Patterns are passed down within families, and each region has its own motifs; a kilim was traditionally part of a bride's dowry.",
       "size": "about 120 x 180 cm",
       "attributes": {
-        "Weave": "slit tapestry",
+        "Motifs": "stepped diamonds in rows, inside a patterned border",
         "Dyes": "natural and synthetic"
       },
       "sources": [
@@ -119,7 +119,7 @@
       "description": "A glazed tile painted with tulips, carnations and leaves in cobalt blue, turquoise and a bright red. İznik tiles decorate many Ottoman mosques and palaces.",
       "how_made": "The tile body is made from a quartz-rich paste rather than ordinary clay. It is coated with a white slip, painted by hand, covered with a clear glaze and fired.",
       "technique": "underglaze painting",
-      "tools": "brushes, pounce patterns, kiln",
+      "tools": "brush, pounce pattern, kiln",
       "materials": [
         "Quartz",
         "Clay",
@@ -166,7 +166,7 @@
       "description": "A tightly woven wool rug or blanket with bold geometric designs. Regional styles such as Two Grey Hills and Ganado are named after trading posts.",
       "how_made": "Wool is sheared, carded, spun and often dyed by the weaver, then woven on an upright loom. The weaver works from the bottom up and packs each row down with a wooden comb.",
       "technique": "tapestry weaving",
-      "tools": "upright loom, spindle, carding combs, weaving fork",
+      "tools": "upright loom, spindle, carding comb, weaving fork",
       "materials": [
         "Wool"
       ],
@@ -206,7 +206,7 @@
       "description": "Tin-glazed earthenware with a milky white glaze and painted decoration, used for plates, vases, jars and tiles.",
       "how_made": "Local clays are mixed, shaped on a wheel or in moulds, dried and fired once. The pieces are dipped in a white tin glaze, painted by hand and fired a second time.",
       "technique": "tin-glazed earthenware",
-      "tools": "potter's wheel, moulds, brushes, kiln",
+      "tools": "potter's wheel, mould, brush, kiln",
       "materials": [
         "Clay",
         "Glaze"
@@ -254,7 +254,7 @@
       "description": "A brightly coloured cloth made of narrow woven strips sewn together edge to edge. Each pattern has a name and a meaning.",
       "how_made": "Strips about a hand's width wide are woven on a narrow horizontal treadle loom. Many strips are then laid side by side and sewn together into a large cloth.",
       "technique": "strip weaving",
-      "tools": "narrow-strip treadle loom, shuttle, bobbins",
+      "tools": "narrow-strip treadle loom, shuttle, bobbin",
       "materials": [
         "Cotton",
         "Silk",
@@ -268,8 +268,7 @@
       ],
       "culture": "Kente comes from the Asante and Ewe peoples. It was once reserved for royalty and is now worn at festivals, graduations and other important occasions.",
       "attributes": {
-        "Strip width": "about 10 cm",
-        "Loom": "horizontal treadle loom"
+        "Strip width": "about 10 cm"
       },
       "sources": [
         {
@@ -316,7 +315,7 @@
       "description": "Unglazed, reddish-brown stoneware. Its colours and marks come only from the clay and the fire, so no two pieces are the same.",
       "how_made": "The local iron-rich clay is shaped and dried, then fired without glaze in a wood-burning kiln for many days. Ash from the wood melts onto the surface and the flames leave colour patterns.",
       "technique": "wood firing",
-      "tools": "potter's wheel, climbing or tunnel kiln",
+      "tools": "potter's wheel, kiln",
       "materials": [
         "Clay"
       ],
@@ -327,7 +326,7 @@
       "culture": "One of Japan's old pottery traditions, made in the area of Imbe for centuries and closely tied to the tea ceremony.",
       "attributes": {
         "Glaze": "none",
-        "Firing": "wood kiln, several days"
+        "Surface": "ash and fire marks from the kiln"
       },
       "sources": [
         {
@@ -358,7 +357,7 @@
       "description": "A small sculpture carved from soft stone. This one shows a person in a hooded parka with a drum; carvings often show hunting, family life, drum dancing or stories.",
       "how_made": "The carver shapes a block of stone with saws, files and rasps, then sands and polishes it until the colour of the stone shows.",
       "technique": "stone carving",
-      "tools": "saw, files, rasps, sandpaper",
+      "tools": "saw, file, rasp, sandpaper",
       "materials": [
         "Soapstone"
       ],
@@ -401,7 +400,7 @@
       "description": "A pendant carved from New Zealand greenstone, in shapes such as the twist, the fish hook or the spiral.",
       "how_made": "The stone is cut and ground with diamond tools and water, shaped, drilled for the cord and polished.",
       "technique": "stone carving",
-      "tools": "diamond saw, grinding wheels, drill",
+      "tools": "diamond saw, grinding wheel, drill",
       "materials": [
         "Pounamu (nephrite)",
         "Flax cord"
@@ -439,9 +438,9 @@
       "description": "A narrow woven band or cloth with dense geometric patterns, used for belts, shawls and carrying cloths.",
       "how_made": "Wool is spun on a drop spindle, dyed with plants and cochineal, and woven on a backstrap loom tied between the weaver and a post.",
       "technique": "backstrap weaving",
-      "tools": "backstrap loom, drop spindle, llama-bone pick",
+      "tools": "backstrap loom, drop spindle, pick",
       "materials": [
-        "Sheep wool",
+        "Wool",
         "Alpaca wool",
         "Natural dyes"
       ],
@@ -481,7 +480,7 @@
       "description": "A large embroidered textile with big flowers, vines and circular medallions, hung on walls or spread over beds.",
       "how_made": "The design is drawn on cotton panels, which are often embroidered by several women at once and sewn together afterwards.",
       "technique": "embroidery",
-      "tools": "needles, embroidery hoop",
+      "tools": "needle, embroidery hoop",
       "materials": [
         "Cotton",
         "Silk thread"
@@ -523,7 +522,7 @@
       "description": "A mosaic of small glazed terracotta pieces set into geometric star patterns on walls, floors and fountains.",
       "how_made": "Square tiles are glazed in single colours and fired, then each piece is chipped into shape by hand with a sharp hammer and fitted face down into the pattern before it is set in mortar.",
       "technique": "cut-tile mosaic",
-      "tools": "sharp-edged hammer, kiln",
+      "tools": "hammer, kiln",
       "materials": [
         "Clay",
         "Glaze"
@@ -571,7 +570,7 @@
       "description": "A sturdy knife with a decorated handle and sheath, used for everyday work outdoors.",
       "how_made": "A steel blade is fitted into a handle built from birch and antler. The sheath is made of antler or carved and stitched leather, often engraved with patterns.",
       "technique": "duodji",
-      "tools": "knives, files, engraving tools, awl",
+      "tools": "knife, file, engraving tool, awl",
       "materials": [
         "Steel",
         "Reindeer antler",
@@ -635,7 +634,7 @@
       "description": "Cotton cloth decorated by wax-resist dyeing, here with small flowers and a diagonal band.",
       "how_made": "Hot wax is drawn onto the cloth with a small spouted tool or stamped with a copper block. The cloth is dyed, the wax keeps the covered parts from taking the colour, and the steps are repeated for each colour before the wax is boiled off.",
       "technique": "wax-resist dyeing",
-      "tools": "canting, copper stamps, dye baths",
+      "tools": "canting, copper stamp, dye bath",
       "materials": [
         "Cotton",
         "Wax",
@@ -676,7 +675,7 @@
       "description": "A large plate painted with tulips, carnations and long curved saz leaves under a clear glaze.",
       "how_made": "The plate is thrown from clay, covered with a white slip and fired once. The design is transferred by pouncing charcoal through a pricked paper pattern, outlined in black and filled in by hand with cobalt blue, turquoise, green and red. A clear glaze goes on top and the plate is fired again.",
       "technique": "underglaze painting",
-      "tools": "potter's wheel, pricked paper patterns, fine brushes, kiln",
+      "tools": "potter's wheel, pounce pattern, brush, kiln",
       "materials": [
         "Clay",
         "Glaze",
@@ -728,7 +727,7 @@
       "description": "A large copper tray, hammered into shape and chased all over with a dense pattern of flowers and medallions.",
       "how_made": "A copper sheet is hammered into a shallow tray over an anvil. The pattern is drawn on the surface and then chased into it with small punches and a hammer, one blow at a time. Pieces used for food are lined with tin on the inside.",
       "technique": "chasing (kalemkâr)",
-      "tools": "hammers, punches, chasing tools, anvil",
+      "tools": "hammer, punch, chasing tool, anvil",
       "materials": [
         "Copper",
         "Tin"
@@ -778,7 +777,7 @@
       "description": "Flat glass beads with a dark blue body and rings of white, light blue and black, hung in homes and cars and pinned to babies' clothes to keep away the evil eye.",
       "how_made": "Glass is melted in a furnace. The bead maker winds molten glass around an iron rod, adds the white, light blue and black rings one drop at a time, and presses the bead flat while it is still soft. The beads cool slowly in ash.",
       "technique": "furnace glass",
-      "tools": "furnace, iron rods, tongs",
+      "tools": "furnace, iron rod, tongs",
       "materials": [
         "Glass"
       ],
@@ -818,7 +817,7 @@
       "description": "A long-necked lute with a pear-shaped body carved from one block of wood, the main instrument of Turkish folk music.",
       "how_made": "The bowl is carved from a single block of mulberry, the soundboard is cut from thin spruce, and the neck is made from juniper. Tied frets of fishing line are set along the neck, and seven steel strings run in three courses over a small wooden bridge.",
       "technique": "carved bowl",
-      "tools": "chisels, gouges, planes, clamps",
+      "tools": "chisel, gouge, plane, clamp",
       "materials": [
         "Mulberry wood",
         "Spruce",
@@ -895,7 +894,7 @@
       "description": "A brightly painted toucan carved from copal wood and covered in fine painted patterns.",
       "how_made": "The figure is carved with a machete and knives from a branch of copal while the wood is still green, then left to dry for weeks. Cracks are filled, the piece is sanded, and it is painted by hand in several layers of colour, dots and fine lines.",
       "technique": "carving and painting",
-      "tools": "machete, knives, chisels, fine brushes",
+      "tools": "machete, knife, chisel, brush",
       "materials": [
         "Copal wood",
         "Acrylic paint"
@@ -944,7 +943,7 @@
       "description": "Black clay pots with cut-out lattice patterns, polished to a soft shine without any glaze.",
       "how_made": "The pots are built from local clay. While still leather-hard they are polished with a smooth quartz stone, and the lattice is cut out by hand. They are fired at a low temperature in an underground kiln; cutting off the air at the end of the firing turns the clay black.",
       "technique": "burnishing and reduction firing",
-      "tools": "quartz stones, knives, underground kiln",
+      "tools": "quartz stone, knife, kiln",
       "materials": [
         "Clay"
       ],
@@ -985,7 +984,7 @@
       "description": "A wooden mask covered entirely in tiny glass beads set into wax, with symbols such as the peyote flower and the deer.",
       "how_made": "A carved wooden mask is coated with a mixture of beeswax and pine resin. The beads are picked up one by one on a needle and pressed into the warm wax, building up the patterns from the centre outwards.",
       "technique": "bead inlay in wax",
-      "tools": "needles, small knives",
+      "tools": "needle, knife",
       "materials": [
         "Wood",
         "Glass beads",
@@ -1043,7 +1042,7 @@
       "description": "A woman's blouse woven on a backstrap loom, with birds, fish and flowers that look the same on both sides of the cloth.",
       "how_made": "The cloth is woven on a backstrap loom stretched between a post and the weaver's waist. The figures are added during weaving with extra weft threads, in the two-faced brocade the village is known for. Two or three woven panels are then sewn together.",
       "technique": "backstrap weaving, two-faced brocade",
-      "tools": "backstrap loom, picks, needles",
+      "tools": "backstrap loom, pick, needle",
       "materials": [
         "Cotton"
       ],
@@ -1056,7 +1055,7 @@
       ],
       "culture": "The huipil is the traditional blouse of Maya women in Guatemala, and each town has its own patterns. San Antonio Aguas Calientes, near Antigua, is known for brocade that can be worn on either side.",
       "attributes": {
-        "Loom": "backstrap"
+        "Brocade": "two-faced, the same on both sides"
       },
       "sources": [
         {
@@ -1094,7 +1093,7 @@
       "description": "A painted wooden box with two doors that opens onto shelves full of small figures, here the processions of Holy Week in Ayacucho.",
       "how_made": "The box and its doors are cut from wood and painted with large flowers. The figures are modelled from a paste of boiled potato and plaster, dried, painted by hand and glued onto the shelves one scene at a time.",
       "technique": "modelling and painting",
-      "tools": "saws, modelling knives, fine brushes",
+      "tools": "saw, modelling knife, brush",
       "materials": [
         "Wood",
         "Plaster",
@@ -1157,7 +1156,7 @@
       "description": "A finely knitted wool cap with red and white patterns, knitted by the men of Taquile Island.",
       "how_made": "The wool is spun with a drop spindle and knitted in the round on five very thin needles, so tightly that the cap keeps its shape. The patterns are knitted in as the cap grows.",
       "technique": "fine knitting",
-      "tools": "drop spindle, thin steel needles",
+      "tools": "drop spindle, knitting needle",
       "materials": [
         "Wool"
       ],
