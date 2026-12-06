@@ -321,6 +321,18 @@
         {% endif %}
     </section>
 
+    {% if related %}
+        <section class="mt-4" id="related" aria-labelledby="related-title">
+            <h2 class="h4" id="related-title">Related crafts</h2>
+            <p class="small text-body-secondary">Crafts that share a technique, tools or materials with this one.</p>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+                {% for craft in related %}
+                    <div class="col">{% include "craft1/_craft_card.html" %}</div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
 </div>
 {% endblock %}
 
