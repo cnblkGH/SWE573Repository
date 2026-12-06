@@ -51,6 +51,7 @@
                     <div class="col-md-6">{{ form.new_category|as_crispy_field }}</div>
                 </div>
                 {{ form.country|as_crispy_field }}
+                {% include "craft1/_formset.html" with formset=measurements label="Measurement" title="Measurements" help='Sizes and weight in real units, each kind at most once. Tick "Approximate" if it is not exact.' %}
                 <div class="row">
                     <div class="col-md-6">{{ form.size|as_crispy_field }}</div>
                     <div class="col-md-6">{{ form.year_made|as_crispy_field }}</div>
@@ -146,6 +147,24 @@
 
         map.on("click", (event) => setLocation(event.latlng));
         document.getElementById("use-centre").addEventListener("click", () => setLocation(map.getCenter()));
+
+        const weightUnits = ["g", "kg"];
+        function fitUnits(kindSelect) {
+            const row = kindSelect.closest(".formset-row");
+            const unitSelect = row ? row.querySelector('select[name$="-unit"]') : null;
+            if (!unitSelect) return;
+            const weight = kindSelect.value === "weight";
+            unitSelect.querySelectorAll("option").forEach((option) => {
+                if (!option.value) return;
+                option.disabled = kindSelect.value !== "" && weightUnits.includes(option.value) !== weight;
+            });
+            if (unitSelect.selectedOptions.length && unitSelect.selectedOptions[0].disabled) unitSelect.value = "";
+        }
+        const kindSelector = 'select[name^="measurements-"][name$="-kind"]';
+        document.addEventListener("change", (event) => {
+            if (event.target.matches(kindSelector)) fitUnits(event.target);
+        });
+        document.querySelectorAll(kindSelector).forEach(fitUnits);
 
         document.querySelectorAll(".add-row").forEach((button) => {
             const prefix = button.dataset.prefix;

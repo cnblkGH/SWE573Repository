@@ -12,6 +12,7 @@ from .filters import CraftFilterForm, filter_crafts
 from .forms import (
     AttributeFormSet,
     CraftForm,
+    MeasurementFormSet,
     PartFormSet,
     PhotoFormSet,
     SourceFormSet,
@@ -80,6 +81,7 @@ def craft_detail(request, pk):
             "parts__materials",
             "colors",
             "sources",
+            "measurements",
             Prefetch(
                 "stories",
                 queryset=CraftStory.objects.visible_to(request.user).select_related("author"),
@@ -96,6 +98,7 @@ def craft_detail(request, pk):
     )
     return render(request, "craft1/craft_detail.html", {
         "craft": craft,
+        "measurements": sorted(craft.measurements.all(), key=lambda measurement: measurement.position),
         "location": craft.public_location(),
         "main_photo": photos[0] if photos else None,
         "photos": photos,
@@ -145,8 +148,9 @@ def craft_form_page(request, craft=None):
         queryset=CraftPart.objects.prefetch_related("materials"),
     )
     sources = SourceFormSet(data, instance=parent, prefix="sources")
+    measurements = MeasurementFormSet(data, instance=parent, prefix="measurements")
     attributes = AttributeFormSet(data, initial=attribute_rows(craft), prefix="attributes")
-    formsets = [("Photo", photos), ("Part", parts), ("Detail", attributes), ("Source", sources)]
+    formsets = [("Photo", photos), ("Measurement", measurements), ("Part", parts), ("Detail", attributes), ("Source", sources)]
     formset_errors = False
     if request.method == "POST":
         valid = [form.is_valid()] + [formset.is_valid() for _, formset in formsets]
@@ -159,7 +163,7 @@ def craft_form_page(request, craft=None):
                 craft.attributes = attributes.as_dict()
                 craft.save()
                 form.save_m2m()
-                for formset in (photos, parts, sources):
+                for formset in (photos, measurements, parts, sources):
                     formset.instance = craft
                     formset.save()
             if adding:
@@ -173,6 +177,7 @@ def craft_form_page(request, craft=None):
         "parts": parts,
         "sources": sources,
         "attributes": attributes,
+        "measurements": measurements,
         "formsets": formsets,
         "formset_errors": formset_errors,
         "craft": None if adding else craft,

@@ -79,8 +79,18 @@
                 {% if craft.tools %}
                     <dt class="col-sm-4">Tools</dt><dd class="col-sm-8">{{ craft.tools }}</dd>
                 {% endif %}
+                {% if measurements %}
+                    <dt class="col-sm-4">Measurements</dt>
+                    <dd class="col-sm-8">
+                        <ul class="list-unstyled mb-0">
+                            {% for measurement in measurements %}
+                                <li>{{ measurement }}</li>
+                            {% endfor %}
+                        </ul>
+                    </dd>
+                {% endif %}
                 {% if craft.size %}
-                    <dt class="col-sm-4">Size</dt><dd class="col-sm-8">{{ craft.size }}</dd>
+                    <dt class="col-sm-4">Size notes</dt><dd class="col-sm-8">{{ craft.size }}</dd>
                 {% endif %}
                 {% if craft.year_made %}
                     <dt class="col-sm-4">Year made</dt><dd class="col-sm-8">around {{ craft.year_made }}</dd>

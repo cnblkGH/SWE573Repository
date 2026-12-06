@@ -20,6 +20,8 @@ from django.urls import reverse
 from django.dispatch import receiver
 from django_countries.fields import CountryField
 
+from .units import LENGTH_UNITS, WEIGHT_UNITS, from_base, plain, units_for
+
 
 class Category(models.Model):
     class Status(models.TextChoices):
@@ -376,6 +378,68 @@ def delete_photo_file(sender, instance, **kwargs):
     # so it keeps working with the database storage later (TD-08).
     if instance.image:
         instance.image.delete(save=False)
+
+
+class Measurement(models.Model):
+    class Kind(models.TextChoices):
+        LENGTH = "length", "Length"
+        WIDTH = "width", "Width"
+        HEIGHT = "height", "Height"
+        DEPTH = "depth", "Depth"
+        DIAMETER = "diameter", "Diameter"
+        WEIGHT = "weight", "Weight"
+
+    class Unit(models.TextChoices):
+        MM = "mm", "mm"
+        CM = "cm", "cm"
+        M = "m", "m"
+        IN = "in", "in"
+        G = "g", "g"
+        KG = "kg", "kg"
+
+    craft = models.ForeignKey(Craft, on_delete=models.CASCADE, related_name="measurements")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    value = models.DecimalField(max_digits=12, decimal_places=3)
+    unit = models.CharField(max_length=2, choices=Unit.choices)
+    approximate = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["craft", "kind"],
+                name="measurement_one_per_kind",
+                violation_error_message="Each measurement can only be given once.",
+            ),
+            models.CheckConstraint(condition=Q(value__gt=0), name="measurement_value_positive"),
+            models.CheckConstraint(
+                condition=(Q(kind="weight") & Q(unit__in=WEIGHT_UNITS))
+                | (~Q(kind="weight") & Q(unit__in=LENGTH_UNITS)),
+                name="measurement_unit_fits_kind",
+            ),
+        ]
+
+    def clean(self):
+        if self.kind and self.unit and self.unit not in units_for(self.kind):
+            raise ValidationError({"unit": unit_error(self.kind)})
+
+    @property
+    def amount(self):
+        return from_base(self.value, self.unit)
+
+    @property
+    def position(self):
+        return self.Kind.values.index(self.kind)
+
+    def __str__(self):
+        about = "about " if self.approximate else ""
+        return f"{self.get_kind_display()}: {about}{plain(self.amount)} {self.unit}"
+
+
+def unit_error(kind):
+    if kind == "weight":
+        return "A weight is given in g or kg."
+    return "A length is given in mm, cm, m or in."
 
 
 class Source(models.Model):

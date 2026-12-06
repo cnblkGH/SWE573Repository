@@ -70,7 +70,7 @@ class CraftFormTestBase(CraftTestBase):
             "new_materials": "",
             "new_category": "",
         }
-        for prefix in ["parts", "sources", "attributes"]:
+        for prefix in ["parts", "sources", "attributes", "measurements"]:
             data.update(management(prefix))
         data.update(extra)
         return data

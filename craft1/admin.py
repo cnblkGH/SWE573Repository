@@ -7,8 +7,8 @@ from moderation.admin_actions import confirm_page, hide_targets, unhide_targets
 from moderation.models import Report
 
 from . import categories, materials
-from .forms import MergeMaterialsForm, MoveCraftsForm
-from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Photo, Source
+from .forms import MeasurementForm, MergeMaterialsForm, MoveCraftsForm
+from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Measurement, Photo, Source
 
 
 class ReportInline(admin.TabularInline):
@@ -44,6 +44,13 @@ class PhotoInline(admin.TabularInline):
     fields = ["image", "alt_text", "caption", "order"]
 
 
+class MeasurementInline(admin.TabularInline):
+    model = Measurement
+    form = MeasurementForm
+    extra = 1
+    fields = ["kind", "amount", "unit", "approximate"]
+
+
 class SourceInline(admin.TabularInline):
     model = Source
     extra = 1
@@ -57,7 +64,7 @@ class CraftAdmin(admin.ModelAdmin):
     search_fields = ["name", "culture", "maker_name", "technique"]
     filter_horizontal = ["materials", "colors"]
     readonly_fields = ["created_at", "updated_at"]
-    inlines = [CraftPartInline, PhotoInline, SourceInline, CraftReportInline]
+    inlines = [CraftPartInline, MeasurementInline, PhotoInline, SourceInline, CraftReportInline]
     actions = ["hide_crafts", "unhide_crafts"]
     fieldsets = [
         (None, {"fields": ["name", "category", "description", "author"]}),
