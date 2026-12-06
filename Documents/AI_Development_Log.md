@@ -787,3 +787,213 @@ After the fix:
 - [x] The staff demo account (made from the laptop) can open the admin and review reports and categories
 - [x] Error pages on the site (moved from #35): 404, 403, "form expired", the crash in the log, axe on 404 and 403
 - [x] The README has the real address and the database's expiry date; no secret in the repository
+
+## Entry 19: merging materials and the admin's name (#37)
+
+- **Issue / branch:** #37 / `admin-changes`
+- **How the AI was used:** first why merging duplicates afterwards instead of reviewing new materials before use, what a merge has to do with crafts and parts, and how to reuse the category actions' confirmation page; then snippets while building (the merge function, the counts in the admin list, the action, the admin's name, the tests).
+- **AI output:** [ai-log/19-admin-materials-explanation.md](ai-log/19-admin-materials-explanation.md)
+
+### Key points from the explanations
+
+- A review step before new materials are used would change the craft form, the filters, the sample loader and many tests just before the demo; merging in the admin afterwards fixes duplicates without changing anything for contributors. Renaming already worked.
+- A merge adds the kept material to every craft and every part that used one of the others, then deletes the others, in one transaction. `add()` doesn't duplicate a row, so a craft that had both keeps it once. The kept material is never deleted.
+- The logic is in `craft1/materials.py`, next to `categories.py`, so the admin only calls it and it is testable on its own.
+- The action reuses `confirm_page`: the first step lists the selected materials with their counts and asks which to keep; a material that wasn't selected can be kept.
+- The counts in the list use `Count(..., distinct=True)`, because two joins in one query multiply the rows.
+- The admin's header, tab title and start page title are set once in `config/urls.py`.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/materials.py` | New: `merge()`. |
+| `craft1/forms.py` | `MergeMaterialsForm`. |
+| `craft1/admin.py` | `MaterialAdmin`: Crafts and Parts columns (sortable), the "Merge the selected materials into one" action with its confirmation step and messages. |
+| `config/urls.py` | `site_header` "Indigenous Crafts Showcase Administration", `site_title` "Indigenous Crafts Showcase Admin", `index_title` "Crafts, moderation and users". |
+| `craft1/test_material_merge.py` | New, 8 tests: staff only, counts, the first step, crafts and parts, a kept material that wasn't selected, nothing to merge, a missing choice, the filter afterwards. |
+| `config/test_admin_site.py` | New, 3 tests: the site's name on the login and start pages, "View site". |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass
+- [x] In the admin: "woll" merged into "Wool"; the message names the crafts and parts updated; the Wool filter finds the craft
+- [x] The live admin shows the site's name
+
+## Entry 20: welcome section on the home page (#38)
+
+- **Issue / branch:** #38 / `introductory-section`
+- **How the AI was used:** first what the section should say, how to count the crafts, and how to let visitors hide it without the section flashing on the next visit; then snippets while building (the view, the template, the script, the styles, the tests).
+- **AI output:** [ai-log/20-welcome-section-explanation.md](ai-log/20-welcome-section-explanation.md)
+
+### Key points from the explanations
+
+- The counts are of crafts that aren't hidden, the same for everyone, in one `aggregate()`; the line is left out when there are none.
+- The last step depends on who is looking: a register link for visitors, an add-a-craft link for logged-in users.
+- Hiding: a cookie, `intro_hidden=1`, one year, `SameSite=Lax`, `Secure` on HTTPS. The view reads it and renders the section with `hidden`, so it doesn't flash before a script could hide it. "What is this site?" brings it back and clears the cookie. The cookie holds only that choice.
+- After hiding or showing, `map.invalidateSize()`, since Leaflet doesn't notice its box changed; focus moves to the button that appears.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/views.py` | `home`: the counts and the cookie. |
+| `craft1/templates/craft1/home.html` | The welcome section, the "What is this site?" button and the script. |
+| `craft1/static/craft1/style.css` | Styles for the section. |
+| `craft1/test_home_intro.py` | New, 9 tests: the section for a new visitor, the counts, singular forms, no counts line, the two links, the cookie, another cookie value, no section on the list. |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass
+- [x] Hide, reload, "What is this site?", reload; logged in, the last step links to the form; no section on the list
+- [x] The live home page shows the section with the counts and the four steps
+
+## Entry 21: "Remove photo" in the craft form (#39)
+
+- **Issue / branch:** #39 / `remove-photo`
+- **How the AI was used:** first why a started photo row couldn't be undone and why emptying it is enough on the server; then snippets while building (the label, the script, the tests).
+- **AI output:** [ai-log/21-remove-photo-explanation.md](ai-log/21-remove-photo-explanation.md)
+
+### Key points from the explanations
+
+- A completely empty extra row isn't "changed", so Django skips it. The button only has to clear the file, the alt text and the caption; no server logic changes.
+- The button is on rows without a saved photo, shown only while the row has something in it; it listens to `input` and `change` (file inputs send `change`), and checks once on load for rows that come back filled after an error.
+- Saved photos keep their checkbox, labelled "Remove this photo" in `BasePhotoFormSet.add_fields()`.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/templates/craft1/craft_form.html` | The button on new photo rows and its script. |
+| `craft1/forms.py` | `BasePhotoFormSet.add_fields()`: the checkbox label. |
+| `craft1/test_remove_photo.py` | New, 3 tests: the button on every new row, saved photos with the checkbox and no button, emptied rows skipped. |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass
+- [x] In the form: the button appears after choosing a file, clears the row and hides; the craft saves without that row; on the edit page the saved photo has the checkbox
+
+## Entry 22: the report list opens the report (#40)
+
+- **Issue / branch:** #40 / `report-fix`
+- **How the AI was used:** why clicking a row in the admin's report list opened the craft, the two ways to fix it, and the snippet and tests.
+- **AI output:** [ai-log/22-report-list-link-explanation.md](ai-log/22-report-list-link-explanation.md)
+
+### Key points from the explanations
+
+- Django links the first column of an admin list to the object. The "Reported" column held its own link to the item, so the links were nested and the browser followed the inner one.
+- Showing the item's name as plain text keeps the list like every other admin list; the report page still links to the item in the admin and on the site. A different `list_display_links` would have put two different links side by side.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `moderation/admin.py` | `target_name` for the list; `target_link` stays on the report page. |
+| `moderation/test_admin.py` | The list test expects no link to the craft; 2 new tests: the row links to the report, the report page links to the craft and the story. |
+
+### Checked by
+
+- [x] `python manage.py test moderation`: all tests pass
+- [x] In the admin: clicking "Craft: …" in the list opens the report; "Reported" and "On the site" on the report page open the craft
+
+## Entry 23: sample data fixes after the demo (#41)
+
+- **Issue / branch:** #41 / `41-sample-data-fixes`
+- **How the AI was used:** going through every sample craft for details that describe how it was made, other inconsistencies of the same kind, and how to get corrections onto a database that already has the sample crafts; then snippets while building (the update, removing unused materials, the tests).
+- **AI output:** [ai-log/23-sample-data-fixes-explanation.md](ai-log/23-sample-data-fixes-explanation.md)
+
+### Key points from the explanations
+
+- Details describe the object; how it was made belongs in technique and tools. Four crafts had a detail that repeated or described the process (huipil, kente cloth, Bizen ware, kilim).
+- "Sheep wool" split the Wool filter; tool names had plural and different-name duplicates.
+- The loader only adds missing crafts, so `--update` updates sample crafts already loaded (details, technique, tools, size, materials of the craft and its parts, photo captions), only for sample contributors, and adds nothing. A replaced material that nothing uses any more is deleted. It counts only crafts that changed, so a second run says "Nothing to update".
+- `build.sh` and the Docker entrypoint run it after the normal load, so every deploy brings the sample crafts in line with `crafts.json`; admin edits to those fields of sample crafts are reset.
+- Tests on the real `crafts.json` keep the mistake from coming back.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/sample_data/crafts.json` | Details of the huipil, kente cloth, Bizen ware and kilim; "Wool" on the Chinchero textile; tool names singular, one name per tool (47 tools). |
+| `craft1/sample.py` | `update_craft()`, `update()`, `update_summary()`. |
+| `craft1/management/commands/load_sample_data.py` | `--update`. |
+| `build.sh`, `docker/entrypoint.sh` | `load_sample_data --update` after the load. |
+| `craft1/test_sample_data.py` | 8 new tests: 5 for `--update` (fields, parts and captions with an unused material removed; a material a real craft uses kept; real users' crafts untouched; a second run; nothing added), 3 on the real file (details, tool names, wool). |
+
+### Checked by
+
+- [x] `python manage.py test craft1.test_sample_data`: all tests pass
+- [x] `load_sample_data --update` locally: "Updated 23 crafts, removed 1 unused material."; again: "Nothing to update"
+- [x] The huipil shows its new detail; the Wool filter finds the Chinchero textile
+- [x] Deploy log shows the update; live clean-up done in the admin (test craft, "material1", "Material2", "Pottery"); the live welcome section says 23 crafts from 13 countries; the Inuit caption is corrected
+
+## Entry 24: search across everything on a craft page (#42)
+
+- **Issue / branch:** #42 / `42-full-search`
+- **How the AI was used:** first what to search and how much each field should count, why one stored search text instead of joins, accents and Turkish letters, typos, ranking, keeping the search text current, and where to say what matched; then snippets while building (normalizing, the search, the rebuild, the signals, the migration, the list, the tests).
+- **AI output:** [ai-log/24-full-search-explanation.md](ai-log/24-full-search-explanation.md)
+
+### Key points from the explanations
+
+- Weighted full-text search: name (A); materials, parts, technique, tools, maker (B); details, category, country, region, contributor (C); description, how it was made, culture (D). The `simple` configuration, because names come from many languages; every word must match, the start of a word is enough.
+- Two stored fields per craft, `search_vector` (GIN index) and `search_name`, so a search needs no joins.
+- Accents and Turkish letters are removed in Python before indexing and before searching, so the `unaccent` extension isn't needed. Typos are matched against the name only, with `pg_trgm` word similarity.
+- Ranking: name matches first, then the full-text rank (NULLs last), then similarity, then name.
+- Signals rebuild a craft's search text when the craft, its parts, its materials, a material's name, its category or its contributor's name change; the rebuild uses `update()`, so it can't loop. Merging materials and moving crafts between categories rebuild explicitly, because they send no signals.
+- The migration only fills `search_name`; `rebuild_search` builds the vectors and runs on every deploy, because a data migration can't safely use the current models.
+- "Matched in …" for results whose name didn't match, at most two places, with the related rows prefetched so the query count stays the same.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/search.py` | New: `normalize()`, the weighted texts, `rebuild()`, `rebuild_all()`, `search()`, `matched_in()`. |
+| `craft1/signals.py`, `craft1/apps.py` | New: the signals that keep the search text current, connected in `ready()`. |
+| `craft1/models.py`, `craft1/migrations/0008_craft_search.py` | `search_name`, `search_vector` and its GIN index; the `pg_trgm` extension; `search_name` filled for existing crafts. |
+| `config/settings.py` | `django.contrib.postgres` in `INSTALLED_APPS`. |
+| `craft1/filters.py` | The search instead of matching the name. |
+| `craft1/views.py`, `craft1/templates/craft1/craft_list.html` | "Matched in …" under the results. |
+| `craft1/materials.py`, `craft1/categories.py` | Rebuild after merging materials and moving crafts. |
+| `craft1/management/commands/rebuild_search.py` | New: rebuilds every craft. |
+| `build.sh`, `docker/entrypoint.sh` | `rebuild_search` after the sample data. |
+| `craft1/test_search.py` | New, 20 tests. |
+| `craft1/tests.py` | The "part of the name" test searches "NATOLIAN KIL", since "ANATOL" now also matches the culture of the other test crafts. |
+
+### Checked by
+
+- [x] `python manage.py test`: all tests pass
+- [x] `migrate` and `rebuild_search` locally
+- [x] In the list: "spruce" (with "Matched in part: Soundboard (Spruce)"), "kutahya", "kilm", "backstrap", "aylin"; the map shows the same crafts
+- [x] Deploy log shows the migration and "Rebuilt the search text of 23 crafts."; "spruce" works on the live list
+
+## Entry 25: type-to-search filter lists (#43)
+
+- **Issue / branch:** #43 / `43-searchable-filters`
+- **How the AI was used:** first why a library rather than our own combobox or a datalist, how to load it like Bootstrap, and how to keep it a progressive enhancement; then snippets while building (the template lines with the integrity hashes, the setup script, the tests).
+- **AI output:** [ai-log/25-searchable-filters-explanation.md](ai-log/25-searchable-filters-explanation.md)
+
+### Key points from the explanations
+
+- A select you can type into is an ARIA combobox; Tom Select does it accessibly, keeps the original select in sync, has a Bootstrap 5 theme, and will be reused in #46. A datalist would send the option's text instead of its id.
+- Loaded from jsDelivr like Bootstrap (TD-09): one pinned version (2.6.2) with SHA-384 integrity hashes of the exact files; only on the pages with filters.
+- The search box is inside the opened list (`dropdown_input` plugin), so the current choice ("All materials") doesn't have to be deleted before typing.
+- The form still sends the same parameters; without JavaScript or the CDN the plain selects stay. The empty choice stays selectable and the whole list is shown.
+- Django's test client doesn't run JavaScript, so the tests check what the server sends; typing, the keyboard and axe are checked by hand.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/templates/craft1/_filters.html` | Tom Select's script and Bootstrap 5 theme from jsDelivr with integrity hashes, and the setup script. |
+| `craft1/static/craft1/searchable-select.js` | New: turns every `select[data-searchable]` into a Tom Select. |
+| `craft1/filters.py` | `data-searchable` on the four filter selects. |
+| `craft1/test_searchable_filters.py` | New, 5 tests: the four lists marked, the files with integrity hashes on the map and the list, not on the craft page, the setup script exists, the same parameters still filter. |
+| `craft1/tests.py` | The Bootstrap test checks its two hashes by value instead of counting all hashes on the page. |
+
+### Checked by
+
+- [ ] `python manage.py test`: all tests pass
+- [ ] Clicking the material filter and typing "wo" right away shows Wool and Wood; choosing one and pressing Apply filters the list and the map
+- [ ] Keyboard only: tab into a filter, type, arrow keys, Enter, Escape
+- [ ] axe on the map and the list: no serious or critical issues
+- [ ] With JavaScript off, the plain selects still work
