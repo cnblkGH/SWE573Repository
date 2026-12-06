@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db.models import Q
 from django.db.models.signals import m2m_changed, post_delete, post_save
 
-from .models import Category, Craft, CraftPart, Material
+from .models import Category, Craft, CraftPart, Material, Measurement
 from .search import rebuild, rebuild_many
 
 CHANGES = {"post_add", "post_remove", "post_clear"}
@@ -58,6 +58,8 @@ def connect():
     post_save.connect(craft_saved, sender=Craft, dispatch_uid="search_craft_saved")
     post_save.connect(part_changed, sender=CraftPart, dispatch_uid="search_part_saved")
     post_delete.connect(part_changed, sender=CraftPart, dispatch_uid="search_part_deleted")
+    post_save.connect(part_changed, sender=Measurement, dispatch_uid="search_measurement_saved")
+    post_delete.connect(part_changed, sender=Measurement, dispatch_uid="search_measurement_deleted")
     m2m_changed.connect(craft_materials_changed, sender=Craft.materials.through, dispatch_uid="search_craft_materials")
     m2m_changed.connect(part_materials_changed, sender=CraftPart.materials.through, dispatch_uid="search_part_materials")
     post_save.connect(material_saved, sender=Material, dispatch_uid="search_material_saved")

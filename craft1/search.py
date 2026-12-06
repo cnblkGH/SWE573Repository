@@ -46,6 +46,7 @@ def weighted_texts(craft):
             str(craft.country.name),
             craft.region_name,
             person(craft.author),
+            " ".join(str(measurement) for measurement in craft.measurements.all()),
         ]),
         "D": " ".join([craft.description, craft.how_made, craft.culture]),
     }
@@ -56,7 +57,7 @@ def rebuild(pk):
 
     craft = (
         Craft.objects.select_related("category", "author")
-        .prefetch_related("materials", "parts__materials")
+        .prefetch_related("materials", "parts__materials", "measurements")
         .filter(pk=pk)
         .first()
     )

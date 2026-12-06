@@ -14,7 +14,8 @@ from django_countries import countries
 from moderation.models import Report
 
 from .forms import get_or_create_materials, resize_photo
-from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Photo, Source
+from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Measurement, Photo, Source
+from .units import to_base, units_for
 
 SAMPLE_DIR = Path(__file__).resolve().parent / "sample_data"
 DEFAULT_FILE = SAMPLE_DIR / "crafts.json"
@@ -121,6 +122,19 @@ def check_craft(label, item, contributors, photo_dir, with_photos, problems):
     year = item.get("year_made")
     if year is not None and (not isinstance(year, int) or not 0 < year <= timezone.now().year):
         problems.append(f'{label}: "year_made" must be a past year.')
+    kinds = []
+    for measurement in item.get("measurements", []):
+        kind = measurement.get("kind")
+        value = measurement.get("value")
+        if kind not in Measurement.Kind.values:
+            problems.append(f'{label}: measurement kind "{kind}" is unknown.')
+        elif measurement.get("unit") not in units_for(kind):
+            problems.append(f'{label}: "{measurement.get("unit")}" isn\'t a unit for {kind}.')
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or value <= 0:
+            problems.append(f"{label}: every measurement needs a value above zero.")
+        kinds.append(kind)
+    if len(kinds) != len(set(kinds)):
+        problems.append(f"{label}: a measurement kind is listed twice.")
     for part in item.get("parts", []):
         if not part.get("name") or not part.get("materials"):
             problems.append(f"{label}: every part needs a name and materials.")
@@ -173,6 +187,18 @@ def category_for(item, author, counts):
     return category
 
 
+def measurement_rows(item):
+    return [
+        {
+            "kind": measurement["kind"],
+            "value": to_base(measurement["value"], measurement["unit"]),
+            "unit": measurement["unit"],
+            "approximate": bool(measurement.get("approximate", False)),
+        }
+        for measurement in item.get("measurements", [])
+    ]
+
+
 def add_craft(item, users, photo_dir, with_photos, counts, saved_files):
     author = users[item["author"]]
     craft = Craft(
@@ -204,6 +230,8 @@ def add_craft(item, users, photo_dir, with_photos, counts, saved_files):
     for order, part in enumerate(item.get("parts", [])):
         new_part = CraftPart.objects.create(craft=craft, name=part["name"], order=order)
         new_part.materials.set(get_or_create_materials(part["materials"]))
+    for measurement in measurement_rows(item):
+        Measurement.objects.create(craft=craft, **measurement)
     for source in item.get("sources", []):
         Source.objects.create(craft=craft, url=source.get("url", ""), description=source.get("description", ""))
     if with_photos:
@@ -319,6 +347,16 @@ def update_craft(craft, item, old_materials):
             old_materials.update(material.pk for material in current - wanted)
             target.materials.set(wanted)
             changed = True
+    wanted = {tuple(row.values()) for row in measurement_rows(item)}
+    current = {
+        (measurement.kind, measurement.value, measurement.unit, measurement.approximate)
+        for measurement in craft.measurements.all()
+    }
+    if wanted != current:
+        craft.measurements.all().delete()
+        for row in measurement_rows(item):
+            Measurement.objects.create(craft=craft, **row)
+        changed = True
     for photo, entry in zip(craft.photos.order_by("order", "pk"), item.get("photos", [])):
         credit = entry.get("credit", {})
         if any(not str(credit.get(field, "")).strip() for field in CREDIT_FIELDS):

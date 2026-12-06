@@ -69,7 +69,20 @@
         "Brown"
       ],
       "culture": "Woven mostly by women in rural Anatolia. Patterns are passed down within families, and each region has its own motifs; a kilim was traditionally part of a bride's dowry.",
-      "size": "about 120 x 180 cm",
+      "measurements": [
+        {
+          "kind": "length",
+          "value": 180,
+          "unit": "cm",
+          "approximate": true
+        },
+        {
+          "kind": "width",
+          "value": 120,
+          "unit": "cm",
+          "approximate": true
+        }
+      ],
       "attributes": {
         "Motifs": "stepped diamonds in rows, inside a patterned border",
         "Dyes": "natural and synthetic"
@@ -688,7 +701,14 @@
         "White"
       ],
       "culture": "Kütahya has made glazed pottery and tiles since the 14th century. When the İznik workshops declined in the 17th century, Kütahya became the main centre of Turkish çini, and family workshops in the town still work in the same style.",
-      "size": "about 40 cm across",
+      "measurements": [
+        {
+          "kind": "diameter",
+          "value": 40,
+          "unit": "cm",
+          "approximate": true
+        }
+      ],
       "attributes": {
         "Pattern": "saz leaves, tulips and carnations"
       },
@@ -737,7 +757,14 @@
         "Silver"
       ],
       "culture": "Copperwork is one of the oldest trades of Gaziantep. The covered coppersmiths' bazaar (Bakırcılar Çarşısı) still has workshops where trays, pots and coffee sets are made and repaired by hand.",
-      "size": "about 70 cm across",
+      "measurements": [
+        {
+          "kind": "diameter",
+          "value": 70,
+          "unit": "cm",
+          "approximate": true
+        }
+      ],
       "attributes": {
         "Lining": "tin (kalay)"
       },
@@ -907,7 +934,14 @@
         "Brown"
       ],
       "culture": "Oaxacan alebrijes grew out of the papier-mâché fantasy creatures of Pedro Linares in Mexico City. In the 1980s carvers in San Martín Tilcajete and San Antonio Arrazola took up the idea in copal wood, and whole families now share the carving and the painting.",
-      "size": "about 25 cm tall",
+      "measurements": [
+        {
+          "kind": "height",
+          "value": 25,
+          "unit": "cm",
+          "approximate": true
+        }
+      ],
       "sources": [
         {
           "url": "https://en.wikipedia.org/wiki/Alebrije",
@@ -1108,7 +1142,15 @@
         "Purple"
       ],
       "culture": "Retablos began as portable altars carried by travelling traders in the Andes. In Ayacucho they grew into scenes of festivals, work and history, made by families of retablistas who pass the craft on.",
-      "size": "about 90 cm tall with the doors open",
+      "size": "measured with the doors open",
+      "measurements": [
+        {
+          "kind": "height",
+          "value": 90,
+          "unit": "cm",
+          "approximate": true
+        }
+      ],
       "parts": [
         {
           "name": "Box and doors",

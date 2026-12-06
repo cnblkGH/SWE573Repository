@@ -1,3 +1,4 @@
+from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
 
@@ -8,7 +9,8 @@ from django.forms import BaseFormSet, BaseInlineFormSet, formset_factory, inline
 from django.utils import timezone
 from PIL import Image, ImageOps
 
-from .models import Category, Craft, CraftPart, CraftStory, Material, Photo, Source
+from .models import Category, Craft, CraftPart, CraftStory, Material, Measurement, Photo, Source, unit_error
+from .units import LENGTH_UNITS, WEIGHT_UNITS, to_base, units_for
 
 MAX_PHOTO_SIZE = 5 * 1024 * 1024
 MAX_PHOTO_SIDE = 1600
@@ -72,6 +74,7 @@ class CraftForm(forms.ModelForm):
             "how_made": "How it was made",
             "culture": "Culture / community",
             "year_made": "Year made (approximate)",
+            "size": "Size notes",
             "latitude": "Location",
             "longitude": "Location",
             "location_precision": "Show on the map",
@@ -82,7 +85,7 @@ class CraftForm(forms.ModelForm):
             "maker_name": "The person who made it, if known. They don't need an account.",
             "technique": 'The main technique, e.g. "weaving".',
             "tools": 'Comma separated, e.g. "hand loom, wooden comb".',
-            "size": 'e.g. "30 x 40 cm".',
+            "size": 'Anything the measurements don\'t cover, e.g. "measured with the doors open".',
             "region_name": 'Needed for "region or city only", e.g. "Oaxaca, Mexico".',
         }
         widgets = {
@@ -340,6 +343,67 @@ SourceFormSet = inlineformset_factory(
     form=SourceForm,
     extra=1,
     max_num=MAX_SOURCES,
+    validate_max=True,
+    can_delete=True,
+    can_delete_extra=False,
+)
+
+
+class MeasurementForm(forms.ModelForm):
+    amount = forms.DecimalField(label="Value", max_digits=10, decimal_places=2, min_value=Decimal("0.01"))
+
+    class Meta:
+        model = Measurement
+        fields = ["kind", "amount", "unit", "approximate"]
+        labels = {"kind": "Measurement", "unit": "Unit", "approximate": "Approximate"}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["amount"] = self.instance.amount
+        self.fields["unit"].choices = [
+            ("", "---------"),
+            ("Length", [(unit, unit) for unit in LENGTH_UNITS]),
+            ("Weight", [(unit, unit) for unit in WEIGHT_UNITS]),
+        ]
+
+    def clean(self):
+        cleaned_data = super().clean()
+        kind = cleaned_data.get("kind")
+        unit = cleaned_data.get("unit")
+        if kind and unit and unit not in units_for(kind):
+            self.add_error("unit", unit_error(kind))
+        return cleaned_data
+
+    def _post_clean(self):
+        amount = self.cleaned_data.get("amount")
+        unit = self.cleaned_data.get("unit")
+        if amount is not None and unit:
+            self.instance.value = to_base(amount, unit)
+        super()._post_clean()
+
+
+class BaseMeasurementFormSet(BaseInlineFormSet):
+    def clean(self):
+        seen = set()
+        for form in self.forms:
+            data = getattr(form, "cleaned_data", None)
+            if not data or data.get("DELETE") or not data.get("kind"):
+                continue
+            if data["kind"] in seen:
+                label = dict(Measurement.Kind.choices)[data["kind"]]
+                raise forms.ValidationError(f"Each measurement can only be given once ({label}).")
+            seen.add(data["kind"])
+        super().clean()
+
+
+MeasurementFormSet = inlineformset_factory(
+    Craft,
+    Measurement,
+    form=MeasurementForm,
+    formset=BaseMeasurementFormSet,
+    extra=1,
+    max_num=len(Measurement.Kind.values),
     validate_max=True,
     can_delete=True,
     can_delete_extra=False,

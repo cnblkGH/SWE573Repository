@@ -998,3 +998,44 @@ After the fix:
 - [ ] Keyboard only: tab into a filter, type, arrow keys, Enter, Escape
 - [ ] axe on the map and the list: no serious or critical issues
 - [ ] With JavaScript off, the plain selects still work
+
+## Entry 26: measurements with units (#44)
+
+- **Issue / branch:** #44 / `44-measurements`
+- **How the AI was used:** first why a table of measurements rather than size columns, how to store and show units, where the rules go, and what else touches a craft (admin, search, sample data); then snippets while building (the conversion, the model and its constraints, the form and formset, the unit script, the craft page, the loader, the tests).
+- **AI output:** [ai-log/26-measurements-explanation.md](ai-log/26-measurements-explanation.md)
+
+### Key points from the explanations
+
+- One `Measurement` row per measurement (kind, value, unit, approximate), because the dimensions that apply differ per craft. The value is stored in one base unit (mm or g) as a decimal, the typed unit is kept for showing it.
+- The rules (above zero, a unit that fits the kind, each kind once) are in the form for readable errors and in the database as constraints. A unit error in the form keeps the matching constraint from reporting it a second time.
+- The formset checks for the same kind twice before Django's own unique check, so the message names the kind instead of Django's general "Please correct the duplicate data".
+- The form converts to the base unit before model validation and shows the typed unit on edit; the unit list is grouped and a short script disables units that don't fit the kind.
+- The free-text size stays as "Size notes".
+- The admin, the search text and the sample loader (with `--update`) handle measurements too.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/units.py` | New: units per kind, `to_base()`, `from_base()`, `plain()`. |
+| `craft1/models.py`, `craft1/migrations/0009_measurement.py` | `Measurement` with its kinds, units and three constraints; `unit_error()`. |
+| `craft1/forms.py` | `MeasurementForm`, `BaseMeasurementFormSet`, `MeasurementFormSet`; "Size notes" label and help text. |
+| `craft1/views.py` | The measurements formset in the craft form; measurements on the craft page in the order of the kinds. |
+| `craft1/templates/craft1/craft_form.html` | The measurements section and the unit script. |
+| `craft1/templates/craft1/craft_detail.html` | "Measurements" and "Size notes". |
+| `craft1/admin.py` | `MeasurementInline` on the craft page. |
+| `craft1/search.py`, `craft1/signals.py` | Measurements in the search text; rebuilt when one is saved or deleted. |
+| `craft1/sample.py`, `craft1/management/commands/load_sample_data.py` | Checking, loading and updating `measurements`. |
+| `craft1/sample_data/crafts.json` | Measurements for the kilim, the Kütahya plate, the Gaziantep tray, the alebrije and the retablo; size text kept only for the retablo ("measured with the doors open"). |
+| `craft1/test_measurements.py` | New, 14 tests. |
+| `craft1/test_craft_form.py` | The form test data includes the measurements management form. |
+
+### Checked by
+
+- [ ] `python manage.py migrate`, `load_sample_data --update`, `rebuild_search`
+- [ ] `python manage.py test`: all tests pass
+- [ ] Adding a craft with "diameter 40 cm, approximate" and "weight 1.2 kg": the page shows "Diameter: about 40 cm" and "Weight: 1.2 kg"
+- [ ] Choosing Weight disables the length units; the same kind twice, a negative number and a weight in cm are refused with a clear error
+- [ ] Editing shows the values as typed; removing one works
+- [ ] The kilim shows its length and width; the live site after the deploy too
