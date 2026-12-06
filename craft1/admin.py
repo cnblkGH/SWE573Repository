@@ -1,14 +1,26 @@
 from django.contrib import admin, messages
-from django.db.models import Case, Count, Value, When
+from django.db.models import Case, Count, Q, Value, When
 from django.urls import reverse
 from django.utils.html import format_html
 
 from moderation.admin_actions import confirm_page, hide_targets, unhide_targets
 from moderation.models import Report
 
-from . import categories, materials
-from .forms import MeasurementForm, MergeMaterialsForm, MoveCraftsForm
-from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Measurement, Photo, Source
+from . import categories, terms
+from .forms import MeasurementForm, MergeMaterialsForm, MoveCraftsForm, merge_form
+from .models import (
+    Category,
+    Color,
+    Craft,
+    CraftPart,
+    CraftStory,
+    Material,
+    Measurement,
+    Photo,
+    Source,
+    Technique,
+    Tool,
+)
 
 
 class ReportInline(admin.TabularInline):
@@ -61,8 +73,9 @@ class SourceInline(admin.TabularInline):
 class CraftAdmin(admin.ModelAdmin):
     list_display = ["name", "category", "country", "author", "is_hidden", "created_at"]
     list_filter = ["is_hidden", "category", "colors", "country", "location_precision"]
-    search_fields = ["name", "culture", "maker_name", "technique"]
+    search_fields = ["name", "culture", "maker_name", "techniques__name"]
     filter_horizontal = ["materials", "colors"]
+    autocomplete_fields = ["techniques", "tools"]
     readonly_fields = ["created_at", "updated_at"]
     inlines = [CraftPartInline, MeasurementInline, PhotoInline, SourceInline, CraftReportInline]
     actions = ["hide_crafts", "unhide_crafts"]
@@ -70,7 +83,7 @@ class CraftAdmin(admin.ModelAdmin):
         (None, {"fields": ["name", "category", "description", "author"]}),
         (
             "How it is made",
-            {"fields": ["maker_name", "how_made", "technique", "tools", "materials"]},
+            {"fields": ["maker_name", "how_made", "techniques", "tools", "materials"]},
         ),
         ("Culture", {"fields": ["culture"]}),
         (
@@ -200,10 +213,65 @@ class CategoryAdmin(admin.ModelAdmin):
         )
 
 
+class GroupFilter(admin.SimpleListFilter):
+    title = "group"
+    parameter_name = "group"
+
+    def lookups(self, request, model_admin):
+        return [
+            ("none", "No group yet"),
+            ("groups", "Broader materials"),
+            ("kinds", "Kinds of another material"),
+        ]
+
+    def queryset(self, request, queryset):
+        if self.value() == "none":
+            return queryset.filter(parent__isnull=True, kinds__isnull=True)
+        if self.value() == "groups":
+            return queryset.filter(kinds__isnull=False).distinct()
+        if self.value() == "kinds":
+            return queryset.filter(parent__isnull=False)
+        return queryset
+
+
+def merge_page(model_admin, request, queryset, action, form_class, field, message, intro):
+    if "apply" in request.POST:
+        form = form_class(request.POST)
+        if form.is_valid():
+            target = form.cleaned_data[field]
+            count, crafts, parts = terms.merge(queryset, target)
+            if count:
+                model_admin.message_user(request, message(count, target, crafts, parts), messages.SUCCESS)
+            else:
+                model_admin.message_user(
+                    request,
+                    f"Nothing to merge: only {target} was selected.",
+                    messages.WARNING,
+                )
+            return None
+    else:
+        form = form_class()
+    return confirm_page(
+        model_admin,
+        request,
+        queryset,
+        action=action,
+        title="Merge",
+        intro=intro,
+        targets=list(queryset),
+        labels=[model_admin.merge_label(entry) for entry in queryset],
+        button="Merge",
+        form=form,
+    )
+
+
 @admin.register(Material)
 class MaterialAdmin(admin.ModelAdmin):
-    list_display = ["name", "craft_count", "part_count"]
+    list_display = ["name", "parent", "has_description", "craft_count", "part_count"]
+    list_filter = [GroupFilter]
+    list_select_related = ["parent"]
     search_fields = ["name"]
+    fields = ["name", "parent", "description"]
     actions = ["merge_materials"]
 
     def get_queryset(self, request):
@@ -211,6 +279,19 @@ class MaterialAdmin(admin.ModelAdmin):
             craft_total=Count("crafts", distinct=True),
             part_total=Count("craft_parts", distinct=True),
         )
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "parent":
+            choices = Q(parent__isnull=True)
+            object_id = request.resolver_match.kwargs.get("object_id") if request.resolver_match else None
+            if object_id:
+                choices &= ~Q(pk=object_id)
+            kwargs["queryset"] = Material.objects.filter(choices)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+    @admin.display(description="Description", boolean=True)
+    def has_description(self, obj):
+        return bool(obj.description)
 
     @admin.display(description="Crafts", ordering="craft_total")
     def craft_count(self, obj):
@@ -220,44 +301,71 @@ class MaterialAdmin(admin.ModelAdmin):
     def part_count(self, obj):
         return obj.part_total
 
+    def merge_label(self, material):
+        return f"{material}: used by {material.craft_total} craft(s) and {material.part_total} part(s)"
+
     @admin.action(description="Merge the selected materials into one", permissions=["change"])
     def merge_materials(self, request, queryset):
-        if "apply" in request.POST:
-            form = MergeMaterialsForm(request.POST)
-            if form.is_valid():
-                target = form.cleaned_data["material"]
-                count, crafts, parts = materials.merge(queryset, target)
-                if count:
-                    self.message_user(
-                        request,
-                        f"{count} material(s) merged into {target}: {crafts} craft(s) and {parts} part(s) updated.",
-                        messages.SUCCESS,
-                    )
-                else:
-                    self.message_user(
-                        request,
-                        f"Nothing to merge: only {target} was selected.",
-                        messages.WARNING,
-                    )
-                return None
-        else:
-            form = MergeMaterialsForm()
-        labels = [
-            f"{material}: used by {material.craft_total} craft(s) and {material.part_total} part(s)"
-            for material in queryset
-        ]
-        return confirm_page(
+        return merge_page(
             self,
             request,
             queryset,
-            action="merge_materials",
-            title="Merge",
-            intro="The crafts and parts that use these materials get the material you keep instead, then the others are deleted. The material you keep can be one of these or another one.",
-            targets=list(queryset),
-            labels=labels,
-            button="Merge",
-            form=form,
+            "merge_materials",
+            MergeMaterialsForm,
+            "material",
+            lambda count, target, crafts, parts: (
+                f"{count} material(s) merged into {target}: {crafts} craft(s) and {parts} part(s) updated."
+            ),
+            "The crafts and parts that use these materials get the material you keep instead, then the others are deleted. "
+            "Their kinds become kinds of the material you keep. The material you keep can be one of these or another one.",
         )
+
+
+class TermAdmin(admin.ModelAdmin):
+    list_display = ["name", "has_description", "craft_count"]
+    search_fields = ["name"]
+    fields = ["name", "description"]
+    actions = ["merge_entries"]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(craft_total=Count("crafts", distinct=True))
+
+    @admin.display(description="Description", boolean=True)
+    def has_description(self, obj):
+        return bool(obj.description)
+
+    @admin.display(description="Crafts", ordering="craft_total")
+    def craft_count(self, obj):
+        return obj.craft_total
+
+    def merge_label(self, entry):
+        return f"{entry}: used by {entry.craft_total} craft(s)"
+
+    @admin.action(description="Merge the selected %(verbose_name_plural)s into one", permissions=["change"])
+    def merge_entries(self, request, queryset):
+        name = self.model._meta.verbose_name
+        plural = self.model._meta.verbose_name_plural
+        return merge_page(
+            self,
+            request,
+            queryset,
+            "merge_entries",
+            merge_form(self.model),
+            "entry",
+            lambda count, target, crafts, parts: f"{count} {name}(s) merged into {target}: {crafts} craft(s) updated.",
+            f"The crafts that use these {plural} get the {name} you keep instead, then the others are deleted. "
+            f"The {name} you keep can be one of these or another one.",
+        )
+
+
+@admin.register(Technique)
+class TechniqueAdmin(TermAdmin):
+    pass
+
+
+@admin.register(Tool)
+class ToolAdmin(TermAdmin):
+    pass
 
 
 @admin.register(Color)

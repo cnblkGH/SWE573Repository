@@ -9,6 +9,7 @@ TERM = re.compile(r"\w+")
 CONFIG = "simple"
 SIMILARITY = 0.5
 MAX_MATCHES = 2
+SEARCH_PREFETCH = ["materials__parent", "parts__materials__parent", "techniques", "tools", "measurements"]
 
 
 def normalize(text):
@@ -31,15 +32,31 @@ def details(craft):
     return " ".join(f"{name} {value}" for name, value in (craft.attributes or {}).items())
 
 
+def material_text(material):
+    if material.parent_id:
+        return f"{material.name} {material.parent.name}"
+    return material.name
+
+
+def names(terms):
+    return " ".join(term.name for term in terms)
+
+
 def weighted_texts(craft):
-    materials = [material.name for material in craft.materials.all()]
+    materials = [material_text(material) for material in craft.materials.all()]
     parts = []
     for part in craft.parts.all():
         parts.append(part.name)
-        parts.extend(material.name for material in part.materials.all())
+        parts.extend(material_text(material) for material in part.materials.all())
     return {
         "A": craft.name,
-        "B": " ".join([*materials, *parts, craft.technique, craft.tools, craft.maker_name]),
+        "B": " ".join([
+            *materials,
+            *parts,
+            names(craft.techniques.all()),
+            names(craft.tools.all()),
+            craft.maker_name,
+        ]),
         "C": " ".join([
             details(craft),
             craft.category.name,
@@ -58,7 +75,7 @@ def rebuild(pk):
 
     craft = (
         Craft.objects.select_related("category", "author")
-        .prefetch_related("materials", "parts__materials", "measurements")
+        .prefetch_related(*SEARCH_PREFETCH)
         .filter(pk=pk)
         .first()
     )
@@ -117,12 +134,19 @@ def matched_in(craft, text):
             labels.append(label)
 
     for material in craft.materials.all():
-        check(f"material: {material.name}", material.name)
+        label = f"material: {material.name}"
+        if material.parent_id and not found(material.name, words):
+            label += f" (a kind of {material.parent.name.lower()})"
+        check(label, material_text(material))
     for part in craft.parts.all():
-        names = ", ".join(material.name for material in part.materials.all())
-        check(f"part: {part.name} ({names})" if names else f"part: {part.name}", f"{part.name} {names}")
-    check(f"technique: {craft.technique}", craft.technique)
-    check("tools", craft.tools)
+        part_materials = list(part.materials.all())
+        listed = ", ".join(material.name for material in part_materials)
+        text = " ".join([part.name, *(material_text(material) for material in part_materials)])
+        check(f"part: {part.name} ({listed})" if listed else f"part: {part.name}", text)
+    for technique in craft.techniques.all():
+        check(f"technique: {technique.name}", technique.name)
+    for tool in craft.tools.all():
+        check(f"tool: {tool.name}", tool.name)
     check(f"maker: {craft.maker_name}", craft.maker_name)
     for name, value in (craft.attributes or {}).items():
         check(f"detail: {name}", f"{name} {value}")

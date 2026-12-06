@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Glossary · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-4 glossary-page">
+    <h1 class="h2">Glossary</h1>
+    <p>The techniques, tools and materials of the crafts on this site, with the crafts that use them.</p>
+    <nav aria-label="Glossary sections">
+        <ul class="list-inline">
+            {% for id, title, prefix, entries in sections %}
+                <li class="list-inline-item"><a href="#{{ id }}">{{ title }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+    {% for id, title, prefix, entries in sections %}
+        <section class="mt-4" id="{{ id }}" aria-labelledby="{{ id }}-title">
+            <h2 class="h4" id="{{ id }}-title">{{ title }}</h2>
+            {% for entry in entries %}
+                {% include "craft1/_glossary_entry.html" %}
+            {% empty %}
+                <p class="text-body-secondary">Nothing here yet.</p>
+            {% endfor %}
+        </section>
+    {% endfor %}
+</div>
+{% endblock %}

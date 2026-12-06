@@ -2,7 +2,7 @@ from django.conf import settings
 from django.db.models import Q
 from django.db.models.signals import m2m_changed, post_delete, post_save
 
-from .models import Category, Craft, CraftPart, Material, Measurement
+from .models import Category, Craft, CraftPart, Material, Measurement, Technique, Tool
 from .search import rebuild, rebuild_many
 
 CHANGES = {"post_add", "post_remove", "post_clear"}
@@ -18,7 +18,7 @@ def part_changed(sender, instance, raw=False, **kwargs):
         rebuild(instance.craft_id)
 
 
-def craft_materials_changed(sender, instance, action, reverse, pk_set, **kwargs):
+def craft_terms_changed(sender, instance, action, reverse, pk_set, **kwargs):
     if action not in CHANGES:
         return
     if reverse:
@@ -39,8 +39,18 @@ def part_materials_changed(sender, instance, action, reverse, pk_set, **kwargs):
 def material_saved(sender, instance, raw=False, **kwargs):
     if not raw:
         rebuild_many(
-            Craft.objects.filter(Q(materials=instance) | Q(parts__materials=instance)).values_list("pk", flat=True)
+            Craft.objects.filter(
+                Q(materials=instance)
+                | Q(parts__materials=instance)
+                | Q(materials__parent=instance)
+                | Q(parts__materials__parent=instance)
+            ).values_list("pk", flat=True)
         )
+
+
+def term_saved(sender, instance, raw=False, **kwargs):
+    if not raw:
+        rebuild_many(instance.crafts.values_list("pk", flat=True))
 
 
 def category_saved(sender, instance, raw=False, **kwargs):
@@ -60,8 +70,12 @@ def connect():
     post_delete.connect(part_changed, sender=CraftPart, dispatch_uid="search_part_deleted")
     post_save.connect(part_changed, sender=Measurement, dispatch_uid="search_measurement_saved")
     post_delete.connect(part_changed, sender=Measurement, dispatch_uid="search_measurement_deleted")
-    m2m_changed.connect(craft_materials_changed, sender=Craft.materials.through, dispatch_uid="search_craft_materials")
+    m2m_changed.connect(craft_terms_changed, sender=Craft.materials.through, dispatch_uid="search_craft_materials")
+    m2m_changed.connect(craft_terms_changed, sender=Craft.techniques.through, dispatch_uid="search_craft_techniques")
+    m2m_changed.connect(craft_terms_changed, sender=Craft.tools.through, dispatch_uid="search_craft_tools")
     m2m_changed.connect(part_materials_changed, sender=CraftPart.materials.through, dispatch_uid="search_part_materials")
     post_save.connect(material_saved, sender=Material, dispatch_uid="search_material_saved")
+    post_save.connect(term_saved, sender=Technique, dispatch_uid="search_technique_saved")
+    post_save.connect(term_saved, sender=Tool, dispatch_uid="search_tool_saved")
     post_save.connect(category_saved, sender=Category, dispatch_uid="search_category_saved")
     post_save.connect(user_saved, sender=settings.AUTH_USER_MODEL, dispatch_uid="search_user_saved")

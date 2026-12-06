@@ -13,8 +13,20 @@ from django_countries import countries
 
 from moderation.models import Report
 
-from .forms import get_or_create_materials, resize_photo
-from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Measurement, Photo, Source
+from .forms import TERM_NAME_LENGTH, get_or_create_materials, get_or_create_terms, parse_names, resize_photo
+from .models import (
+    Category,
+    Color,
+    Craft,
+    CraftPart,
+    CraftStory,
+    Material,
+    Measurement,
+    Photo,
+    Source,
+    Technique,
+    Tool,
+)
 from .dates import normalize as normalize_years
 from .dates import problems as year_problems
 from .units import to_base, units_for
@@ -31,7 +43,10 @@ NAMES = {
     "stories": ("story", "stories"),
     "reports": ("report", "reports"),
     "suggested categories": ("suggested category", "suggested categories"),
+    "descriptions": ("description", "descriptions"),
 }
+TERM_LISTS = [("techniques", "technique", Technique), ("tools", "tools", Tool)]
+GLOSSARY_MODELS = {"techniques": Technique, "tools": Tool, "materials": Material}
 REQUIRED_TEXT = ["name", "author", "description", "how_made", "culture", "country"]
 CREDIT_FIELDS = ["author", "license", "source"]
 COORDINATE_STEP = Decimal("0.000001")
@@ -160,12 +175,83 @@ def check_craft(label, item, contributors, photo_dir, with_photos, problems):
             problems.append(f"{label}: a report needs a contributor other than the author.")
         if report.get("reason") not in Report.Reason.values:
             problems.append(f'{label}: report reason "{report.get("reason")}" is unknown.')
+    for _, key, _ in TERM_LISTS:
+        text = item.get(key, "")
+        if not isinstance(text, str):
+            problems.append(f'{label}: "{key}" must be comma separated text.')
+        elif any(len(name.strip()) > TERM_NAME_LENGTH for name in text.split(",")):
+            problems.append(f'{label}: names in "{key}" can be at most {TERM_NAME_LENGTH} characters.')
     if with_photos:
         check_photos(label, item, photo_dir, problems)
 
 
+def term_names(item, key):
+    return parse_names(item.get(key, ""), TERM_NAME_LENGTH, key)
+
+
+def glossary_entry(value):
+    if isinstance(value, str):
+        return value, None
+    if isinstance(value, dict):
+        return value.get("description", ""), value.get("kind_of")
+    return None, None
+
+
+def check_glossary(data, problems):
+    glossary = data.get("glossary", {})
+    if not isinstance(glossary, dict) or set(glossary) - set(GLOSSARY_MODELS):
+        problems.append('Glossary: must be an object with "techniques", "tools" and "materials".')
+        return
+    materials = glossary.get("materials", {})
+    for section, entries in glossary.items():
+        if not isinstance(entries, dict):
+            problems.append(f'Glossary "{section}": must be an object of names and descriptions.')
+            continue
+        for name, value in entries.items():
+            description, kind_of = glossary_entry(value)
+            if not isinstance(description, str) or len(description) > Material.MAX_DESCRIPTION:
+                problems.append(f'Glossary "{name}": the description must be text of at most {Material.MAX_DESCRIPTION} characters.')
+            if kind_of is None:
+                continue
+            if section != "materials":
+                problems.append(f'Glossary "{name}": only materials can be a kind of another.')
+            elif kind_of == name or kind_of not in materials:
+                problems.append(f'Glossary "{name}": "{kind_of}" must be another material in the glossary.')
+            elif glossary_entry(materials[kind_of])[1]:
+                problems.append(f'Glossary "{name}": "{kind_of}" is itself a kind of another material.')
+
+
+def apply_glossary(data):
+    changed = 0
+    for section, entries in data.get("glossary", {}).items():
+        model = GLOSSARY_MODELS[section]
+        for name, value in entries.items():
+            description, kind_of = glossary_entry(value)
+            entry = model.objects.filter(name__iexact=name).first()
+            if entry is None:
+                continue
+            fields = []
+            if description and not entry.description:
+                entry.description = description
+                fields.append("description")
+            if kind_of and model is Material and entry.parent_id is None:
+                parent = Material.objects.filter(name__iexact=kind_of).first()
+                if parent is not None:
+                    entry.parent = parent
+                    try:
+                        entry.clean()
+                        fields.append("parent")
+                    except ValidationError:
+                        entry.parent = None
+            if fields:
+                entry.save(update_fields=fields)
+                changed += 1
+    return changed
+
+
 def validate(data, photo_dir, with_photos=True):
     problems = []
+    check_glossary(data, problems)
     contributors = check_contributors(data, problems)
     seen = set()
     for number, item in enumerate(data["crafts"], start=1):
@@ -215,8 +301,6 @@ def add_craft(item, users, photo_dir, with_photos, counts, saved_files):
         description=item["description"],
         maker_name=item.get("maker_name", ""),
         how_made=item["how_made"],
-        technique=item.get("technique", ""),
-        tools=item.get("tools", ""),
         culture=item["culture"],
         category=category_for(item, author, counts),
         country=item["country"],
@@ -237,6 +321,8 @@ def add_craft(item, users, photo_dir, with_photos, counts, saved_files):
         raise SampleDataError([f'Craft "{item["name"]}": {"; ".join(error.messages)}'])
     craft.save()
     craft.materials.set(get_or_create_materials(item["materials"]))
+    for field, key, model in TERM_LISTS:
+        getattr(craft, field).set(get_or_create_terms(model, term_names(item, key)))
     craft.colors.set(Color.objects.filter(name__in=item.get("colors", [])))
     for order, part in enumerate(item.get("parts", [])):
         new_part = CraftPart.objects.create(craft=craft, name=part["name"], order=order)
@@ -302,6 +388,7 @@ def add_all(data, photo_dir, with_photos, saved_files):
         if Craft.objects.filter(name=item["name"], author=users[item["author"]]).exists():
             continue
         add_craft(item, users, photo_dir, with_photos, counts, saved_files)
+    counts["descriptions"] += apply_glossary(data)
     return counts
 
 
@@ -332,8 +419,6 @@ def remove(data):
 def update_craft(craft, item, old_materials):
     changed = False
     for field, value in [
-        ("technique", item.get("technique", "")),
-        ("tools", item.get("tools", "")),
         ("size", item.get("size", "")),
         ("year_precision", item.get("year_precision", "")),
         ("year_from", item.get("year_from")),
@@ -349,6 +434,11 @@ def update_craft(craft, item, old_materials):
         except ValidationError as error:
             raise SampleDataError([f'Craft "{item["name"]}": {"; ".join(error.messages)}'])
         craft.save()
+    for field, key, model in TERM_LISTS:
+        wanted = set(get_or_create_terms(model, term_names(item, key)))
+        if wanted != set(getattr(craft, field).all()):
+            getattr(craft, field).set(wanted)
+            changed = True
     targets = [(craft, item["materials"])]
     for part in item.get("parts", []):
         found = craft.parts.filter(name__iexact=part["name"]).first()
@@ -395,20 +485,30 @@ def update(data, photo_dir=SAMPLE_DIR / "photos"):
         craft = Craft.objects.filter(name=item["name"], author=author).first() if author else None
         if craft is not None and update_craft(craft, item, old_materials):
             counts["crafts"] += 1
-    unused = Material.objects.filter(pk__in=old_materials, crafts__isnull=True, craft_parts__isnull=True)
+    unused = Material.objects.filter(
+        pk__in=old_materials, crafts__isnull=True, craft_parts__isnull=True, kinds__isnull=True
+    )
     counts["materials"] = unused.delete()[1].get("craft1.Material", 0)
+    counts["descriptions"] = apply_glossary(data)
     return counts
 
 
+def plural(count, singular, plural_form):
+    return f"{count} {singular if count == 1 else plural_form}"
+
+
 def update_summary(counts):
-    if not counts["crafts"] and not counts["materials"]:
-        return "Nothing to update: the sample crafts match the sample data."
-    crafts = counts["crafts"]
-    message = f"Updated {crafts} {'craft' if crafts == 1 else 'crafts'}"
+    parts = []
+    if counts["crafts"]:
+        parts.append(f"updated {plural(counts['crafts'], 'craft', 'crafts')}")
     if counts["materials"]:
-        materials = counts["materials"]
-        message += f", removed {materials} unused {'material' if materials == 1 else 'materials'}"
-    return message + "."
+        parts.append(f"removed {plural(counts['materials'], 'unused material', 'unused materials')}")
+    if counts["descriptions"]:
+        parts.append(f"filled in {plural(counts['descriptions'], 'glossary entry', 'glossary entries')}")
+    if not parts:
+        return "Nothing to update: the sample crafts match the sample data."
+    message = ", ".join(parts)
+    return message[0].upper() + message[1:] + "."
 
 
 def write_credits(data, path):

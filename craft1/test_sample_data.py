@@ -294,7 +294,7 @@ class UpdateTests(SampleDataTestBase):
         self.assertIn("Updated 2 crafts, removed 1 unused material.", output)
         craft = Craft.objects.get(name="Test rug", author__username="sample-ana")
         self.assertEqual(craft.attributes, {"Motifs": "diamonds"})
-        self.assertEqual(craft.tools, "upright loom")
+        self.assertEqual(list(craft.tools.values_list("name", flat=True)), ["upright loom"])
         self.assertEqual(set(craft.materials.values_list("name", flat=True)), {"Wool", "Cotton"})
         captions = list(craft.photos.order_by("order").values_list("caption", flat=True))
         self.assertEqual(captions[1], "Photo: New Author, CC BY 4.0, https://example.org/photo")

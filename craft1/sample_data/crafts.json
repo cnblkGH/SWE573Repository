@@ -46,6 +46,141 @@
       "last_name": "Becker"
     }
   ],
+  "glossary": {
+    "techniques": {
+      "backstrap weaving": "Weaving on a loom tied at one end to a post and at the other to a strap around the weaver's back, who keeps the warp tight by leaning back.",
+      "bead inlay in wax": "Pressing small glass beads one by one into a layer of wax spread over a surface to make a pattern.",
+      "burnishing and reduction firing": "Rubbing the dry clay with a smooth stone until it shines, then firing it with little air so that it turns black.",
+      "carved bowl": "Carving the body of an instrument from one solid block of wood instead of building it from thin strips.",
+      "carving and painting": "Carving a figure from wood and then painting it.",
+      "chasing (kalemkâr)": "Working a pattern into the front of thin metal with a hammer and blunt punches, pushing the metal down without cutting it. Kalemkâr is the name used by Turkish coppersmiths.",
+      "cut-tile mosaic": "Cutting glazed tiles by hand into small shaped pieces and fitting them together into geometric patterns.",
+      "duodji": "The Sámi word for handicraft: useful objects made from materials such as antler, wood and leather, often with traditional decoration.",
+      "embroidery": "Decorating fabric with stitches made with a needle and thread.",
+      "fine knitting": "Knitting with very thin yarn and needles, giving many small stitches in each centimetre.",
+      "furnace glass": "Shaping glass while it is hot and soft, using molten glass gathered from a furnace on an iron rod.",
+      "modelling and painting": "Shaping figures by hand from a soft paste, letting them dry and then painting them.",
+      "slit tapestry weaving": "Tapestry weaving in which each colour turns back at the edge of its area, leaving small slits where two colours meet.",
+      "stone carving": "Shaping stone by sawing, filing and grinding away material until the form is left.",
+      "strip weaving": "Weaving long narrow strips on a small loom and sewing them together side by side into a larger cloth.",
+      "tapestry weaving": "Weaving in which the coloured weft is packed down so it hides the warp, each colour woven only where the pattern needs it.",
+      "tin-glazed earthenware": "Earthenware covered with a white glaze made opaque with tin oxide, which gives a white ground for painted decoration.",
+      "two-faced brocade": "Brocade in which the extra pattern threads are woven so that the design shows on both sides of the cloth.",
+      "underglaze painting": "Painting the design on the clay before the clear glaze goes on, so the colours sit under a glassy surface after firing.",
+      "wax-resist dyeing": "Covering parts of the cloth with wax before dyeing. The wax keeps the dye out and is removed afterwards to show the pattern.",
+      "wood firing": "Firing pottery in a kiln heated with wood. Ash from the fire melts onto the pots and gives each piece its own colours and marks."
+    },
+    "tools": {
+      "anvil": "A heavy iron block on which metal is hammered.",
+      "awl": "A pointed tool for making holes in leather.",
+      "backstrap loom": "A simple loom tied to a post at one end and to a strap around the weaver's back at the other.",
+      "beater comb": "A heavy comb used to press each row of weft down tightly against the woven part.",
+      "bobbin": "A small spool that holds yarn, for example inside a shuttle.",
+      "brush": "A brush for putting on paint, glaze or colour.",
+      "canting": "A small copper cup with a thin spout on a handle, used to draw lines with hot wax in batik.",
+      "carding comb": "A brush with fine wire teeth, used in pairs to comb wool fibres straight before spinning.",
+      "chasing tool": "A blunt steel punch used to push lines and shapes into the front of metal without cutting it.",
+      "chisel": "A tool with a straight sharp edge, pushed or struck to cut wood.",
+      "clamp": "A tool that holds pieces tightly together, for example while glue dries.",
+      "copper stamp": "A copper block with a pattern, dipped in hot wax and pressed onto the cloth to print the pattern in batik.",
+      "diamond saw": "A saw whose blade is edged with diamond grit, hard enough to cut stone such as pounamu.",
+      "drill": "A tool that turns a bit to make holes.",
+      "drop spindle": "A spindle that hangs and turns freely in the air while the fibre twists into yarn.",
+      "dye bath": "A vat of dye in which the cloth is dipped.",
+      "embroidery hoop": "Two rings that clamp around the fabric to keep it tight while embroidering.",
+      "engraving tool": "A sharp pointed tool for cutting lines into a hard surface such as antler.",
+      "file": "A hardened steel bar with a rough surface, rubbed over a piece to smooth and shape it.",
+      "furnace": "A very hot oven in which glass is melted.",
+      "gouge": "A chisel with a curved blade for carving hollows.",
+      "grinding wheel": "A turning wheel of abrasive stone used to grind and shape hard materials.",
+      "hammer": "A tool for striking, for example to shape metal or to cut tiles.",
+      "iron rod": "A long iron rod used to gather and turn molten glass.",
+      "kiln": "An oven that reaches very high temperatures, used to fire clay and glaze.",
+      "knife": "A cutting blade with a handle.",
+      "knitting needle": "A thin rod used in pairs or sets for knitting.",
+      "machete": "A large heavy knife, used here to cut the rough shape of a wood carving.",
+      "modelling knife": "A small knife for shaping and cutting soft modelling paste.",
+      "mould": "A shaped form into which clay is pressed, so that every piece gets the same shape.",
+      "narrow-strip treadle loom": "A small loom worked with foot pedals that weaves long narrow strips of cloth.",
+      "needle": "A thin pointed tool with an eye for thread, used for sewing, embroidery and beadwork.",
+      "pick": "A pointed tool, often of bone or wood, used to lift warp threads and pack the weft when weaving patterns.",
+      "plane": "A blade set in a flat base, pushed along wood to shave it smooth and even.",
+      "potter's wheel": "A turning disc on which clay is shaped into round forms.",
+      "pounce pattern": "A paper pattern with small holes along its lines. Charcoal dusted through the holes copies the design onto the surface.",
+      "punch": "A steel rod with a shaped tip that is struck with a hammer to press a mark into metal.",
+      "quartz stone": "A smooth hard stone rubbed over dry clay to polish it.",
+      "rasp": "A coarse file with raised teeth for removing material quickly.",
+      "sandpaper": "Paper coated with grit, used to smooth and polish a surface.",
+      "saw": "A tool with a toothed blade for cutting wood or stone.",
+      "shears": "Large scissors for cutting and trimming yarn.",
+      "shuttle": "A tool that carries the weft through the warp from one side to the other.",
+      "spindle": "A weighted stick that is turned to twist fibre into yarn.",
+      "tongs": "A tool for holding and shaping hot material.",
+      "upright loom": "A loom that stands upright, with the warp stretched vertically between two beams.",
+      "weaving fork": "A small fork used to press down the weft by hand in tapestry weaving."
+    },
+    "materials": {
+      "Acrylic paint": {
+        "description": "A fast-drying paint made with an acrylic binder.",
+        "kind_of": "Paint"
+      },
+      "Alpaca wool": {
+        "description": "Fibre from the fleece of alpacas, which are kept in the Andes. It is soft and warm.",
+        "kind_of": "Wool"
+      },
+      "Birch wood": {
+        "description": "The pale, fine-grained wood of the birch tree.",
+        "kind_of": "Wood"
+      },
+      "Clay": "Fine earth that can be shaped when wet and becomes hard when fired.",
+      "Copal wood": {
+        "description": "The soft wood of the copal tree, easy to carve.",
+        "kind_of": "Wood"
+      },
+      "Copper": "A soft reddish metal that is easy to hammer into shape.",
+      "Cotton": "Fibre from the seed pods of the cotton plant.",
+      "Flax cord": "Cord twisted from flax fibre.",
+      "Glass": "A hard material, often see-through, made by melting sand with other minerals.",
+      "Glass beads": {
+        "description": "Small pieces of glass with a hole, for threading or setting into a surface.",
+        "kind_of": "Glass"
+      },
+      "Glaze": "A glassy coating that melts onto the surface of pottery in the kiln.",
+      "Juniper wood": {
+        "description": "The hard, fragrant wood of the juniper tree.",
+        "kind_of": "Wood"
+      },
+      "Leather": "Animal skin treated so that it lasts and stays flexible.",
+      "Mineral pigments": "Colours made from ground minerals and metal oxides.",
+      "Mulberry wood": {
+        "description": "The hard wood of the mulberry tree.",
+        "kind_of": "Wood"
+      },
+      "Natural dyes": "Colours made from plants, insects or minerals, such as indigo or cochineal.",
+      "Paint": "Colour mixed with a binder and brushed onto a surface.",
+      "Plaster": "A powder that is mixed with water and sets hard.",
+      "Potato paste": "A paste of boiled potato and plaster, used in Ayacucho to model small figures.",
+      "Pounamu (nephrite)": "A hard green stone from Aotearoa New Zealand, a kind of nephrite jade, treasured by Māori.",
+      "Quartz": "A hard mineral. Ground quartz is the main part of the body of İznik tiles.",
+      "Rayon": "A fibre made from wood cellulose, often used in place of silk.",
+      "Reindeer antler": "The antler of reindeer, carved for handles and decoration.",
+      "Silk": "Fibre made by silkworms, smooth and shiny.",
+      "Silk thread": {
+        "description": "Thread spun from silk, used for embroidery.",
+        "kind_of": "Silk"
+      },
+      "Soapstone": "A soft stone that is easy to carve and feels smooth, like soap.",
+      "Spruce": {
+        "description": "The light wood of the spruce tree, used for soundboards because it carries sound well.",
+        "kind_of": "Wood"
+      },
+      "Steel": "Iron with a little carbon, hard and strong, used for blades and strings.",
+      "Tin": "A soft silvery metal, used to line copper vessels.",
+      "Wax": "A soft material, such as beeswax, that melts when warm and hardens again when it cools.",
+      "Wood": "The hard material of tree trunks and branches.",
+      "Wool": "Fibre from the fleece of sheep, spun into yarn."
+    }
+  },
   "crafts": [
     {
       "name": "Anatolian kilim",
