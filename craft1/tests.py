@@ -316,7 +316,8 @@ class HomePageTests(TestCase):
     def test_bootstrap_is_loaded_with_integrity_hashes(self):
         self.assertContains(self.response, "bootstrap@5.3.9/dist/css/bootstrap.min.css")
         self.assertContains(self.response, "bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js")
-        self.assertContains(self.response, 'integrity="sha384-', count=2)
+        self.assertContains(self.response, 'integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"')
+        self.assertContains(self.response, 'integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu"')
 
     def test_search_text_is_escaped(self):
         response = self.client.get(reverse("home"), {"q": '"><script>alert(1)</script>'})

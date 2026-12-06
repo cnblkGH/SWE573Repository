@@ -1,3 +1,6 @@
+{% load static %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.bootstrap5.min.css"
+      integrity="sha384-qNqaCnsmyTrYVwmqv4/4PcwMK8ZFAQnYPpVjWor+6cX6rKsPhebzu8vO2J3s+VZg" crossorigin="anonymous">
 <form method="get" action="{{ action }}" class="filter-row row g-2 align-items-end">
     {% for field in form %}
         <div class="col-6 col-md">
@@ -12,3 +15,6 @@
         {% endif %}
     </div>
 </form>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"
+        integrity="sha384-1mYKSrq1Nu5YJmWrIU9cvwWQlUyyukJJM9XMkAxY03nb/T69CK+Sn7rjFxVU3SSM" crossorigin="anonymous"></script>
+<script src="{% static 'craft1/searchable-select.js' %}"></script>

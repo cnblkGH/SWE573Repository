@@ -35,6 +35,8 @@ class CraftFilterForm(forms.Form):
         for field in self.fields.values():
             css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
             field.widget.attrs["class"] = css
+            if isinstance(field.widget, forms.Select):
+                field.widget.attrs["data-searchable"] = "true"
 
     @property
     def active(self):
