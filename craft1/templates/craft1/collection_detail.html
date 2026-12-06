@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load people crispy_forms_tags %}
+
+{% block title %}{{ collection.name }} · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="h2 mb-1">{{ collection.name }}</h1>
+    <p class="text-body-secondary">
+        A collection by {{ collection.owner|profile_link }} ·
+        {% if collection.public %}public{% else %}private, only you see it{% endif %}
+    </p>
+
+    {% if is_owner %}
+        <details class="mb-3 collection-settings">
+            <summary>Rename, make public or private, or delete</summary>
+            <form method="post" action="{% url 'collection_edit' collection.pk %}" class="mt-2" novalidate>
+                {% csrf_token %}
+                {{ form.name|as_crispy_field }}
+                {{ form.public|as_crispy_field }}
+                <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                <a class="btn btn-link btn-sm" href="{% url 'collection_delete' collection.pk %}">Delete the collection</a>
+            </form>
+        </details>
+    {% endif %}
+
+    <h2 class="h4">Crafts ({{ crafts.paginator.count }})</h2>
+    {% if crafts.object_list %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
+            {% for craft in crafts %}
+                <div class="col">
+                    {% include "craft1/_craft_card.html" %}
+                    {% if is_owner %}
+                        <form method="post" action="{% url 'collection_remove' collection.pk craft.pk %}" class="mt-1">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-link btn-sm p-0">Remove<span class="visually-hidden"> {{ craft.name }} from the collection</span></button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+        {% include "craft1/_pagination.html" with page_obj=crafts querystring="" param="page" label="Collection pages" %}
+    {% else %}
+        <p class="text-body-secondary">No crafts yet. Save crafts here from their page.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -15,6 +15,7 @@ from .models import (
     Craft,
     CraftPart,
     CraftStory,
+    Collection,
     Comment,
     Material,
     Measurement,
@@ -598,6 +599,73 @@ class CommentForm(forms.ModelForm):
         labels = {"text": "Your comment"}
         help_texts = {"text": f"A short question or addition, up to {Comment.MAX_LENGTH} characters."}
         widgets = {"text": forms.Textarea(attrs={"rows": 3})}
+
+
+COLLECTION_NAME_LENGTH = Collection._meta.get_field("name").max_length
+
+
+def collection_named(owner, name):
+    return Collection.objects.filter(owner=owner, name__iexact=" ".join(name.split())).first()
+
+
+class CollectionForm(forms.ModelForm):
+    class Meta:
+        model = Collection
+        fields = ["name", "public"]
+        labels = {"name": "Name", "public": "Public"}
+        help_texts = {"public": "Public collections are shown on your profile. Private ones only to you."}
+
+    def __init__(self, *args, owner, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.owner = owner
+
+    def clean_name(self):
+        name = " ".join(self.cleaned_data["name"].split())
+        existing = collection_named(self.owner, name)
+        if existing is not None and existing.pk != self.instance.pk:
+            raise forms.ValidationError("You already have a collection with this name.")
+        return name
+
+
+class SaveToCollectionForm(forms.Form):
+    collection = forms.ModelChoiceField(
+        label="Save to",
+        queryset=Collection.objects.none(),
+        required=False,
+        empty_label="Choose a collection",
+        widget=forms.Select(attrs={"class": "form-select form-select-sm"}),
+    )
+    new_name = forms.CharField(
+        label="Or a new collection",
+        max_length=COLLECTION_NAME_LENGTH,
+        required=False,
+        widget=forms.TextInput(attrs={"class": "form-control form-control-sm", "placeholder": 'e.g. "Lesson: Türkiye"'}),
+    )
+
+    def __init__(self, *args, owner, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.owner = owner
+        self.fields["collection"].queryset = Collection.objects.filter(owner=owner)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        new_name = " ".join(cleaned_data.get("new_name", "").split())
+        collection = cleaned_data.get("collection")
+        if collection and new_name:
+            raise forms.ValidationError("Choose a collection or type a new name, not both.")
+        if not collection and not new_name:
+            raise forms.ValidationError("Choose a collection or type a name for a new one.")
+        cleaned_data["new_name"] = new_name
+        return cleaned_data
+
+    def target(self):
+        if self.cleaned_data["collection"]:
+            return self.cleaned_data["collection"], False
+        name = self.cleaned_data["new_name"]
+        existing = collection_named(self.owner, name)
+        if existing is not None:
+            return existing, False
+        return Collection.objects.create(owner=self.owner, name=name), True
 
 
 class MoveCraftsForm(forms.Form):
