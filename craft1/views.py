@@ -22,6 +22,7 @@ from .forms import (
     StoryForm,
     attribute_rows,
 )
+from . import activity
 from .feed import PAGE_SIZE, feed_rows, load_items
 from .models import Appreciation, Comment, Craft, CraftFollow, CraftPart, CraftStory, Follow, Material, Technique, Tool
 from .people import search_people
@@ -112,7 +113,15 @@ def profile(request, username):
     follows = request.user.is_authenticated and not is_owner and Follow.objects.filter(
         follower=request.user, followed=person
     ).exists()
+    activities = None
+    if is_owner:
+        activities = Paginator(person.activities.all(), 20).get_page(request.GET.get("activity_page"))
+        for item in activities:
+            item.is_new = not item.read
+        person.activities.filter(read=False).update(read=True)
     return render(request, "craft1/profile.html", {
+        "activities": activities,
+        "activity_query": querystring_without_page(request, "activity_page"),
         "person": person,
         "is_owner": is_owner,
         "follows": follows,
@@ -200,6 +209,7 @@ def craft_follow(request, pk):
     else:
         _, created = CraftFollow.objects.get_or_create(user=request.user, craft=craft)
         if created:
+            activity.craft_followed(craft, request.user)
             messages.success(request, f'You now follow "{craft.name}". Its new stories, comments and changes appear in your feed.')
         else:
             messages.info(request, f'You already follow "{craft.name}".')
@@ -213,7 +223,9 @@ def appreciate(request, pk):
     if craft.author_id == request.user.id:
         messages.error(request, "You can't appreciate your own craft.")
     else:
-        Appreciation.objects.get_or_create(user=request.user, craft=craft)
+        _, created = Appreciation.objects.get_or_create(user=request.user, craft=craft)
+        if created:
+            activity.appreciated(craft, request.user)
     return redirect(f"{craft.get_absolute_url()}#appreciate")
 
 
@@ -246,6 +258,7 @@ def comment_add(request, pk):
     comment.craft = craft
     comment.author = request.user
     comment.save()
+    activity.commented(comment)
     messages.success(request, "Your comment has been added.")
     return redirect(comment.get_absolute_url())
 
@@ -310,6 +323,7 @@ def follow(request, username):
         _, created = Follow.objects.get_or_create(follower=request.user, followed=person)
         name = person.get_full_name() or person.username
         if created:
+            activity.followed(person, request.user)
             messages.success(request, f"You now follow {name}. Their new crafts and stories appear in your feed.")
         else:
             messages.info(request, f"You already follow {name}.")

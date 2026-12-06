@@ -14,6 +14,7 @@ from .models import (
     Craft,
     CraftPart,
     CraftStory,
+    Activity,
     Appreciation,
     Comment,
     CraftFollow,
@@ -463,3 +464,15 @@ class AppreciationAdmin(admin.ModelAdmin):
     list_select_related = ["user", "craft"]
     autocomplete_fields = ["user", "craft"]
     readonly_fields = ["created_at"]
+
+
+@admin.register(Activity)
+class ActivityAdmin(admin.ModelAdmin):
+    list_display = ["text", "user", "kind", "read", "created_at"]
+    list_filter = ["kind", "read"]
+    search_fields = ["text", "user__username"]
+    list_select_related = ["user"]
+    readonly_fields = ["user", "kind", "text", "reason", "link", "created_at", "read"]
+
+    def has_add_permission(self, request):
+        return False

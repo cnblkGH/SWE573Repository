@@ -45,12 +45,14 @@
                                     <a class="nav-link" href="{% url 'admin:index' %}">Admin</a>
                                 </li>
                             {% endif %}
+                            {% with unread=unread_activity %}
                             <li class="nav-item dropdown">
                                 <button class="nav-link dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    {{ user.username }}
+                                    {{ user.username }}{% if unread %} <span class="badge text-bg-light">{{ unread }}<span class="visually-hidden"> new in your activity</span></span>{% endif %}
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li><a class="dropdown-item" href="{% url 'profile' user.username %}">My profile</a></li>
+                                    <li><a class="dropdown-item" href="{% url 'profile' user.username %}#activity">Activity{% if unread %} ({{ unread }} new){% endif %}</a></li>
                                     <li><a class="dropdown-item" href="{% url 'delete_account' %}">Delete account</a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
@@ -61,6 +63,7 @@
                                     </li>
                                 </ul>
                             </li>
+                            {% endwith %}
                         {% else %}
                             {% with page=request.resolver_match.url_name %}
                                 <li class="nav-item">

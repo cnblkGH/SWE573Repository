@@ -26,7 +26,7 @@ def hide_targets(modeladmin, request, queryset, targets, action):
         form = HideForm(request.POST)
         if form.is_valid():
             for target in targets:
-                services.hide(target, form.cleaned_data["reason"])
+                services.hide(target, form.cleaned_data["reason"], actor=request.user)
             modeladmin.message_user(
                 request,
                 f"{len(targets)} hidden. Their open reports are now resolved.",
@@ -50,5 +50,5 @@ def hide_targets(modeladmin, request, queryset, targets, action):
 
 def unhide_targets(modeladmin, request, targets):
     for target in targets:
-        services.unhide(target)
+        services.unhide(target, actor=request.user)
     modeladmin.message_user(request, f"{len(targets)} shown again.", messages.SUCCESS)

@@ -677,3 +677,31 @@ class Appreciation(models.Model):
 
     def __str__(self):
         return f"{self.user} appreciates {self.craft}"
+
+
+class Activity(models.Model):
+    class Kind(models.TextChoices):
+        HIDDEN = "hidden", "Hidden by an admin"
+        SHOWN = "shown", "Shown again"
+        COMMENT = "comment", "New comment"
+        APPRECIATION = "appreciation", "Appreciated"
+        FOLLOW = "follow", "New follower"
+        CRAFT_FOLLOW = "craft_follow", "Craft followed"
+
+    MAX_TEXT = 300
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="activities")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    text = models.CharField(max_length=MAX_TEXT)
+    reason = models.TextField(blank=True)
+    link = models.CharField(max_length=300)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name_plural = "activities"
+        indexes = [models.Index(fields=["user", "read"], name="activity_user_read_idx")]
+
+    def __str__(self):
+        return self.text
