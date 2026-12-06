@@ -1184,3 +1184,38 @@ After the fix:
 - [ ] A hidden craft or story of a followed user doesn't appear in the feed
 - [ ] Following twice or yourself is refused; unfollowing removes their items
 - [ ] Visitors are sent to log in from the feed and the follow button
+
+## Entry 31: comments (#49)
+
+- **Issue / branch:** #49 / `49-comments`
+- **How the AI was used:** first how comments differ from stories, how they fit into the existing hiding and reporting, and how the report rule "exactly one target" grows to three; then snippets while building (the model and migrations, the views and the craft page section, the report page and admin changes, the tests).
+- **AI output:** [ai-log/31-comments-explanation.md](ai-log/31-comments-explanation.md)
+
+### Key points from the explanations
+
+- A story is what a craft means to someone, one per user; a comment is a short question or addition, as many as needed, up to 1000 characters.
+- Comments are user content, so they get `is_hidden`, `hidden_reason` and `visible_to()` like stories: the author and staff see a hidden comment with the reason, others don't.
+- A report now has exactly one of craft, story or comment, in the database and in `clean()`; one open report per user per comment; the report list, its links and the hide, delete and dismiss actions work for comments too.
+- Comments go with the craft and with the author's account; their reports go with them.
+- An invalid comment shows the craft page again with the error and the text kept.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/models.py`, `craft1/migrations/0016_comment.py` | `Comment`. |
+| `moderation/models.py`, `moderation/migrations/0002_report_comment.py` | `Report.craft_comment`, the three-target constraint, one open report per comment. |
+| `moderation/services.py`, `moderation/admin.py` | Comments as report targets: labels, links, hide, delete, dismiss. |
+| `craft1/views.py`, `craft1/urls.py`, `craft1/forms.py` | `comment_add`, `comment_delete`, `CommentForm`; the craft page with its comments. |
+| `moderation/views.py`, `moderation/urls.py`, `report_form.html` | The report page for comments. |
+| `craft_detail.html`, `comment_confirm_delete.html` (new) | The comments section and the delete page. |
+| `craft1/admin.py` | Comment admin with its reports, hide and unhide. |
+| `craft1/test_comments.py` | New, 19 tests. |
+
+### Checked by
+
+- [ ] `python manage.py migrate`: the comment table and the report changes are applied
+- [ ] `python manage.py test`: all tests pass
+- [ ] A comment appears under the craft with the author's name and date; empty or too long comments are refused and the text kept
+- [ ] A reported comment can be hidden from the admin; the author sees it with the reason, others don't
+- [ ] The author can delete their own comment; others can report it

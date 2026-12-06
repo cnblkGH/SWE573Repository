@@ -17,4 +17,6 @@ urlpatterns = [
     path('crafts/<int:pk>/delete/', views.craft_delete, name='craft_delete'),
     path('crafts/<int:pk>/story/', views.story_edit, name='story_edit'),
     path('crafts/<int:pk>/story/delete/', views.story_delete, name='story_delete'),
+    path('crafts/<int:pk>/comments/', views.comment_add, name='comment_add'),
+    path('comments/<int:pk>/delete/', views.comment_delete, name='comment_delete'),
 ]

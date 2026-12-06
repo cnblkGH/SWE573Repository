@@ -5,7 +5,7 @@ from django.db.models import Q
 
 
 class Report(models.Model):
-    """A user's report about a craft or a story. Exactly one of the two is set."""
+    """A user's report about a craft, a story or a comment. Exactly one of the three is set."""
 
     class Reason(models.TextChoices):
         WRONG_INFO = "wrong_info", "Wrong information"
@@ -32,6 +32,14 @@ class Report(models.Model):
         blank=True,
         related_name="reports",
     )
+    craft_comment = models.ForeignKey(
+        "craft1.Comment",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="reports",
+        verbose_name="comment on a craft",
+    )
     reporter = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -49,8 +57,9 @@ class Report(models.Model):
         constraints = [
             models.CheckConstraint(
                 condition=(
-                    Q(craft__isnull=False, story__isnull=True)
-                    | Q(craft__isnull=True, story__isnull=False)
+                    Q(craft__isnull=False, story__isnull=True, craft_comment__isnull=True)
+                    | Q(craft__isnull=True, story__isnull=False, craft_comment__isnull=True)
+                    | Q(craft__isnull=True, story__isnull=True, craft_comment__isnull=False)
                 ),
                 name="report_has_exactly_one_target",
             ),
@@ -67,6 +76,12 @@ class Report(models.Model):
                 name="one_open_report_per_user_per_story",
                 violation_error_message="You already reported this story.",
             ),
+            models.UniqueConstraint(
+                fields=["reporter", "craft_comment"],
+                condition=Q(status="open", craft_comment__isnull=False),
+                name="one_open_report_per_user_per_comment",
+                violation_error_message="You already reported this comment.",
+            ),
         ]
 
     def __str__(self):
@@ -74,10 +89,15 @@ class Report(models.Model):
 
     @property
     def target(self):
-        """The reported craft or story, whichever is set."""
-        return self.craft if self.craft_id is not None else self.story
+        """The reported craft, story or comment, whichever is set."""
+        if self.craft_id is not None:
+            return self.craft
+        if self.story_id is not None:
+            return self.story
+        return self.craft_comment
 
     def clean(self):
         # Same rule as the check constraint, but as a form error.
-        if (self.craft_id is None) == (self.story_id is None):
-            raise ValidationError("A report is about either a craft or a story, not both or neither.")
+        targets = [self.craft_id, self.story_id, self.craft_comment_id]
+        if sum(target is not None for target in targets) != 1:
+            raise ValidationError("A report is about exactly one craft, story or comment.")

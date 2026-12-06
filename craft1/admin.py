@@ -14,6 +14,7 @@ from .models import (
     Craft,
     CraftPart,
     CraftStory,
+    Comment,
     Follow,
     Material,
     Measurement,
@@ -42,6 +43,10 @@ class CraftReportInline(ReportInline):
 
 class StoryReportInline(ReportInline):
     fk_name = "story"
+
+
+class CommentReportInline(ReportInline):
+    fk_name = "craft_comment"
 
 
 class CraftPartInline(admin.TabularInline):
@@ -411,3 +416,30 @@ class FollowAdmin(admin.ModelAdmin):
     list_select_related = ["follower", "followed"]
     autocomplete_fields = ["follower", "followed"]
     readonly_fields = ["created_at"]
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    list_display = ["short_text", "craft", "author", "is_hidden", "created_at"]
+    list_filter = ["is_hidden"]
+    search_fields = ["text", "author__username", "craft__name"]
+    list_select_related = ["craft", "author"]
+    autocomplete_fields = ["craft", "author"]
+    readonly_fields = ["created_at"]
+    fields = ["craft", "author", "text", "is_hidden", "hidden_reason", "created_at"]
+    inlines = [CommentReportInline]
+    actions = ["hide_comments", "unhide_comments"]
+
+    @admin.display(description="Comment")
+    def short_text(self, obj):
+        if len(obj.text) > 60:
+            return f"{obj.text[:60]}..."
+        return obj.text
+
+    @admin.action(description="Hide the selected comments", permissions=["change"])
+    def hide_comments(self, request, queryset):
+        return hide_targets(self, request, queryset, list(queryset), "hide_comments")
+
+    @admin.action(description="Show the selected comments again", permissions=["change"])
+    def unhide_comments(self, request, queryset):
+        unhide_targets(self, request, list(queryset))

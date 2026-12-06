@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load people %}
+{% load people crispy_forms_tags %}
 
 {% block title %}{{ craft.name }} · Indigenous Crafts Showcase{% endblock %}
 
@@ -226,6 +226,40 @@
         {% empty %}
             <p class="text-body-secondary mt-2">No stories yet.</p>
         {% endfor %}
+    </section>
+
+    {# ---------- comments ---------- #}
+    <section class="mt-4 comments" id="comments" aria-labelledby="comments-title">
+        <h2 class="h4" id="comments-title">Comments ({{ comments|length }})</h2>
+        <p class="small text-body-secondary">For short questions and additions. What the craft means to you goes in a story.</p>
+        {% for comment in comments %}
+            <article class="comment border-bottom py-2" id="comment-{{ comment.pk }}">
+                {% if comment.is_hidden %}
+                    <p class="small hidden-banner ps-2 mb-1"><strong>Hidden by admin.</strong>
+                        {% if comment.hidden_reason %}Reason: {{ comment.hidden_reason }}{% endif %}</p>
+                {% endif %}
+                <p class="mb-1">{{ comment.text|linebreaksbr }}</p>
+                <p class="small text-body-secondary mb-0">
+                    {{ comment.author|profile_link }} · {{ comment.created_at|date:"j F Y, H:i" }}
+                    {% if comment.author_id == user.id %}
+                        · <a href="{% url 'comment_delete' comment.pk %}">Delete<span class="visually-hidden"> your comment</span></a>
+                    {% elif user.is_authenticated %}
+                        · <a href="{% url 'report_comment' comment.pk %}">Report<span class="visually-hidden"> the comment by {{ comment.author|display_name }}</span></a>
+                    {% endif %}
+                </p>
+            </article>
+        {% empty %}
+            <p class="text-body-secondary">No comments yet.</p>
+        {% endfor %}
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'comment_add' craft.pk %}#comments" class="mt-3" novalidate>
+                {% csrf_token %}
+                {{ comment_form.text|as_crispy_field }}
+                <button type="submit" class="btn btn-primary btn-sm">Add comment</button>
+            </form>
+        {% else %}
+            <a class="btn btn-sm btn-outline-primary mt-2" href="{% url 'login' %}?next={{ craft.get_absolute_url|urlencode }}%23comments">Log in to comment</a>
+        {% endif %}
     </section>
 
 </div>
