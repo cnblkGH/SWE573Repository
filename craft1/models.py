@@ -13,7 +13,7 @@ from django.core.validators import (
     RegexValidator,
 )
 from django.db import models
-from django.db.models import Case, F, Q, Value, When
+from django.db.models import Case, Count, F, IntegerField, OuterRef, Q, Subquery, Value, When
 from django.db.models.functions import Coalesce, Lower
 from django.db.models.signals import post_delete
 from django.urls import reverse
@@ -212,6 +212,16 @@ class VisibleToQuerySet(models.QuerySet):
 
 
 class CraftQuerySet(VisibleToQuerySet):
+
+    def with_appreciations(self):
+        counts = (
+            Appreciation.objects.filter(craft=OuterRef("pk"))
+            .order_by()
+            .values("craft")
+            .annotate(total=Count("pk"))
+            .values("total")[:1]
+        )
+        return self.annotate(appreciation_count=Coalesce(Subquery(counts, output_field=IntegerField()), Value(0)))
 
     def with_material(self, material):
         """Crafts that use the material or one of its kinds, either directly or in
@@ -648,3 +658,22 @@ class CraftFollow(models.Model):
 
     def __str__(self):
         return f"{self.user} follows {self.craft}"
+
+
+class Appreciation(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="appreciations")
+    craft = models.ForeignKey(Craft, on_delete=models.CASCADE, related_name="appreciations")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "craft"],
+                name="appreciate_once",
+                violation_error_message="You already appreciated this craft.",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user} appreciates {self.craft}"

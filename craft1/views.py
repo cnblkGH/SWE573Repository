@@ -23,7 +23,7 @@ from .forms import (
     attribute_rows,
 )
 from .feed import PAGE_SIZE, feed_rows, load_items
-from .models import Comment, Craft, CraftFollow, CraftPart, CraftStory, Follow, Material, Technique, Tool
+from .models import Appreciation, Comment, Craft, CraftFollow, CraftPart, CraftStory, Follow, Material, Technique, Tool
 from .people import search_people
 from .search import SEARCH_PREFETCH, matched_in
 
@@ -89,7 +89,7 @@ def craft_list(request):
     else:
         if query:
             crafts = crafts.select_related("author").prefetch_related(*SEARCH_PREFETCH)
-        page_obj = Paginator(crafts, 12).get_page(request.GET.get("page"))
+        page_obj = Paginator(crafts.with_appreciations(), 12).get_page(request.GET.get("page"))
         for craft in page_obj:
             craft.matched_in = matched_in(craft, query) if query else []
         context["craft_count"] = page_obj.paginator.count
@@ -102,7 +102,7 @@ def profile(request, username):
     person = get_object_or_404(User, username=username, is_active=True)
     is_owner = request.user.is_authenticated and request.user.pk == person.pk
     visible = Craft.objects.visible_to(request.user)
-    crafts = visible.filter(author=person).select_related("category").prefetch_related("photos")
+    crafts = visible.filter(author=person).select_related("category").prefetch_related("photos").with_appreciations()
     stories = (
         CraftStory.objects.visible_to(request.user)
         .filter(author=person, craft__in=visible)
@@ -172,6 +172,8 @@ def craft_page(request, pk, comment_form=None, status=200):
         "is_owner": is_owner,
         "comments": craft.visible_comments,
         "craft_follower_count": craft.follows.count(),
+        "appreciation_count": craft.appreciations.count(),
+        "appreciated": request.user.is_authenticated and not is_owner and craft.appreciations.filter(user=request.user).exists(),
         "follows_craft": request.user.is_authenticated and not is_owner and craft.follows.filter(user=request.user).exists(),
         "comment_form": comment_form or CommentForm(),
     }, status=status)
@@ -202,6 +204,25 @@ def craft_follow(request, pk):
         else:
             messages.info(request, f'You already follow "{craft.name}".')
     return redirect(craft)
+
+
+@login_required
+@require_POST
+def appreciate(request, pk):
+    craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
+    if craft.author_id == request.user.id:
+        messages.error(request, "You can't appreciate your own craft.")
+    else:
+        Appreciation.objects.get_or_create(user=request.user, craft=craft)
+    return redirect(f"{craft.get_absolute_url()}#appreciate")
+
+
+@login_required
+@require_POST
+def unappreciate(request, pk):
+    craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
+    Appreciation.objects.filter(user=request.user, craft=craft).delete()
+    return redirect(f"{craft.get_absolute_url()}#appreciate")
 
 
 @login_required

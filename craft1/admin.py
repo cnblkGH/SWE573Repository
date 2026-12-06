@@ -14,6 +14,7 @@ from .models import (
     Craft,
     CraftPart,
     CraftStory,
+    Appreciation,
     Comment,
     CraftFollow,
     Follow,
@@ -448,6 +449,15 @@ class CommentAdmin(admin.ModelAdmin):
 
 @admin.register(CraftFollow)
 class CraftFollowAdmin(admin.ModelAdmin):
+    list_display = ["user", "craft", "created_at"]
+    search_fields = ["user__username", "craft__name"]
+    list_select_related = ["user", "craft"]
+    autocomplete_fields = ["user", "craft"]
+    readonly_fields = ["created_at"]
+
+
+@admin.register(Appreciation)
+class AppreciationAdmin(admin.ModelAdmin):
     list_display = ["user", "craft", "created_at"]
     search_fields = ["user__username", "craft__name"]
     list_select_related = ["user", "craft"]
