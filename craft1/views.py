@@ -12,6 +12,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 from .filters import CraftFilterForm, filter_crafts
 from .forms import (
     AttributeFormSet,
+    CommentForm,
     CraftForm,
     MeasurementFormSet,
     PartFormSet,
@@ -21,7 +22,7 @@ from .forms import (
     attribute_rows,
 )
 from .feed import PAGE_SIZE, feed_rows, load_items
-from .models import Craft, CraftPart, CraftStory, Follow, Material, Technique, Tool
+from .models import Comment, Craft, CraftPart, CraftStory, Follow, Material, Technique, Tool
 from .people import search_people
 from .search import SEARCH_PREFETCH, matched_in
 
@@ -124,6 +125,10 @@ def profile(request, username):
 
 
 def craft_detail(request, pk):
+    return craft_page(request, pk)
+
+
+def craft_page(request, pk, comment_form=None, status=200):
     crafts = (
         Craft.objects.visible_to(request.user)
         .select_related("category", "author")
@@ -140,6 +145,11 @@ def craft_detail(request, pk):
                 "stories",
                 queryset=CraftStory.objects.visible_to(request.user).select_related("author"),
                 to_attr="visible_stories",
+            ),
+            Prefetch(
+                "comments",
+                queryset=Comment.objects.visible_to(request.user).select_related("author"),
+                to_attr="visible_comments",
             ),
         )
     )
@@ -159,7 +169,37 @@ def craft_detail(request, pk):
         "stories": craft.visible_stories,
         "own_story": own_story,
         "is_owner": is_owner,
-    })
+        "comments": craft.visible_comments,
+        "comment_form": comment_form or CommentForm(),
+    }, status=status)
+
+
+@login_required
+@require_POST
+def comment_add(request, pk):
+    craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
+    form = CommentForm(request.POST)
+    if not form.is_valid():
+        return craft_page(request, pk, comment_form=form)
+    comment = form.save(commit=False)
+    comment.craft = craft
+    comment.author = request.user
+    comment.save()
+    messages.success(request, "Your comment has been added.")
+    return redirect(comment.get_absolute_url())
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def comment_delete(request, pk):
+    comments = Comment.objects.filter(author=request.user, craft__in=Craft.objects.visible_to(request.user))
+    comment = get_object_or_404(comments.select_related("craft"), pk=pk)
+    if request.method == "POST":
+        craft = comment.craft
+        comment.delete()
+        messages.success(request, "Your comment has been deleted.")
+        return redirect(f"{craft.get_absolute_url()}#comments")
+    return render(request, "craft1/comment_confirm_delete.html", {"comment": comment, "craft": comment.craft})
 
 
 def glossary(request):

@@ -462,6 +462,32 @@ class CraftStory(models.Model):
         # the admin and reports already say "Story:"
         return f"{self.author} on {self.craft}"
 
+class Comment(models.Model):
+    MAX_LENGTH = 1000
+
+    craft = models.ForeignKey(Craft, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="craft_comments",
+    )
+    text = models.TextField(max_length=MAX_LENGTH, validators=[MaxLengthValidator(MAX_LENGTH)])
+    created_at = models.DateTimeField(auto_now_add=True)
+    is_hidden = models.BooleanField(default=False)
+    hidden_reason = models.TextField(blank=True)
+
+    objects = VisibleToQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return f"{self.author} on {self.craft}"
+
+    def get_absolute_url(self):
+        return f"{self.craft.get_absolute_url()}#comment-{self.pk}"
+
+
 def photo_upload_path(instance, filename):
     """crafts/<craft id>/<random>.<ext>, so every upload gets a new unique name."""
     extension = Path(filename).suffix.lower()

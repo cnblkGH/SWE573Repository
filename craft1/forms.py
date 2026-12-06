@@ -15,6 +15,7 @@ from .models import (
     Craft,
     CraftPart,
     CraftStory,
+    Comment,
     Material,
     Measurement,
     Photo,
@@ -587,6 +588,16 @@ class StoryForm(forms.ModelForm):
             "text": f"What this craft means to you, or what you know about it. Up to {CraftStory.MAX_LENGTH} characters.",
         }
         widgets = {"text": forms.Textarea(attrs={"rows": 8})}
+
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ["text"]
+        field_classes = {"text": LongTextField}
+        labels = {"text": "Your comment"}
+        help_texts = {"text": f"A short question or addition, up to {Comment.MAX_LENGTH} characters."}
+        widgets = {"text": forms.Textarea(attrs={"rows": 3})}
 
 
 class MoveCraftsForm(forms.Form):

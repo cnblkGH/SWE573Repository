@@ -5,13 +5,13 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
-from craft1.models import Craft, CraftStory
+from craft1.models import Comment, Craft, CraftStory
 
 from .forms import ReportForm
 from .models import Report
 
 
-def report_page(request, target, kind, back_url):
+def report_page(request, target, kind, back_url, noun=None):
     if target.author_id == request.user.id:
         raise PermissionDenied
     already = Report.objects.filter(
@@ -32,6 +32,7 @@ def report_page(request, target, kind, back_url):
         "form": form,
         "target": target,
         "kind": kind,
+        "noun": noun or kind,
         "back_url": back_url,
         "already": already,
     })
@@ -52,3 +53,13 @@ def report_story(request, pk):
     )
     story = get_object_or_404(stories.select_related("craft"), pk=pk)
     return report_page(request, story, "story", f"{story.craft.get_absolute_url()}#story-{story.pk}")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def report_comment(request, pk):
+    comments = Comment.objects.visible_to(request.user).filter(
+        craft__in=Craft.objects.visible_to(request.user)
+    )
+    comment = get_object_or_404(comments.select_related("craft", "author"), pk=pk)
+    return report_page(request, comment, "craft_comment", comment.get_absolute_url(), noun="comment")
