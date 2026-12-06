@@ -15,6 +15,7 @@ from .models import (
     CraftPart,
     CraftStory,
     Comment,
+    CraftFollow,
     Follow,
     Material,
     Measurement,
@@ -443,3 +444,12 @@ class CommentAdmin(admin.ModelAdmin):
     @admin.action(description="Show the selected comments again", permissions=["change"])
     def unhide_comments(self, request, queryset):
         unhide_targets(self, request, list(queryset))
+
+
+@admin.register(CraftFollow)
+class CraftFollowAdmin(admin.ModelAdmin):
+    list_display = ["user", "craft", "created_at"]
+    search_fields = ["user__username", "craft__name"]
+    list_select_related = ["user", "craft"]
+    autocomplete_fields = ["user", "craft"]
+    readonly_fields = ["created_at"]

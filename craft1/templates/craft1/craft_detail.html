@@ -23,7 +23,23 @@
             <h1 class="mb-1">{{ craft.name }}</h1>
             <p class="text-body-secondary mb-0">{{ craft.category }} · {{ craft.country.name }}</p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="small text-body-secondary">{{ craft_follower_count }} follower{{ craft_follower_count|pluralize }}</span>
+            {% if user.is_authenticated and not is_owner %}
+                {% if follows_craft %}
+                    <form method="post" action="{% url 'craft_unfollow' craft.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary" aria-pressed="true">Following<span class="visually-hidden">, press to unfollow</span></button>
+                    </form>
+                {% else %}
+                    <form method="post" action="{% url 'craft_follow' craft.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-primary">Follow</button>
+                    </form>
+                {% endif %}
+            {% elif not user.is_authenticated %}
+                <a class="btn btn-outline-primary" href="{% url 'login' %}?next={{ craft.get_absolute_url|urlencode }}">Log in to follow</a>
+            {% endif %}
             {% if is_owner %}
                 <a class="btn btn-outline-primary" href="{% url 'craft_edit' craft.pk %}">Edit</a>
                 <a class="btn btn-outline-primary" href="{% url 'craft_delete' craft.pk %}">Delete</a>
