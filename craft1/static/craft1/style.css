@@ -286,3 +286,8 @@ textarea:focus-visible {
     color: var(--craft-terracotta);
     margin-bottom: 0;
 }
+
+.card-owner-links {
+    position: relative;
+    z-index: 2;
+}

@@ -1,10 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Count, Prefetch, Q
-from django.http import JsonResponse
+from django.http import JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
@@ -20,6 +21,7 @@ from .forms import (
     attribute_rows,
 )
 from .models import Craft, CraftPart, CraftStory, Material, Technique, Tool
+from .people import search_people
 from .search import SEARCH_PREFETCH, matched_in
 
 
@@ -29,9 +31,18 @@ def filtered_crafts(request):
     return form, filter_crafts(visible, form)
 
 
-def querystring_without_page(request):
+def querystring_without_page(request, *names):
     params = request.GET.copy()
-    params.pop("page", None)
+    for name in names or ("page",):
+        params.pop(name, None)
+    return params.urlencode()
+
+
+def tab_query(query, tab=None):
+    params = QueryDict(mutable=True)
+    params["q"] = query
+    if tab:
+        params["tab"] = tab
     return params.urlencode()
 
 
@@ -58,16 +69,50 @@ def craft_list(request):
     form, crafts = filtered_crafts(request)
     crafts = crafts.select_related("category").prefetch_related("photos")
     query = form.cleaned_data.get("q", "") if form.is_bound and form.is_valid() else ""
-    if query:
-        crafts = crafts.select_related("author").prefetch_related(*SEARCH_PREFETCH)
-    paginator = Paginator(crafts, 12)
-    page_obj = paginator.get_page(request.GET.get("page"))
-    for craft in page_obj:
-        craft.matched_in = matched_in(craft, query) if query else []
-    return render(request, "craft1/craft_list.html", {
+    tab = "people" if query and request.GET.get("tab") == "people" else "crafts"
+    people = search_people(request.user, query) if query else None
+    context = {
         "form": form,
-        "page_obj": page_obj,
+        "query": query,
+        "tab": tab,
         "querystring": querystring_without_page(request),
+        "crafts_tab_query": querystring_without_page(request, "page", "tab"),
+        "people_tab_query": tab_query(query, "people"),
+    }
+    if tab == "people":
+        page_obj = Paginator(people, 20).get_page(request.GET.get("page"))
+        context["people_count"] = page_obj.paginator.count
+        context["craft_count"] = crafts.count()
+    else:
+        if query:
+            crafts = crafts.select_related("author").prefetch_related(*SEARCH_PREFETCH)
+        page_obj = Paginator(crafts, 12).get_page(request.GET.get("page"))
+        for craft in page_obj:
+            craft.matched_in = matched_in(craft, query) if query else []
+        context["craft_count"] = page_obj.paginator.count
+        context["people_count"] = people.count() if query else 0
+    context["page_obj"] = page_obj
+    return render(request, "craft1/craft_list.html", context)
+
+
+def profile(request, username):
+    person = get_object_or_404(User, username=username, is_active=True)
+    is_owner = request.user.is_authenticated and request.user.pk == person.pk
+    visible = Craft.objects.visible_to(request.user)
+    crafts = visible.filter(author=person).select_related("category").prefetch_related("photos")
+    stories = (
+        CraftStory.objects.visible_to(request.user)
+        .filter(author=person, craft__in=visible)
+        .select_related("craft")
+        .order_by("-created_at", "-id")
+    )
+    return render(request, "craft1/profile.html", {
+        "person": person,
+        "is_owner": is_owner,
+        "crafts": Paginator(crafts, 12).get_page(request.GET.get("page")),
+        "stories": Paginator(stories, 10).get_page(request.GET.get("stories_page")),
+        "crafts_query": querystring_without_page(request, "page"),
+        "stories_query": querystring_without_page(request, "stories_page"),
     })
 
 

@@ -993,11 +993,11 @@ After the fix:
 
 ### Checked by
 
-- [ ] `python manage.py test`: all tests pass
-- [ ] Clicking the material filter and typing "wo" right away shows Wool and Wood; choosing one and pressing Apply filters the list and the map
-- [ ] Keyboard only: tab into a filter, type, arrow keys, Enter, Escape
-- [ ] axe on the map and the list: no serious or critical issues
-- [ ] With JavaScript off, the plain selects still work
+- [x] `python manage.py test`: all tests pass
+- [X] Clicking the material filter and typing "wo" right away shows Wool and Wood; choosing one and pressing Apply filters the list and the map
+- [X] Keyboard only: tab into a filter, type, arrow keys, Enter, Escape
+- [X] axe on the map and the list: no serious or critical issues
+- [X] With JavaScript off, the plain selects still work
 
 ## Entry 26: measurements with units (#44)
 
@@ -1033,12 +1033,12 @@ After the fix:
 
 ### Checked by
 
-- [ ] `python manage.py migrate`, `load_sample_data --update`, `rebuild_search`
-- [ ] `python manage.py test`: all tests pass
-- [ ] Adding a craft with "diameter 40 cm, approximate" and "weight 1.2 kg": the page shows "Diameter: about 40 cm" and "Weight: 1.2 kg"
-- [ ] Choosing Weight disables the length units; the same kind twice, a negative number and a weight in cm are refused with a clear error
-- [ ] Editing shows the values as typed; removing one works
-- [ ] The kilim shows its length and width; the live site after the deploy too
+- [x] `python manage.py migrate`, `load_sample_data --update`, `rebuild_search`
+- [x] `python manage.py test`: all tests pass
+- [x] Adding a craft with "diameter 40 cm, approximate" and "weight 1.2 kg": the page shows "Diameter: about 40 cm" and "Weight: 1.2 kg"
+- [x] Choosing Weight disables the length units; the same kind twice, a negative number and a weight in cm are refused with a clear error
+- [x] Editing shows the values as typed; removing one works
+- [x] The kilim shows its length and width; the live site after the deploy too
 
 ## Entry 27: year made with precision (#45)
 
@@ -1071,11 +1071,11 @@ After the fix:
 
 ### Checked by
 
-- [ ] `python manage.py migrate`: the existing years become exact years; the Inuit carving shows 1989
-- [ ] `python manage.py test`: all tests pass
-- [ ] In the form, "Date made": choosing each precision shows only its fields; "around 1950", "1920 to 1940" and "19th century" save and show as "c. 1950", "1920–1940" and "19th century"
-- [ ] A second year before the first, a future year and a missing century are refused with a clear message
-- [ ] Editing a craft from the 19th century shows 19 under "Century"
+- [x] `python manage.py migrate`: the existing years become exact years; the Inuit carving shows 1989
+- [x] `python manage.py test`: all tests pass
+- [x] In the form, "Date made": choosing each precision shows only its fields; "around 1950", "1920 to 1940" and "19th century" save and show as "c. 1950", "1920–1940" and "19th century"
+- [x] A second year before the first, a future year and a missing century are refused with a clear message
+- [x] Editing a craft from the 19th century shows 19 under "Century"
 
 ## Entry 28: techniques, tools and materials with descriptions, and material groups (#46)
 
@@ -1110,10 +1110,44 @@ After the fix:
 
 ### Checked by
 
-- [ ] `python manage.py migrate`: the techniques and tools of the existing crafts become entries
+- [x] `python manage.py migrate`: the techniques and tools of the existing crafts become entries
+- [x] `python manage.py test`: all tests pass
+- [x] Filtering by Wood shows the five wooden sample crafts; searching "wood" finds the bağlama through its soundboard
+- [x] In the form, typing "Saw" suggests "saw" and uses it; the materials show Wood with its kinds under it
+- [x] On a craft page the popover opens with the mouse and the keyboard and closes with Escape
+- [x] `/glossary/` lists each entry once; a hidden craft is not shown to visitors
+- [x] Merging two tools in the admin moves their crafts; a new material appears under "No group yet"
+
+## Entry 29: profile pages and People search (#47)
+
+- **Issue / branch:** #47 / `47-profiles`
+- **How the AI was used:** first what a profile shows to whom, how to keep hidden content and stories on hidden crafts out, how to page two lists on one page, and how a "People" search fits next to the craft search; then snippets while building (the view, the shared card and pagination templates, the people search with `unaccent`, the profile link filter, the tests).
+- **AI output:** [ai-log/29-profiles-explanation.md](ai-log/29-profiles-explanation.md)
+
+### Key points from the explanations
+
+- A profile at `/users/<username>/` lists the person's crafts and stories through the same `visible_to()` rules as the rest of the site; a story is only listed when its craft is visible too.
+- The owner (and staff) also see hidden items with the reason; only the owner gets edit links.
+- Crafts and stories are paged separately (`page` and `stories_page`), each link keeping the other.
+- Contributor names link to the profile; a deleted user stays "deleted user" without a link.
+- "People" is a second tab of the search: people with at least one craft or story the viewer can see, matched by name or username with accents ignored (PostgreSQL `unaccent`).
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/views.py`, `craft1/urls.py` | The `profile` view; the craft list with the Crafts and People tabs. |
+| `craft1/people.py` | New: `contributors()` and `search_people()`. |
+| `craft1/migrations/0014_unaccent.py` | The `unaccent` extension. |
+| `craft1/templatetags/people.py` | `profile_link`. |
+| `profile.html`, `_craft_card.html`, `_pagination.html` (new), `craft_list.html`, `craft_detail.html`, `templates/base.html`, `style.css` | The profile page, the shared card and pagination, the tabs, the links, "My profile" in the account menu. |
+| `craft1/test_profiles.py` | New, 16 tests. |
+
+### Checked by
+
+- [ ] `python manage.py migrate`: the `unaccent` extension is created
 - [ ] `python manage.py test`: all tests pass
-- [ ] Filtering by Wood shows the five wooden sample crafts; searching "wood" finds the bağlama through its soundboard
-- [ ] In the form, typing "Saw" suggests "saw" and uses it; the materials show Wood with its kinds under it
-- [ ] On a craft page the popover opens with the mouse and the keyboard and closes with Escape
-- [ ] `/glossary/` lists each entry once; a hidden craft is not shown to visitors
-- [ ] Merging two tools in the admin moves their crafts; a new material appears under "No group yet"
+- [ ] A visitor sees only visible crafts and stories on a profile; the owner also sees hidden ones with the reason and edit links
+- [ ] Searching "Aylin" and opening "People" finds Aylin Demir; "lucia" finds Lucía Herrera
+- [ ] Craft and story authors link to the profile; "My profile" is in the account menu
+- [ ] An unknown username gives the 404 page

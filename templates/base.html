@@ -47,6 +47,7 @@
                                     {{ user.username }}
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" href="{% url 'profile' user.username %}">My profile</a></li>
                                     <li><a class="dropdown-item" href="{% url 'delete_account' %}">Delete account</a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
