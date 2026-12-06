@@ -1140,8 +1140,8 @@ After the fix:
 | `craft1/people.py` | New: `contributors()` and `search_people()`. |
 | `craft1/migrations/0014_unaccent.py` | The `unaccent` extension. |
 | `craft1/templatetags/people.py` | `profile_link`. |
-| `profile.html`, `_craft_card.html`, `_pagination.html` (new), `craft_list.html`, `craft_detail.html`, `templates/base.html`, `style.css` | The profile page, the shared card and pagination, the tabs, the links, "My profile" in the account menu. |
-| `craft1/test_profiles.py` | New, 16 tests. |
+| `profile.html`, `_craft_card.html`, `_pagination.html` (new), `craft_list.html`, `craft_detail.html`, `templates/base.html`, `style.css` | The profile page, the shared card and pagination, the tabs, the links, "My profile" in the account menu, "Search crafts and people" in the header search. |
+| `craft1/test_profiles.py` | New, 17 tests. |
 
 ### Checked by
 

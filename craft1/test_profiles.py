@@ -157,6 +157,10 @@ class PeopleSearchTests(ProfileTestBase):
         self.assertContains(people, "Crafts (1)")
         self.assertContains(people, f'href="{self.url}"')
 
+    def test_the_header_search_mentions_people(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, 'placeholder="Search crafts and people"')
+
     def test_no_tabs_without_a_search(self):
         response = self.client.get(reverse("craft_list"), {"tab": "people"})
         self.assertEqual(response.context["tab"], "crafts")

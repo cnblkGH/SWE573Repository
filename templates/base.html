@@ -27,9 +27,9 @@
                 </button>
                 <div class="collapse navbar-collapse" id="main-nav">
                     <form class="d-flex ms-lg-3 my-2 my-lg-0" role="search" method="get" action="{% url 'craft_list' %}">
-                        <label for="site-search" class="visually-hidden">Search crafts</label>
-                        <input class="form-control me-2" type="search" id="site-search" name="q"
-                               placeholder="Search crafts" value="{{ request.GET.q }}">
+                        <label for="site-search" class="visually-hidden">Search crafts and people</label>
+                        <input class="form-control me-2 site-search" type="search" id="site-search" name="q"
+                               placeholder="Search crafts and people" value="{{ request.GET.q }}">
                         <button class="btn btn-light" type="submit">Search</button>
                     </form>
                     <ul class="navbar-nav ms-auto">
