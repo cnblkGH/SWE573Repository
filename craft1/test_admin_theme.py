@@ -112,7 +112,7 @@ class NeedsAttentionTests(CraftTestBase):
         self.assertEqual(listing.context["cl"].result_count, 2)
 
     def test_pending_categories_are_counted_and_linked(self):
-        Category.objects.create(name="Basketry", status=Category.Status.PENDING)
+        Category.objects.create(name="Tin toys", status=Category.Status.PENDING)
         response = self.box()
         url = f'{reverse("admin:craft1_category_changelist")}?status__exact=pending'
         self.assertContains(response, f'<a href="{url}"><span class="count">1</span> category suggestion to review</a>', html=True)

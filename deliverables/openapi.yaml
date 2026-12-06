@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
   title: Indigenous Crafts Showcase
-  version: "1.1.0"
+  version: "1.2.0"
   description: |
-    Every URL of the Indigenous Crafts Showcase (`main` after #40).
+    Every URL of the Indigenous Crafts Showcase (`main` after #57).
 
     The site is server-rendered Django (TD-02): most endpoints return HTML pages, and forms are sent as
     `application/x-www-form-urlencoded` (or `multipart/form-data` when they carry photos). The only JSON
@@ -17,8 +17,8 @@ info:
     **Login required.** A visitor who opens a page marked "login required" is redirected (302) to
     `/accounts/login/?next=<the page>`.
 
-    **Hidden content.** A craft or story hidden by an admin is "not found" (404) for everyone except
-    its owner and staff.
+    **Hidden content.** A craft, story or comment hidden by an admin is "not found" (404) for everyone
+    except its owner and staff. A private collection is "not found" for everyone except its owner.
 
     **Free hosting.** The first request after 15 minutes without visitors takes about a minute while
     the server wakes up.
@@ -35,8 +35,16 @@ tags:
     description: Map, list, craft pages, adding, editing and deleting crafts
   - name: Stories
     description: A user's own story about a craft
+  - name: Comments
+    description: Short comments on crafts
   - name: Reports
-    description: Reporting crafts and stories
+    description: Reporting crafts, stories and comments
+  - name: People
+    description: Profiles, following people and crafts, the feed, appreciations
+  - name: Collections
+    description: Saving crafts to named collections
+  - name: Glossary
+    description: Techniques, tools and materials
   - name: Accounts
     description: Register, log in, log out, delete account
   - name: Photos
@@ -70,7 +78,11 @@ components:
     Search:
       name: q
       in: query
-      description: Part of the craft's name, any case.
+      description: >-
+        Words to search for. Searches the name, materials (with their broader material), parts, techniques,
+        tools, maker, details, category, country, region, contributor, measurements, date made, description,
+        how it was made and culture. Every word must match (also the start of a word); accents and case are
+        ignored; small typos in the name are tolerated.
       schema:
         type: string
         maxLength: 100
@@ -91,9 +103,45 @@ components:
     Material:
       name: material
       in: query
-      description: Id of a material. Also finds crafts that use it only in a part. Invalid values are ignored.
+      description: >-
+        Id of a material. Also finds crafts that use it only in a part, and crafts that use one of its kinds
+        (Wood also finds Birch wood). Invalid values are ignored.
       schema:
         type: integer
+    BBox:
+      name: bbox
+      in: query
+      description: >-
+        The map area, "south,west,north,east" in decimal degrees. Only the public point of each craft is
+        compared (the rounded point for region-only crafts, NFR-06). West greater than east crosses the date
+        line. A broken value is ignored.
+      schema:
+        type: string
+        example: "14.5,-118.4,32.7,-86.7"
+    Username:
+      name: username
+      in: path
+      required: true
+      description: The user's username.
+      schema:
+        type: string
+        example: sample-aylin
+    CommentId:
+      name: pk
+      in: path
+      required: true
+      description: The comment's id.
+      schema:
+        type: integer
+        example: 1
+    CollectionId:
+      name: pk
+      in: path
+      required: true
+      description: The collection's id.
+      schema:
+        type: integer
+        example: 1
     Color:
       name: color
       in: query
@@ -167,6 +215,17 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/MapCraft"
+  requestBodies:
+    CsrfOnly:
+      required: true
+      content:
+        application/x-www-form-urlencoded:
+          schema:
+            type: object
+            required: [csrfmiddlewaretoken]
+            properties:
+              csrfmiddlewaretoken:
+                $ref: "#/components/schemas/CsrfToken"
   responses:
     Page:
       description: The page.
@@ -183,7 +242,7 @@ components:
     ToLogin:
       description: Not logged in. Redirect to `/accounts/login/?next=<this page>`.
     Forbidden:
-      description: Not allowed (someone else's craft, or your own craft or story for reports). The 403 page.
+      description: Not allowed (someone else's craft or collection, or your own craft, story or comment for reports). The 403 page.
       content:
         text/html:
           schema:
@@ -211,13 +270,15 @@ paths:
         The welcome section (what the site is, the number of public crafts, countries and contributors,
         and how to use it), the filter row and the map. The pins are loaded from `/crafts/map-data/` with the
         same filters. A visitor who hides the welcome section gets the `intro_hidden=1` cookie (one year,
-        SameSite=Lax), and the page is then served without the section.
+        SameSite=Lax), and the page is then served without the section. After the map is moved or zoomed,
+        "Search this area" reloads the page with `bbox`.
       parameters:
         - $ref: "#/components/parameters/Search"
         - $ref: "#/components/parameters/Country"
         - $ref: "#/components/parameters/Category"
         - $ref: "#/components/parameters/Material"
         - $ref: "#/components/parameters/Color"
+        - $ref: "#/components/parameters/BBox"
       responses:
         "200":
           $ref: "#/components/responses/Page"
@@ -225,13 +286,24 @@ paths:
     get:
       tags: [Crafts]
       summary: List of crafts
-      description: Cards with the main photo, name, country and category, 12 per page, newest first. Uses the same filters as the map.
+      description: >-
+        Cards with the main photo, name, country, category and number of appreciations, 12 per page, newest
+        first (with a search: best match first, with "Matched in ..."). Uses the same filters as the map. With
+        a search, the "People" tab lists users with at least one craft or story the viewer can see whose name
+        or username matches, 20 per page.
       parameters:
         - $ref: "#/components/parameters/Search"
         - $ref: "#/components/parameters/Country"
         - $ref: "#/components/parameters/Category"
         - $ref: "#/components/parameters/Material"
         - $ref: "#/components/parameters/Color"
+        - $ref: "#/components/parameters/BBox"
+        - name: tab
+          in: query
+          description: "`people` shows the People tab of a search; anything else shows the crafts."
+          schema:
+            type: string
+            enum: [crafts, people]
         - name: page
           in: query
           description: Page number. A number past the end shows the last page.
@@ -260,6 +332,7 @@ paths:
         - $ref: "#/components/parameters/Category"
         - $ref: "#/components/parameters/Material"
         - $ref: "#/components/parameters/Color"
+        - $ref: "#/components/parameters/BBox"
       responses:
         "200":
           description: The visible crafts, newest first.
@@ -331,8 +404,8 @@ paths:
       tags: [Crafts]
       summary: Add a craft (login required)
       description: |
-        The craft form with four formsets: photos (prefix `photos`, at least 1, at most 10), parts (`parts`),
-        details (`attributes`) and sources (`sources`). Each formset needs its management fields
+        The craft form with five formsets: photos (prefix `photos`, at least 1, at most 10), measurements
+        (`measurements`), parts (`parts`), details (`attributes`) and sources (`sources`). Each formset needs its management fields
         (`<prefix>-TOTAL_FORMS`, `<prefix>-INITIAL_FORMS`, `<prefix>-MIN_NUM_FORMS`, `<prefix>-MAX_NUM_FORMS`)
         and its rows as `<prefix>-<n>-<field>`. Photos are resized to at most 1600 px and stored as JPEG.
       security:
@@ -358,15 +431,19 @@ paths:
                   maxLength: 150
                 how_made:
                   type: string
-                technique:
+                technique_names:
                   type: string
-                  maxLength: 100
-                tools:
+                  maxLength: 500
+                  description: Comma-separated techniques; existing names (any case) are reused, new ones are added to the list.
+                  example: backstrap weaving, brocade
+                tool_names:
                   type: string
-                  maxLength: 200
+                  maxLength: 500
+                  description: Comma-separated tools; existing names (any case) are reused.
+                  example: backstrap loom, pick
                 materials:
                   type: array
-                  description: Ids of existing materials. At least one material, from this list or `new_materials`.
+                  description: Ids of existing materials. At least one material, from this list or `new_materials`. Pick the most specific one (Birch wood rather than Wood).
                   items:
                     type: integer
                 new_materials:
@@ -392,9 +469,20 @@ paths:
                 size:
                   type: string
                   maxLength: 100
-                year_made:
+                  description: Size notes, for what the measurements don't cover.
+                year_precision:
+                  type: string
+                  enum: ["", exact, around, between, century, unknown]
+                  description: How exactly the date made is known.
+                year_from:
                   type: integer
-                  description: Not in the future.
+                  description: The year for exact and around, the first year for between. Not in the future.
+                year_to:
+                  type: integer
+                  description: Only for between; not before year_from.
+                century:
+                  type: integer
+                  description: Only for century, e.g. 19 for the 1800s.
                 latitude:
                   type: number
                   minimum: -90
@@ -423,6 +511,23 @@ paths:
                 photos-0-caption:
                   type: string
                   maxLength: 200
+                measurements-TOTAL_FORMS:
+                  type: integer
+                measurements-INITIAL_FORMS:
+                  type: integer
+                measurements-0-kind:
+                  type: string
+                  enum: [length, width, height, depth, diameter, weight]
+                  description: Each kind at most once.
+                measurements-0-amount:
+                  type: number
+                  minimum: 0.01
+                measurements-0-unit:
+                  type: string
+                  enum: [mm, cm, m, in, g, kg]
+                  description: g or kg for weight, a length unit otherwise.
+                measurements-0-approximate:
+                  type: boolean
                 parts-0-name:
                   type: string
                   maxLength: 80
@@ -454,8 +559,11 @@ paths:
       summary: Craft page
       description: |
         Everything about one craft: photos with alt text and credit, the map (a pin, or a circle and the
-        region name), contributor and date, maker, technique, tools, materials, parts, colours, size, year,
-        details, description, how it was made, culture, sources and the visible stories.
+        region name), the number of appreciations and followers with the Appreciate and Follow buttons,
+        contributor (linked to the profile) and date, maker, techniques, tools, measurements, size notes,
+        date made, materials and parts (with a popover for those with a description), colours, details,
+        description, how it was made, culture, sources, the visible stories and comments, "Save to a
+        collection" for logged-in users, and up to six related crafts.
 
         Example request (deployed site):
 
@@ -488,12 +596,12 @@ paths:
                     <dl>
                       <dt>Added by</dt><dd>Aylin Demir · 30 November 2026</dd>
                       <dt>Technique</dt><dd>slit tapestry weaving</dd>
-                      <dt>Tools</dt><dd>upright loom, wooden beater comb, shears</dd>
-                      <dt>Size</dt><dd>about 120 x 180 cm</dd>
+                      <dt>Tools</dt><dd>beater comb, shears, upright loom</dd>
+                      <dt>Measurements</dt><dd>Length: about 180 cm, Width: about 120 cm</dd>
                     </dl>
                     <h2>Materials</h2> ... Wool
                     <h2>Colours</h2> ... Red, Blue, Brown, White
-                    <h2>Details</h2> ... Dyes: natural and synthetic; Weave: slit tapestry
+                    <h2>Details</h2> ... Dyes: natural and synthetic; Motifs: stepped diamonds in rows, inside a patterned border
                     <h2>About</h2> ...
                     <h2>How it was made</h2> ...
                     <h2>Culture and community</h2> ...
@@ -891,9 +999,11 @@ paths:
                   type: string
       responses:
         "302":
-          description: Logged in, sets the `sessionid` cookie. Redirect to `next` (same site only) or the home page.
+          description: >-
+            Logged in, sets the `sessionid` cookie. Redirect to `next` (same site only) or the home page. A banned
+            user with the right password is not logged in but redirected to `/accounts/suspended/`.
         "200":
-          description: The form with one message that doesn't say whether the username or the password was wrong.
+          description: The form with one message that doesn't say whether the username or the password was wrong (also for banned users).
   /accounts/logout/:
     post:
       tags: [Accounts]
@@ -954,6 +1064,423 @@ paths:
           description: Deleted and logged out. Redirect to the home page.
         "200":
           description: Wrong password; nothing is deleted.
+  /accounts/suspended/:
+    get:
+      tags: [Accounts]
+      summary: Account suspended page
+      description: >-
+        Shown after a login with the right password to a banned account: the reason, and a form to write to
+        the moderators (at most three unhandled messages). Without such a login attempt, or when someone is
+        logged in on this browser, it redirects.
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          description: No banned login attempt (to the login page), the ban was lifted (to the login page), or logged in (to the home page).
+    post:
+      tags: [Accounts]
+      summary: Write to the moderators
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [csrfmiddlewaretoken, text]
+              properties:
+                csrfmiddlewaretoken:
+                  $ref: "#/components/schemas/CsrfToken"
+                text:
+                  type: string
+                  maxLength: 2000
+      responses:
+        "302":
+          description: Sent (or refused after three unhandled messages). Redirect to this page.
+        "200":
+          $ref: "#/components/responses/FormWithErrors"
+  /glossary/:
+    get:
+      tags: [Glossary]
+      summary: Glossary of techniques, tools and materials
+      description: >-
+        Every technique, tool and material used by a craft the viewer can see, with its description, its
+        broader material or kinds, and links to those crafts. Hidden crafts appear only for their owner and staff.
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+  /users/{username}/:
+    get:
+      tags: [People]
+      summary: Profile page
+      description: >-
+        Display name, follower and following counts with the Follow button, the user's crafts (12 per page),
+        public collections and stories (10 per page). The owner also sees their hidden crafts and stories with
+        the reason, their private collections and their activity list (20 per page), which is marked read
+        when opened.
+      parameters:
+        - $ref: "#/components/parameters/Username"
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: stories_page
+          in: query
+          schema:
+            type: integer
+        - name: activity_page
+          in: query
+          description: Only for the owner.
+          schema:
+            type: integer
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "404":
+          description: No active user with this username.
+  /users/{username}/follow/:
+    post:
+      tags: [People]
+      summary: Follow a user (login required)
+      description: Following yourself or someone you already follow changes nothing and shows a message.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/Username"
+      requestBody:
+        $ref: "#/components/requestBodies/CsrfOnly"
+      responses:
+        "302":
+          description: Redirect to the profile. Not logged in -> redirect to the login page.
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+  /users/{username}/unfollow/:
+    post:
+      tags: [People]
+      summary: Unfollow a user (login required)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/Username"
+      requestBody:
+        $ref: "#/components/requestBodies/CsrfOnly"
+      responses:
+        "302":
+          description: Redirect to the profile.
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /feed/:
+    get:
+      tags: [People]
+      summary: Your feed (login required)
+      description: >-
+        Newest first, 20 per page: new crafts and stories of the people you follow, and new stories, comments
+        and meaningful changes ("updated") of the crafts you follow. Each item once; your own stories and
+        comments are left out; hidden crafts, stories and comments never appear.
+      security:
+        - session: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          $ref: "#/components/responses/ToLogin"
+  /crafts/{pk}/comments/:
+    post:
+      tags: [Comments]
+      summary: Comment on a craft (login required)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [csrfmiddlewaretoken, text]
+              properties:
+                csrfmiddlewaretoken:
+                  $ref: "#/components/schemas/CsrfToken"
+                text:
+                  type: string
+                  maxLength: 1000
+                  description: Not only spaces.
+      responses:
+        "302":
+          description: Added. Redirect to `/crafts/{pk}/#comment-<id>`.
+        "200":
+          description: The craft page with the error under the comment field and the text kept.
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+  /comments/{pk}/delete/:
+    get:
+      tags: [Comments]
+      summary: Confirmation page for deleting your comment (login required)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CommentId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "404":
+          description: Not your comment, or the craft is hidden.
+    post:
+      tags: [Comments]
+      summary: Delete your comment (login required)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CommentId"
+      requestBody:
+        $ref: "#/components/requestBodies/CsrfOnly"
+      responses:
+        "302":
+          description: Deleted. Redirect to `/crafts/{pk}/#comments`.
+        "404":
+          description: Not your comment, or the craft is hidden.
+  /comments/{pk}/report/:
+    get:
+      tags: [Reports]
+      summary: Report form for a comment (login required)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CommentId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "302":
+          $ref: "#/components/responses/ToLogin"
+        "403":
+          description: Your own comment.
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: [Reports]
+      summary: Report a comment (login required)
+      description: One open report per user per comment.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CommentId"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/ReportForm"
+      responses:
+        "302":
+          description: Sent. Redirect to the comment on the craft page.
+        "200":
+          $ref: "#/components/responses/FormWithErrors"
+        "403":
+          description: Your own comment.
+  /crafts/{pk}/follow/:
+    post:
+      tags: [People]
+      summary: Follow a craft (login required)
+      description: Not your own craft. Its new stories, comments and meaningful changes appear in your feed.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      requestBody:
+        $ref: "#/components/requestBodies/CsrfOnly"
+      responses:
+        "302":
+          description: Redirect to the craft page.
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /crafts/{pk}/unfollow/:
+    post:
+      tags: [People]
+      summary: Stop following a craft (login required)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      requestBody:
+        $ref: "#/components/requestBodies/CsrfOnly"
+      responses:
+        "302":
+          description: Redirect to the craft page.
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /crafts/{pk}/appreciate/:
+    post:
+      tags: [People]
+      summary: Appreciate a craft (login required)
+      description: Once per user and craft; not your own craft.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      requestBody:
+        $ref: "#/components/requestBodies/CsrfOnly"
+      responses:
+        "302":
+          description: Redirect to `/crafts/{pk}/#appreciate`.
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /crafts/{pk}/unappreciate/:
+    post:
+      tags: [People]
+      summary: Take an appreciation back (login required)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      requestBody:
+        $ref: "#/components/requestBodies/CsrfOnly"
+      responses:
+        "302":
+          description: Redirect to `/crafts/{pk}/#appreciate`.
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /crafts/{pk}/save/:
+    post:
+      tags: [Collections]
+      summary: Save a craft to a collection (login required)
+      description: >-
+        Either one of your collections or a name for a new one (an existing name in any case is reused).
+        Saving twice keeps one.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CraftId"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [csrfmiddlewaretoken]
+              properties:
+                csrfmiddlewaretoken:
+                  $ref: "#/components/schemas/CsrfToken"
+                collection:
+                  type: integer
+                  description: Id of one of your collections.
+                new_name:
+                  type: string
+                  maxLength: 80
+                  example: "Lesson: Türkiye"
+      responses:
+        "302":
+          description: Saved, or an error message. Redirect to `/crafts/{pk}/#save`.
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /collections/{pk}/:
+    get:
+      tags: [Collections]
+      summary: A collection
+      description: Its crafts the viewer may see, newest added first, 12 per page; for the owner the forms to change it.
+      parameters:
+        - $ref: "#/components/parameters/CollectionId"
+        - name: page
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "404":
+          description: Doesn't exist, or private and not yours.
+  /collections/{pk}/edit/:
+    post:
+      tags: [Collections]
+      summary: Rename a collection or make it public or private (owner only)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CollectionId"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [csrfmiddlewaretoken, name]
+              properties:
+                csrfmiddlewaretoken:
+                  $ref: "#/components/schemas/CsrfToken"
+                name:
+                  type: string
+                  maxLength: 80
+                public:
+                  type: string
+                  description: "`on` for public; leave out for private."
+      responses:
+        "302":
+          description: Saved (or a duplicate name refused with a message). Redirect to the collection.
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Doesn't exist, or private and not yours.
+  /collections/{pk}/remove/{craft_pk}/:
+    post:
+      tags: [Collections]
+      summary: Remove a craft from a collection (owner only)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CollectionId"
+        - name: craft_pk
+          in: path
+          required: true
+          description: The craft's id.
+          schema:
+            type: integer
+      requestBody:
+        $ref: "#/components/requestBodies/CsrfOnly"
+      responses:
+        "302":
+          description: Redirect to the collection.
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Doesn't exist, or private and not yours.
+  /collections/{pk}/delete/:
+    get:
+      tags: [Collections]
+      summary: Confirmation page for deleting a collection (owner only)
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CollectionId"
+      responses:
+        "200":
+          $ref: "#/components/responses/Page"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          description: Doesn't exist, or private and not yours.
+    post:
+      tags: [Collections]
+      summary: Delete a collection (owner only)
+      description: The crafts in it stay on the site.
+      security:
+        - session: []
+      parameters:
+        - $ref: "#/components/parameters/CollectionId"
+      requestBody:
+        $ref: "#/components/requestBodies/CsrfOnly"
+      responses:
+        "302":
+          description: Deleted. Redirect to your profile's collections.
+        "403":
+          $ref: "#/components/responses/Forbidden"
   /media/{name}:
     get:
       tags: [Photos]

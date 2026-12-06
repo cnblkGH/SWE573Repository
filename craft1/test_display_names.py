@@ -33,12 +33,12 @@ class DisplayNameOnPagesTests(CraftTestBase):
 
     def test_craft_page_shows_the_contributor_name(self):
         response = self.client.get(self.craft.get_absolute_url())
-        self.assertContains(response, "Ayşe Kaya ·")
-        self.assertNotContains(response, "ayse ·")
+        self.assertContains(response, "Ayşe Kaya</a> ·")
+        self.assertNotContains(response, ">ayse</a>")
 
     def test_story_by_a_user_without_a_name_shows_the_username(self):
         response = self.client.get(self.craft.get_absolute_url())
-        self.assertContains(response, "mehmet ·")
+        self.assertContains(response, "mehmet</a> ·")
 
     def test_report_form_shows_the_story_author_name(self):
         self.other.first_name = "Mehmet"

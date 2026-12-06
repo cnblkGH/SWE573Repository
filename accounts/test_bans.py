@@ -1,3 +1,4 @@
+from django.contrib.admin.templatetags.admin_list import result_headers
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
 from django.test import Client
@@ -62,7 +63,7 @@ class BanActionTests(BanTestBase):
     def test_the_suspended_columns_can_be_sorted(self):
         self.ban([self.other])
         listing = self.client.get(self.url)
-        headers = {header["text"]: header for header in listing.context["cl"].result_headers if "text" in header}
+        headers = {header["text"]: header for header in result_headers(listing.context["cl"])}
         self.assertTrue(headers["Suspended"]["sortable"])
         index = list(listing.context["cl"].list_display).index("is_banned")
         users = self.client.get(self.url, {"o": f"-{index}"}).context["cl"].result_list
@@ -70,7 +71,7 @@ class BanActionTests(BanTestBase):
         ModeratorMessage.objects.create(user=self.other, text="Please check again.")
         messages_url = reverse("admin:accounts_moderatormessage_changelist")
         listing = self.client.get(messages_url)
-        headers = {header["text"]: header for header in listing.context["cl"].result_headers if "text" in header}
+        headers = {header["text"]: header for header in result_headers(listing.context["cl"])}
         self.assertTrue(headers["Still suspended"]["sortable"])
 
     def test_the_suspended_filters(self):

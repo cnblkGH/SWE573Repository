@@ -1,14 +1,15 @@
 Creating test database for alias 'default' ('test_crafts')...
-Found 329 test(s).
+Found 616 test(s).
 Operations to perform:
-  Synchronize unmigrated apps: accounts, crispy_bootstrap5, crispy_forms, django_countries, messages, staticfiles
-  Apply all migrations: admin, auth, contenttypes, craft1, filestore, moderation, sessions
+  Synchronize unmigrated apps: crispy_bootstrap5, crispy_forms, django_countries, messages, postgres, staticfiles
+  Apply all migrations: accounts, admin, auth, contenttypes, craft1, filestore, moderation, sessions
 Synchronizing apps without migrations:
   Creating tables...
     Running deferred SQL...
 Running migrations:
   Applying contenttypes.0001_initial... OK
   Applying auth.0001_initial... OK
+  Applying accounts.0001_initial... OK
   Applying admin.0001_initial... OK
   Applying admin.0002_logentry_remove_auto_add... OK
   Applying admin.0003_logentry_add_action_flag_choices... OK
@@ -31,11 +32,42 @@ Running migrations:
   Applying craft1.0005_seed_colors... OK
   Applying craft1.0006_craftstory... OK
   Applying craft1.0007_alter_source_source_has_url_or_description... OK
+  Applying craft1.0008_craft_search... OK
+  Applying craft1.0009_measurement... OK
+  Applying craft1.0010_year_made_precision... OK
+  Applying craft1.0011_techniques_tools_material_groups... OK
+  Applying craft1.0012_fill_techniques_tools... OK
+  Applying craft1.0013_remove_craft_technique_text_tools_text... OK
+  Applying craft1.0014_unaccent... OK
+  Applying craft1.0015_follow... OK
+  Applying craft1.0016_comment... OK
+  Applying craft1.0017_craftfollow_changed_at... OK
+  Applying craft1.0018_appreciation... OK
+  Applying craft1.0019_activity... OK
+  Applying craft1.0020_collection... OK
+  Applying craft1.0021_craft_public_location... OK
   Applying filestore.0001_initial... OK
   Applying moderation.0001_initial... OK
-  Applying sessions.0001_initial...test_craft_page_shows_deleted_user (accounts.tests.DeleteAccountTests.test_craft_page_shows_deleted_user) ... C:\SWE573Repository\.venv\Lib\site-packages\django\core\handlers\base.py:63: UserWarning: No directory at: C:\SWE573Repository\staticfiles\
+  Applying moderation.0002_report_comment... OK
+  Applying sessions.0001_initial...test_a_logged_in_user_is_logged_out (accounts.test_bans.BanActionTests.test_a_logged_in_user_is_logged_out) ... C:\SWE573Repository\.venv\Lib\site-packages\django\core\handlers\base.py:63: UserWarning: No directory at: C:\SWE573Repository\staticfiles\
   mw_instance = middleware(adapted_handler)
 ok
+test_banning_records_the_reason_and_who (accounts.test_bans.BanActionTests.test_banning_records_the_reason_and_who) ... ok
+test_staff_and_yourself_cant_be_banned (accounts.test_bans.BanActionTests.test_staff_and_yourself_cant_be_banned) ... ok
+test_the_first_step_asks_for_the_reason_and_changes_nothing (accounts.test_bans.BanActionTests.test_the_first_step_asks_for_the_reason_and_changes_nothing) ... ok
+test_the_suspended_columns_can_be_sorted (accounts.test_bans.BanActionTests.test_the_suspended_columns_can_be_sorted) ... ok
+test_the_suspended_filters (accounts.test_bans.BanActionTests.test_the_suspended_filters) ... ok
+test_their_crafts_and_stories_stay (accounts.test_bans.BanActionTests.test_their_crafts_and_stories_stay) ... ok
+test_a_wrong_password_shows_the_normal_error (accounts.test_bans.SuspendedLoginTests.test_a_wrong_password_shows_the_normal_error) ... ok
+test_lifting_the_ban_from_the_messages (accounts.test_bans.SuspendedLoginTests.test_lifting_the_ban_from_the_messages) ... ok
+test_lifting_the_ban_lets_them_log_in_again (accounts.test_bans.SuspendedLoginTests.test_lifting_the_ban_lets_them_log_in_again) ... ok
+test_logging_in_as_someone_else_closes_the_page (accounts.test_bans.SuspendedLoginTests.test_logging_in_as_someone_else_closes_the_page) ... ok
+test_the_number_of_open_messages_is_limited (accounts.test_bans.SuspendedLoginTests.test_the_number_of_open_messages_is_limited) ... ok
+test_the_page_needs_a_login_attempt (accounts.test_bans.SuspendedLoginTests.test_the_page_needs_a_login_attempt) ... ok
+test_the_right_password_leads_to_the_suspended_page (accounts.test_bans.SuspendedLoginTests.test_the_right_password_leads_to_the_suspended_page) ... ok
+test_the_suspended_page_shows_the_reason_and_the_form (accounts.test_bans.SuspendedLoginTests.test_the_suspended_page_shows_the_reason_and_the_form) ... ok
+test_writing_to_the_moderators (accounts.test_bans.SuspendedLoginTests.test_writing_to_the_moderators) ... ok
+test_craft_page_shows_deleted_user (accounts.tests.DeleteAccountTests.test_craft_page_shows_deleted_user) ... ok
 test_crafts_stay_stories_and_reports_go (accounts.tests.DeleteAccountTests.test_crafts_stay_stories_and_reports_go) ... ok
 test_get_does_not_delete (accounts.tests.DeleteAccountTests.test_get_does_not_delete) ... ok
 test_needs_login (accounts.tests.DeleteAccountTests.test_needs_login) ... ok
@@ -64,6 +96,9 @@ test_register_creates_the_user_logs_in_and_goes_home (accounts.tests.RegisterTes
 test_register_page_has_the_fields (accounts.tests.RegisterTests.test_register_page_has_the_fields) ... ok
 test_username_already_used_in_any_case (accounts.tests.RegisterTests.test_username_already_used_in_any_case) ... ok
 test_weak_password_is_rejected (accounts.tests.RegisterTests.test_weak_password_is_rejected) ... ok
+test_index_shows_the_index_title (config.test_admin_site.AdminSiteTests.test_index_shows_the_index_title) ... ok
+test_login_page_shows_the_site_name (config.test_admin_site.AdminSiteTests.test_login_page_shows_the_site_name) ... ok
+test_view_site_link_goes_to_the_home_page (config.test_admin_site.AdminSiteTests.test_view_site_link_goes_to_the_home_page) ... ok
 test_docs_page_loads_swagger_ui_with_integrity_hashes (config.test_api_docs.ApiDocsPageTests.test_docs_page_loads_swagger_ui_with_integrity_hashes) ... ok
 test_footer_links_to_the_docs (config.test_api_docs.ApiDocsPageTests.test_footer_links_to_the_docs) ... ok
 test_only_get_and_head (config.test_api_docs.ApiDocsPageTests.test_only_get_and_head) ... ok
@@ -85,6 +120,39 @@ test_form_with_a_valid_token_still_works (config.tests.ErrorPageTests.test_form_
 test_hidden_craft_of_someone_else_gives_the_404_page (config.tests.ErrorPageTests.test_hidden_craft_of_someone_else_gives_the_404_page) ... ok
 test_someone_elses_edit_url_gives_the_403_page (config.tests.ErrorPageTests.test_someone_elses_edit_url_gives_the_403_page) ... ok
 test_unknown_url_gives_the_404_page (config.tests.ErrorPageTests.test_unknown_url_gives_the_404_page) ... ok
+test_events_go_with_the_account (craft1.test_activity.ActivityListTests.test_events_go_with_the_account) ... ok
+test_only_the_owner_sees_their_activity (craft1.test_activity.ActivityListTests.test_only_the_owner_sees_their_activity) ... ok
+test_opening_it_marks_the_events_read (craft1.test_activity.ActivityListTests.test_opening_it_marks_the_events_read) ... ok
+test_the_owner_sees_the_events_with_the_reason_newest_first (craft1.test_activity.ActivityListTests.test_the_owner_sees_the_events_with_the_reason_newest_first) ... ok
+test_the_query_count_does_not_grow (craft1.test_activity.ActivityListTests.test_the_query_count_does_not_grow) ... ok
+test_hiding_a_craft_in_the_admin_creates_an_event_with_the_reason (craft1.test_activity.HiddenEventTests.test_hiding_a_craft_in_the_admin_creates_an_event_with_the_reason) ... ok
+test_hiding_from_a_report_and_showing_again (craft1.test_activity.HiddenEventTests.test_hiding_from_a_report_and_showing_again) ... ok
+test_showing_something_that_wasnt_hidden_creates_nothing (craft1.test_activity.HiddenEventTests.test_showing_something_that_wasnt_hidden_creates_nothing) ... ok
+test_staff_hiding_their_own_craft_get_no_event (craft1.test_activity.HiddenEventTests.test_staff_hiding_their_own_craft_get_no_event) ... ok
+test_stories_and_comments_too (craft1.test_activity.HiddenEventTests.test_stories_and_comments_too) ... ok
+test_a_comment_appreciation_and_follows (craft1.test_activity.SocialEventTests.test_a_comment_appreciation_and_follows) ... ok
+test_a_long_comment_is_shortened (craft1.test_activity.SocialEventTests.test_a_long_comment_is_shortened) ... ok
+test_doing_it_twice_creates_one_event (craft1.test_activity.SocialEventTests.test_doing_it_twice_creates_one_event) ... ok
+test_no_event_for_your_own_actions_on_your_own_content (craft1.test_activity.SocialEventTests.test_no_event_for_your_own_actions_on_your_own_content) ... ok
+test_both_themes_define_the_same_colours (craft1.test_admin_theme.AdminThemeTests.test_both_themes_define_the_same_colours) ... ok
+test_the_admin_loads_the_site_colours (craft1.test_admin_theme.AdminThemeTests.test_the_admin_loads_the_site_colours) ... ok
+test_the_header_and_buttons_use_the_site_browns (craft1.test_admin_theme.AdminThemeTests.test_the_header_and_buttons_use_the_site_browns) ... ok
+test_the_text_colours_meet_wcag_aa (craft1.test_admin_theme.AdminThemeTests.test_the_text_colours_meet_wcag_aa) ... ok
+test_nothing_waiting (craft1.test_admin_theme.NeedsAttentionTests.test_nothing_waiting) ... ok
+test_pending_categories_are_counted_and_linked (craft1.test_admin_theme.NeedsAttentionTests.test_pending_categories_are_counted_and_linked) ... ok
+test_staff_without_the_permission_dont_see_the_counts (craft1.test_admin_theme.NeedsAttentionTests.test_staff_without_the_permission_dont_see_the_counts) ... ok
+test_two_open_reports_are_counted_and_linked (craft1.test_admin_theme.NeedsAttentionTests.test_two_open_reports_are_counted_and_linked) ... ok
+test_unhandled_messages_from_banned_accounts_are_counted_and_linked (craft1.test_admin_theme.NeedsAttentionTests.test_unhandled_messages_from_banned_accounts_are_counted_and_linked) ... ok
+test_a_hidden_craft_cant_be_appreciated_by_others (craft1.test_appreciate.AppreciateTests.test_a_hidden_craft_cant_be_appreciated_by_others) ... ok
+test_appreciating_a_craft (craft1.test_appreciate.AppreciateTests.test_appreciating_a_craft) ... ok
+test_appreciating_twice_keeps_one (craft1.test_appreciate.AppreciateTests.test_appreciating_twice_keeps_one) ... ok
+test_appreciations_go_with_the_account (craft1.test_appreciate.AppreciateTests.test_appreciations_go_with_the_account) ... ok
+test_only_post_is_accepted (craft1.test_appreciate.AppreciateTests.test_only_post_is_accepted) ... ok
+test_owners_cant_appreciate_their_own_craft (craft1.test_appreciate.AppreciateTests.test_owners_cant_appreciate_their_own_craft) ... ok
+test_taking_it_back_lowers_the_count (craft1.test_appreciate.AppreciateTests.test_taking_it_back_lowers_the_count) ... ok
+test_visitors_are_asked_to_log_in (craft1.test_appreciate.AppreciateTests.test_visitors_are_asked_to_log_in) ... ok
+test_the_count_is_shown_on_the_cards (craft1.test_appreciate.AppreciationCountTests.test_the_count_is_shown_on_the_cards) ... ok
+test_the_list_query_count_does_not_grow_with_the_counts (craft1.test_appreciate.AppreciationCountTests.test_the_list_query_count_does_not_grow_with_the_counts) ... ok
 test_approve_makes_it_a_normal_category (craft1.test_category_review.ApproveTests.test_approve_makes_it_a_normal_category) ... ok
 test_approved_and_other_are_skipped (craft1.test_category_review.ApproveTests.test_approved_and_other_are_skipped) ... ok
 test_category_with_crafts_cant_be_deleted (craft1.test_category_review.CategoryListTests.test_category_with_crafts_cant_be_deleted) ... ok
@@ -100,6 +168,61 @@ test_other_is_never_rejected (craft1.test_category_review.RejectTests.test_other
 test_reject_moves_the_crafts_and_keeps_it_as_rejected (craft1.test_category_review.RejectTests.test_reject_moves_the_crafts_and_keeps_it_as_rejected) ... ok
 test_reject_needs_a_target (craft1.test_category_review.RejectTests.test_reject_needs_a_target) ... ok
 test_rejected_name_cant_be_suggested_again (craft1.test_category_review.RejectTests.test_rejected_name_cant_be_suggested_again) ... ok
+test_a_name_used_twice_is_refused (craft1.test_collections.ChangeTests.test_a_name_used_twice_is_refused) ... ok
+test_collections_go_with_the_account_and_items_with_the_craft (craft1.test_collections.ChangeTests.test_collections_go_with_the_account_and_items_with_the_craft) ... ok
+test_deleting_the_collection_keeps_the_crafts (craft1.test_collections.ChangeTests.test_deleting_the_collection_keeps_the_crafts) ... ok
+test_only_the_owner_can_change_it (craft1.test_collections.ChangeTests.test_only_the_owner_can_change_it) ... ok
+test_removing_a_craft (craft1.test_collections.ChangeTests.test_removing_a_craft) ... ok
+test_renaming_and_making_private (craft1.test_collections.ChangeTests.test_renaming_and_making_private) ... ok
+test_a_collection_or_a_name_is_needed_but_not_both (craft1.test_collections.SaveTests.test_a_collection_or_a_name_is_needed_but_not_both) ... ok
+test_saving_to_a_new_collection (craft1.test_collections.SaveTests.test_saving_to_a_new_collection) ... ok
+test_saving_to_an_existing_collection_newest_first (craft1.test_collections.SaveTests.test_saving_to_an_existing_collection_newest_first) ... ok
+test_saving_twice_keeps_one (craft1.test_collections.SaveTests.test_saving_twice_keeps_one) ... ok
+test_someone_elses_collection_cant_be_chosen (craft1.test_collections.SaveTests.test_someone_elses_collection_cant_be_chosen) ... ok
+test_visitors_and_hidden_crafts (craft1.test_collections.SaveTests.test_visitors_and_hidden_crafts) ... ok
+test_a_private_collection_is_404_for_everyone_but_its_owner (craft1.test_collections.VisibilityTests.test_a_private_collection_is_404_for_everyone_but_its_owner) ... ok
+test_hidden_crafts_are_shown_only_to_those_who_may_see_them (craft1.test_collections.VisibilityTests.test_hidden_crafts_are_shown_only_to_those_who_may_see_them) ... ok
+test_the_profile_lists_public_collections_and_the_owner_sees_private_ones (craft1.test_collections.VisibilityTests.test_the_profile_lists_public_collections_and_the_owner_sees_private_ones) ... ok
+test_the_query_count_does_not_grow (craft1.test_collections.VisibilityTests.test_the_query_count_does_not_grow) ... ok
+test_a_comment_appears_with_the_author_and_date (craft1.test_comments.AddCommentTests.test_a_comment_appears_with_the_author_and_date) ... ok
+test_a_hidden_craft_cant_be_commented_by_others (craft1.test_comments.AddCommentTests.test_a_hidden_craft_cant_be_commented_by_others) ... ok
+test_empty_and_too_long_comments_are_refused_and_the_text_kept (craft1.test_comments.AddCommentTests.test_empty_and_too_long_comments_are_refused_and_the_text_kept) ... ok
+test_only_post_is_accepted (craft1.test_comments.AddCommentTests.test_only_post_is_accepted) ... ok
+test_visitors_are_sent_to_log_in (craft1.test_comments.AddCommentTests.test_visitors_are_sent_to_log_in) ... ok
+test_the_query_count_does_not_grow_with_comments (craft1.test_comments.CommentQueryCountTests.test_the_query_count_does_not_grow_with_comments) ... ok
+test_a_report_has_exactly_one_target (craft1.test_comments.CommentReportTests.test_a_report_has_exactly_one_target) ... ok
+test_comment_admin_hides_and_shows_again (craft1.test_comments.CommentReportTests.test_comment_admin_hides_and_shows_again) ... ok
+test_deleting_the_comment_deletes_its_reports (craft1.test_comments.CommentReportTests.test_deleting_the_comment_deletes_its_reports) ... ok
+test_hiding_from_the_report_list (craft1.test_comments.CommentReportTests.test_hiding_from_the_report_list) ... ok
+test_one_open_report_per_user (craft1.test_comments.CommentReportTests.test_one_open_report_per_user) ... ok
+test_reporting_a_comment (craft1.test_comments.CommentReportTests.test_reporting_a_comment) ... ok
+test_the_author_cant_report_their_own_comment (craft1.test_comments.CommentReportTests.test_the_author_cant_report_their_own_comment) ... ok
+test_comments_go_with_the_craft_and_the_account (craft1.test_comments.DeleteCommentTests.test_comments_go_with_the_craft_and_the_account) ... ok
+test_others_cant_delete_it (craft1.test_comments.DeleteCommentTests.test_others_cant_delete_it) ... ok
+test_the_author_can_delete_their_comment (craft1.test_comments.DeleteCommentTests.test_the_author_can_delete_their_comment) ... ok
+test_others_dont_see_it (craft1.test_comments.HiddenCommentTests.test_others_dont_see_it) ... ok
+test_staff_see_it (craft1.test_comments.HiddenCommentTests.test_staff_see_it) ... ok
+test_the_author_sees_it_with_the_reason (craft1.test_comments.HiddenCommentTests.test_the_author_sees_it_with_the_reason) ... ok
+test_a_hidden_craft_drops_out (craft1.test_craft_follow.CraftFeedTests.test_a_hidden_craft_drops_out) ... ok
+test_a_new_comment_on_a_followed_craft_appears (craft1.test_craft_follow.CraftFeedTests.test_a_new_comment_on_a_followed_craft_appears) ... ok
+test_a_new_story_on_a_followed_craft_appears (craft1.test_craft_follow.CraftFeedTests.test_a_new_story_on_a_followed_craft_appears) ... ok
+test_a_story_by_a_followed_person_on_a_followed_craft_appears_once (craft1.test_craft_follow.CraftFeedTests.test_a_story_by_a_followed_person_on_a_followed_craft_appears_once) ... ok
+test_adding_a_photo_shows_updated_and_a_typo_doesnt (craft1.test_craft_follow.CraftFeedTests.test_adding_a_photo_shows_updated_and_a_typo_doesnt) ... ok
+test_hidden_comments_and_own_comments_dont_appear (craft1.test_craft_follow.CraftFeedTests.test_hidden_comments_and_own_comments_dont_appear) ... ok
+test_newest_first_across_kinds (craft1.test_craft_follow.CraftFeedTests.test_newest_first_across_kinds) ... ok
+test_the_query_count_does_not_grow (craft1.test_craft_follow.CraftFeedTests.test_the_query_count_does_not_grow) ... ok
+test_a_hidden_craft_cant_be_followed_by_others (craft1.test_craft_follow.FollowCraftTests.test_a_hidden_craft_cant_be_followed_by_others) ... ok
+test_following_and_unfollowing (craft1.test_craft_follow.FollowCraftTests.test_following_and_unfollowing) ... ok
+test_following_twice_keeps_one (craft1.test_craft_follow.FollowCraftTests.test_following_twice_keeps_one) ... ok
+test_the_owner_cant_follow_their_own_craft (craft1.test_craft_follow.FollowCraftTests.test_the_owner_cant_follow_their_own_craft) ... ok
+test_the_page_shows_only_the_number_of_followers (craft1.test_craft_follow.FollowCraftTests.test_the_page_shows_only_the_number_of_followers) ... ok
+test_visitors_are_sent_to_log_in (craft1.test_craft_follow.FollowCraftTests.test_visitors_are_sent_to_log_in) ... ok
+test_a_new_description_is_a_change (craft1.test_craft_follow.MeaningfulChangeTests.test_a_new_description_is_a_change) ... ok
+test_a_new_part_is_a_change (craft1.test_craft_follow.MeaningfulChangeTests.test_a_new_part_is_a_change) ... ok
+test_adding_a_craft_is_not_an_update (craft1.test_craft_follow.MeaningfulChangeTests.test_adding_a_craft_is_not_an_update) ... ok
+test_adding_a_photo_is_a_change (craft1.test_craft_follow.MeaningfulChangeTests.test_adding_a_photo_is_a_change) ... ok
+test_fixing_a_typo_in_the_name_is_not_a_change (craft1.test_craft_follow.MeaningfulChangeTests.test_fixing_a_typo_in_the_name_is_not_a_change) ... ok
+test_new_materials_are_a_change (craft1.test_craft_follow.MeaningfulChangeTests.test_new_materials_are_a_change) ... ok
 test_a_photo_is_required (craft1.test_craft_form.AddCraftTests.test_a_photo_is_required) ... ok
 test_alt_text_is_required (craft1.test_craft_form.AddCraftTests.test_alt_text_is_required) ... ok
 test_craft_is_saved_with_the_user_as_author (craft1.test_craft_form.AddCraftTests.test_craft_is_saved_with_the_user_as_author) ... ok
@@ -167,15 +290,148 @@ test_emptied_source_on_edit_shows_the_rule (craft1.test_craft_form_extras.Source
 test_empty_source_row_is_skipped (craft1.test_craft_form_extras.SourceFormTests.test_empty_source_row_is_skipped) ... ok
 test_source_can_be_removed_on_edit (craft1.test_craft_form_extras.SourceFormTests.test_source_can_be_removed_on_edit) ... ok
 test_sources_are_saved (craft1.test_craft_form_extras.SourceFormTests.test_sources_are_saved) ... ok
+test_craft_page_shows_the_contributor_name (craft1.test_display_names.DisplayNameOnPagesTests.test_craft_page_shows_the_contributor_name) ... ok
+test_report_form_shows_the_story_author_name (craft1.test_display_names.DisplayNameOnPagesTests.test_report_form_shows_the_story_author_name) ... ok
+test_story_by_a_user_without_a_name_shows_the_username (craft1.test_display_names.DisplayNameOnPagesTests.test_story_by_a_user_without_a_name_shows_the_username) ... ok
+test_an_empty_feed_says_how_to_follow (craft1.test_follow.FeedTests.test_an_empty_feed_says_how_to_follow) ... ok
+test_hidden_items_never_appear (craft1.test_follow.FeedTests.test_hidden_items_never_appear) ... ok
+test_new_items_of_followed_people_newest_first (craft1.test_follow.FeedTests.test_new_items_of_followed_people_newest_first) ... ok
+test_the_feed_is_paginated (craft1.test_follow.FeedTests.test_the_feed_is_paginated) ... ok
+test_the_header_links_to_the_feed_when_logged_in (craft1.test_follow.FeedTests.test_the_header_links_to_the_feed_when_logged_in) ... ok
+test_the_query_count_does_not_grow (craft1.test_follow.FeedTests.test_the_query_count_does_not_grow) ... ok
+test_unfollowing_removes_their_items (craft1.test_follow.FeedTests.test_unfollowing_removes_their_items) ... ok
+test_a_deleted_account_removes_its_follows (craft1.test_follow.FollowTests.test_a_deleted_account_removes_its_follows) ... ok
+test_following_from_the_profile (craft1.test_follow.FollowTests.test_following_from_the_profile) ... ok
+test_following_twice_keeps_one (craft1.test_follow.FollowTests.test_following_twice_keeps_one) ... ok
+test_following_yourself_is_refused (craft1.test_follow.FollowTests.test_following_yourself_is_refused) ... ok
+test_only_post_is_accepted (craft1.test_follow.FollowTests.test_only_post_is_accepted) ... ok
+test_the_database_refuses_yourself_and_twice (craft1.test_follow.FollowTests.test_the_database_refuses_yourself_and_twice) ... ok
+test_the_profile_shows_the_button_and_the_counts (craft1.test_follow.FollowTests.test_the_profile_shows_the_button_and_the_counts) ... ok
+test_unfollowing (craft1.test_follow.FollowTests.test_unfollowing) ... ok
+test_visitors_are_sent_to_log_in (craft1.test_follow.FollowTests.test_visitors_are_sent_to_log_in) ... ok
+test_terms_with_a_description_open_a_popover (craft1.test_glossary.CraftPageTermTests.test_terms_with_a_description_open_a_popover) ... ok
+test_the_query_count_does_not_grow_with_the_terms (craft1.test_glossary.CraftPageTermTests.test_the_query_count_does_not_grow_with_the_terms) ... ok
+test_existing_entries_are_reused (craft1.test_glossary.DataMigrationTests.test_existing_entries_are_reused) ... ok
+test_names_are_split_and_joined_in_any_case (craft1.test_glossary.DataMigrationTests.test_names_are_split_and_joined_in_any_case) ... ok
+test_each_entry_once_with_only_visible_crafts (craft1.test_glossary.GlossaryTests.test_each_entry_once_with_only_visible_crafts) ... ok
+test_the_footer_links_to_the_glossary (craft1.test_glossary.GlossaryTests.test_the_footer_links_to_the_glossary) ... ok
+test_the_owner_sees_their_hidden_craft (craft1.test_glossary.GlossaryTests.test_the_owner_sees_their_hidden_craft) ... ok
+test_the_query_count_does_not_grow_with_more_crafts (craft1.test_glossary.GlossaryTests.test_the_query_count_does_not_grow_with_more_crafts) ... ok
+test_a_group_finds_its_kinds_in_crafts_and_parts (craft1.test_glossary.MaterialGroupFilterTests.test_a_group_finds_its_kinds_in_crafts_and_parts) ... ok
+test_a_group_is_listed_when_only_its_kinds_are_used (craft1.test_glossary.MaterialGroupFilterTests.test_a_group_is_listed_when_only_its_kinds_are_used) ... ok
+test_a_kind_finds_only_its_own_crafts (craft1.test_glossary.MaterialGroupFilterTests.test_a_kind_finds_only_its_own_crafts) ... ok
+test_a_typed_material_has_no_group_until_an_admin_sets_one (craft1.test_glossary.MaterialGroupFilterTests.test_a_typed_material_has_no_group_until_an_admin_sets_one) ... ok
+test_kinds_are_listed_indented_under_their_group (craft1.test_glossary.MaterialGroupFilterTests.test_kinds_are_listed_indented_under_their_group) ... ok
+test_the_admin_offers_only_materials_without_a_group (craft1.test_glossary.MaterialGroupFilterTests.test_the_admin_offers_only_materials_without_a_group) ... ok
+test_the_map_shows_the_same_crafts (craft1.test_glossary.MaterialGroupFilterTests.test_the_map_shows_the_same_crafts) ... ok
+test_a_material_cant_be_a_kind_of_a_kind (craft1.test_glossary.MaterialGroupRuleTests.test_a_material_cant_be_a_kind_of_a_kind) ... ok
+test_a_material_cant_be_a_kind_of_itself (craft1.test_glossary.MaterialGroupRuleTests.test_a_material_cant_be_a_kind_of_itself) ... ok
+test_a_material_with_kinds_cant_become_a_kind (craft1.test_glossary.MaterialGroupRuleTests.test_a_material_with_kinds_cant_become_a_kind) ... ok
+test_deleting_a_group_keeps_its_kinds (craft1.test_glossary.MaterialGroupRuleTests.test_deleting_a_group_keeps_its_kinds) ... ok
+test_the_database_refuses_a_material_that_is_a_kind_of_itself (craft1.test_glossary.MaterialGroupRuleTests.test_the_database_refuses_a_material_that_is_a_kind_of_itself) ... ok
+test_renaming_a_group_updates_the_search (craft1.test_glossary.MaterialGroupSearchTests.test_renaming_a_group_updates_the_search) ... ok
+test_renaming_a_tool_updates_the_search (craft1.test_glossary.MaterialGroupSearchTests.test_renaming_a_tool_updates_the_search) ... ok
+test_searching_a_group_finds_its_kinds (craft1.test_glossary.MaterialGroupSearchTests.test_searching_a_group_finds_its_kinds) ... ok
+test_techniques_and_tools_are_searched (craft1.test_glossary.MaterialGroupSearchTests.test_techniques_and_tools_are_searched) ... ok
+test_a_group_set_by_an_admin_is_kept (craft1.test_glossary.SampleGlossaryTests.test_a_group_set_by_an_admin_is_kept) ... ok
+test_broken_groups_are_reported (craft1.test_glossary.SampleGlossaryTests.test_broken_groups_are_reported) ... ok
+test_every_term_in_the_real_file_has_a_description (craft1.test_glossary.SampleGlossaryTests.test_every_term_in_the_real_file_has_a_description) ... ok
+test_loading_fills_in_descriptions_and_groups (craft1.test_glossary.SampleGlossaryTests.test_loading_fills_in_descriptions_and_groups) ... ok
+test_the_real_file_groups (craft1.test_glossary.SampleGlossaryTests.test_the_real_file_groups) ... ok
+test_update_fills_in_only_what_is_empty (craft1.test_glossary.SampleGlossaryTests.test_update_fills_in_only_what_is_empty) ... ok
+test_kinds_are_grouped_under_their_group_in_the_form (craft1.test_glossary.TermFormTests.test_kinds_are_grouped_under_their_group_in_the_form) ... ok
+test_removing_every_tool (craft1.test_glossary.TermFormTests.test_removing_every_tool) ... ok
+test_the_edit_form_shows_the_names_and_the_suggestions (craft1.test_glossary.TermFormTests.test_the_edit_form_shows_the_names_and_the_suggestions) ... ok
+test_too_long_names_are_refused (craft1.test_glossary.TermFormTests.test_too_long_names_are_refused) ... ok
+test_typed_names_use_existing_entries_in_any_case (craft1.test_glossary.TermFormTests.test_typed_names_use_existing_entries_in_any_case) ... ok
+test_merging_a_group_into_one_of_its_kinds (craft1.test_glossary.TermMergeTests.test_merging_a_group_into_one_of_its_kinds) ... ok
+test_merging_a_group_moves_its_kinds (craft1.test_glossary.TermMergeTests.test_merging_a_group_moves_its_kinds) ... ok
+test_merging_into_a_kind_moves_the_kinds_to_its_group (craft1.test_glossary.TermMergeTests.test_merging_into_a_kind_moves_the_kinds_to_its_group) ... ok
+test_merging_two_tools_moves_every_craft (craft1.test_glossary.TermMergeTests.test_merging_two_tools_moves_every_craft) ... ok
+test_the_first_step_asks_which_to_keep (craft1.test_glossary.TermMergeTests.test_the_first_step_asks_which_to_keep) ... ok
+test_counts_only_public_crafts (craft1.test_home_intro.HomeIntroTests.test_counts_only_public_crafts) ... ok
+test_counts_use_the_singular (craft1.test_home_intro.HomeIntroTests.test_counts_use_the_singular) ... ok
+test_hidden_cookie_hides_the_intro (craft1.test_home_intro.HomeIntroTests.test_hidden_cookie_hides_the_intro) ... ok
+test_list_page_has_no_intro (craft1.test_home_intro.HomeIntroTests.test_list_page_has_no_intro) ... ok
+test_logged_in_user_is_asked_to_add_a_craft (craft1.test_home_intro.HomeIntroTests.test_logged_in_user_is_asked_to_add_a_craft) ... ok
+test_new_visitor_sees_the_intro (craft1.test_home_intro.HomeIntroTests.test_new_visitor_sees_the_intro) ... ok
+test_no_counts_without_public_crafts (craft1.test_home_intro.HomeIntroTests.test_no_counts_without_public_crafts) ... ok
+test_other_cookie_values_show_the_intro (craft1.test_home_intro.HomeIntroTests.test_other_cookie_values_show_the_intro) ... ok
+test_visitor_is_asked_to_register (craft1.test_home_intro.HomeIntroTests.test_visitor_is_asked_to_register) ... ok
+test_a_broken_area_is_ignored (craft1.test_map_area.MapAreaFilterTests.test_a_broken_area_is_ignored) ... ok
+test_an_area_across_the_date_line (craft1.test_map_area.MapAreaFilterTests.test_an_area_across_the_date_line) ... ok
+test_combined_with_other_filters_the_map_and_list_agree (craft1.test_map_area.MapAreaFilterTests.test_combined_with_other_filters_the_map_and_list_agree) ... ok
+test_only_crafts_in_the_area_on_the_map_and_in_the_list (craft1.test_map_area.MapAreaFilterTests.test_only_crafts_in_the_area_on_the_map_and_in_the_list) ... ok
+test_the_exact_point_of_a_region_craft_is_never_used (craft1.test_map_area.MapAreaFilterTests.test_the_exact_point_of_a_region_craft_is_never_used) ... ok
+test_the_list_keeps_the_area_and_can_drop_it (craft1.test_map_area.MapAreaFilterTests.test_the_list_keeps_the_area_and_can_drop_it) ... ok
+test_the_map_has_the_search_this_area_button (craft1.test_map_area.MapAreaFilterTests.test_the_map_has_the_search_this_area_button) ... ok
+test_exact_crafts_keep_their_point (craft1.test_map_area.PublicLocationFieldTests.test_exact_crafts_keep_their_point) ... ok
+test_region_crafts_store_the_rounded_point_and_follow_edits (craft1.test_map_area.PublicLocationFieldTests.test_region_crafts_store_the_rounded_point_and_follow_edits) ... ok
+test_the_migration_fills_existing_crafts (craft1.test_map_area.PublicLocationFieldTests.test_the_migration_fills_existing_crafts) ... ok
+test_list_shows_how_many_crafts_and_parts_use_each (craft1.test_material_merge.MaterialListTests.test_list_shows_how_many_crafts_and_parts_use_each) ... ok
+test_non_staff_cant_open_the_admin (craft1.test_material_merge.MaterialListTests.test_non_staff_cant_open_the_admin) ... ok
+test_a_material_to_keep_is_required (craft1.test_material_merge.MaterialMergeTests.test_a_material_to_keep_is_required) ... ok
+test_first_step_asks_which_to_keep_and_changes_nothing (craft1.test_material_merge.MaterialMergeTests.test_first_step_asks_which_to_keep_and_changes_nothing) ... ok
+test_material_filter_finds_the_crafts_after_merging (craft1.test_material_merge.MaterialMergeTests.test_material_filter_finds_the_crafts_after_merging) ... ok
+test_merge_moves_the_material_on_crafts_and_parts (craft1.test_material_merge.MaterialMergeTests.test_merge_moves_the_material_on_crafts_and_parts) ... ok
+test_only_the_kept_material_selected_merges_nothing (craft1.test_material_merge.MaterialMergeTests.test_only_the_kept_material_selected_merges_nothing) ... ok
+test_the_kept_material_doesnt_have_to_be_selected (craft1.test_material_merge.MaterialMergeTests.test_the_kept_material_doesnt_have_to_be_selected) ... ok
+test_a_unit_that_doesnt_fit_the_kind_is_refused (craft1.test_measurements.AddMeasurementTests.test_a_unit_that_doesnt_fit_the_kind_is_refused) ... ok
+test_an_empty_row_is_skipped (craft1.test_measurements.AddMeasurementTests.test_an_empty_row_is_skipped) ... ok
+test_form_page_has_the_measurements_section (craft1.test_measurements.AddMeasurementTests.test_form_page_has_the_measurements_section) ... ok
+test_measurements_are_saved_in_the_base_unit_and_shown_as_typed (craft1.test_measurements.AddMeasurementTests.test_measurements_are_saved_in_the_base_unit_and_shown_as_typed) ... ok
+test_the_same_kind_twice_is_refused (craft1.test_measurements.AddMeasurementTests.test_the_same_kind_twice_is_refused) ... ok
+test_zero_or_negative_is_refused (craft1.test_measurements.AddMeasurementTests.test_zero_or_negative_is_refused) ... ok
+test_changing_and_removing (craft1.test_measurements.EditMeasurementTests.test_changing_and_removing) ... ok
+test_deleting_the_craft_deletes_its_measurements (craft1.test_measurements.EditMeasurementTests.test_deleting_the_craft_deletes_its_measurements) ... ok
+test_the_form_shows_the_value_in_the_typed_unit (craft1.test_measurements.EditMeasurementTests.test_the_form_shows_the_value_in_the_typed_unit) ... ok
+test_measurements_are_searchable (craft1.test_measurements.MeasurementModelTests.test_measurements_are_searchable) ... ok
+test_the_database_refuses_a_weight_in_cm_and_zero (craft1.test_measurements.MeasurementModelTests.test_the_database_refuses_a_weight_in_cm_and_zero) ... ok
+test_bad_measurements_are_refused (craft1.test_measurements.SampleMeasurementTests.test_bad_measurements_are_refused) ... ok
+test_loaded_and_updated (craft1.test_measurements.SampleMeasurementTests.test_loaded_and_updated) ... ok
+test_accents_are_ignored (craft1.test_profiles.PeopleSearchTests.test_accents_are_ignored) ... ok
+test_no_tabs_without_a_search (craft1.test_profiles.PeopleSearchTests.test_no_tabs_without_a_search) ... ok
+test_only_people_with_something_visible_are_found (craft1.test_profiles.PeopleSearchTests.test_only_people_with_something_visible_are_found) ... ok
+test_searching_a_name_finds_the_person (craft1.test_profiles.PeopleSearchTests.test_searching_a_name_finds_the_person) ... ok
+test_the_header_search_mentions_people (craft1.test_profiles.PeopleSearchTests.test_the_header_search_mentions_people) ... ok
+test_the_tabs_show_both_counts (craft1.test_profiles.PeopleSearchTests.test_the_tabs_show_both_counts) ... ok
+test_a_deleted_user_is_shown_without_a_link (craft1.test_profiles.ProfileLinkTests.test_a_deleted_user_is_shown_without_a_link) ... ok
+test_craft_and_story_authors_link_to_their_profile (craft1.test_profiles.ProfileLinkTests.test_craft_and_story_authors_link_to_their_profile) ... ok
+test_my_profile_is_in_the_account_menu (craft1.test_profiles.ProfileLinkTests.test_my_profile_is_in_the_account_menu) ... ok
+test_a_visitor_sees_only_visible_crafts_and_stories (craft1.test_profiles.ProfilePageTests.test_a_visitor_sees_only_visible_crafts_and_stories) ... ok
+test_an_inactive_user_gives_404 (craft1.test_profiles.ProfilePageTests.test_an_inactive_user_gives_404) ... ok
+test_an_unknown_username_gives_404 (craft1.test_profiles.ProfilePageTests.test_an_unknown_username_gives_404) ... ok
+test_another_user_doesnt_see_the_hidden_items (craft1.test_profiles.ProfilePageTests.test_another_user_doesnt_see_the_hidden_items) ... ok
+test_crafts_are_paginated_and_keep_the_story_page (craft1.test_profiles.ProfilePageTests.test_crafts_are_paginated_and_keep_the_story_page) ... ok
+test_staff_see_the_hidden_items (craft1.test_profiles.ProfilePageTests.test_staff_see_the_hidden_items) ... ok
+test_the_owner_also_sees_hidden_items_with_the_reason (craft1.test_profiles.ProfilePageTests.test_the_owner_also_sees_hidden_items_with_the_reason) ... ok
+test_the_query_count_does_not_grow (craft1.test_profiles.ProfilePageTests.test_the_query_count_does_not_grow) ... ok
+test_at_most_six_each_once (craft1.test_related.LimitTests.test_at_most_six_each_once) ... ok
+test_the_query_count_does_not_grow (craft1.test_related.LimitTests.test_the_query_count_does_not_grow) ... ok
+test_a_shared_technique_comes_before_a_shared_material (craft1.test_related.RelatedTests.test_a_shared_technique_comes_before_a_shared_material) ... ok
+test_hidden_crafts_are_never_shown_to_other_users (craft1.test_related.RelatedTests.test_hidden_crafts_are_never_shown_to_other_users) ... ok
+test_nothing_is_shown_without_matches (craft1.test_related.RelatedTests.test_nothing_is_shown_without_matches) ... ok
+test_the_craft_itself_and_unrelated_crafts_are_left_out (craft1.test_related.RelatedTests.test_the_craft_itself_and_unrelated_crafts_are_left_out) ... ok
+test_the_same_country_is_a_smaller_bonus (craft1.test_related.RelatedTests.test_the_same_country_is_a_smaller_bonus) ... ok
+test_cleared_rows_are_skipped (craft1.test_remove_photo.RemovePhotoTests.test_cleared_rows_are_skipped) ... ok
+test_every_new_photo_row_has_the_button (craft1.test_remove_photo.RemovePhotoTests.test_every_new_photo_row_has_the_button) ... ok
+test_saved_photo_has_the_checkbox_not_the_button (craft1.test_remove_photo.RemovePhotoTests.test_saved_photo_has_the_checkbox_not_the_button) ... ok
 test_bad_attributes_are_refused_by_the_model (craft1.test_sample_data.BrokenDataTests.test_bad_attributes_are_refused_by_the_model) ... ok
 test_invalid_json (craft1.test_sample_data.BrokenDataTests.test_invalid_json) ... ok
 test_missing_photo (craft1.test_sample_data.BrokenDataTests.test_missing_photo) ... ok
 test_several_problems_are_listed_together (craft1.test_sample_data.BrokenDataTests.test_several_problems_are_listed_together) ... ok
 test_unknown_category_and_colour (craft1.test_sample_data.BrokenDataTests.test_unknown_category_and_colour) ... ok
 test_usernames_need_the_prefix (craft1.test_sample_data.BrokenDataTests.test_usernames_need_the_prefix) ... ok
+test_a_real_user_with_a_sample_name_keeps_its_name (craft1.test_sample_data.ContributorNameTests.test_a_real_user_with_a_sample_name_keeps_its_name) ... ok
+test_bad_names_are_refused (craft1.test_sample_data.ContributorNameTests.test_bad_names_are_refused) ... ok
+test_names_are_set (craft1.test_sample_data.ContributorNameTests.test_names_are_set) ... ok
+test_names_of_existing_sample_contributors_are_updated (craft1.test_sample_data.ContributorNameTests.test_names_of_existing_sample_contributors_are_updated) ... ok
 test_credits_file (craft1.test_sample_data.CreditsAndContentTests.test_credits_file) ... ok
 test_credits_need_every_field (craft1.test_sample_data.CreditsAndContentTests.test_credits_need_every_field) ... ok
+test_details_describe_the_object_not_how_it_was_made (craft1.test_sample_data.CreditsAndContentTests.test_details_describe_the_object_not_how_it_was_made) ... ok
+test_one_material_for_wool (craft1.test_sample_data.CreditsAndContentTests.test_one_material_for_wool) ... ok
 test_the_real_sample_file_is_valid_apart_from_the_photos (craft1.test_sample_data.CreditsAndContentTests.test_the_real_sample_file_is_valid_apart_from_the_photos) ... ok
+test_tool_names_are_consistent (craft1.test_sample_data.CreditsAndContentTests.test_tool_names_are_consistent) ... ok
 test_everything_is_loaded (craft1.test_sample_data.LoadTests.test_everything_is_loaded) ... ok
 test_nobody_can_log_in_as_a_sample_contributor (craft1.test_sample_data.LoadTests.test_nobody_can_log_in_as_a_sample_contributor) ... ok
 test_photos_are_resized_with_alt_text_and_credit (craft1.test_sample_data.LoadTests.test_photos_are_resized_with_alt_text_and_credit) ... ok
@@ -186,6 +442,36 @@ test_a_real_user_with_a_sample_name_is_kept (craft1.test_sample_data.RemoveTests
 test_remove_takes_away_only_the_sample_data (craft1.test_sample_data.RemoveTests.test_remove_takes_away_only_the_sample_data) ... ok
 test_remove_twice (craft1.test_sample_data.RemoveTests.test_remove_twice) ... ok
 test_suggested_category_used_by_a_real_craft_is_kept (craft1.test_sample_data.RemoveTests.test_suggested_category_used_by_a_real_craft_is_kept) ... ok
+test_a_replaced_material_used_by_a_real_craft_is_kept (craft1.test_sample_data.UpdateTests.test_a_replaced_material_used_by_a_real_craft_is_kept) ... ok
+test_crafts_of_real_users_are_left_alone (craft1.test_sample_data.UpdateTests.test_crafts_of_real_users_are_left_alone) ... ok
+test_existing_sample_crafts_are_updated (craft1.test_sample_data.UpdateTests.test_existing_sample_crafts_are_updated) ... ok
+test_update_adds_no_crafts (craft1.test_sample_data.UpdateTests.test_update_adds_no_crafts) ... ok
+test_updating_twice_changes_nothing_the_second_time (craft1.test_sample_data.UpdateTests.test_updating_twice_changes_nothing_the_second_time) ... ok
+test_accents_and_turkish_letters (craft1.test_search.NormalizeTests.test_accents_and_turkish_letters) ... ok
+test_a_new_user_is_not_a_problem (craft1.test_search.SearchStaysCurrentTests.test_a_new_user_is_not_a_problem) ... ok
+test_adding_a_part (craft1.test_search.SearchStaysCurrentTests.test_adding_a_part) ... ok
+test_changing_the_contributors_name (craft1.test_search.SearchStaysCurrentTests.test_changing_the_contributors_name) ... ok
+test_merging_materials (craft1.test_search.SearchStaysCurrentTests.test_merging_materials) ... ok
+test_moving_crafts_to_another_category (craft1.test_search.SearchStaysCurrentTests.test_moving_crafts_to_another_category) ... ok
+test_rebuild_command (craft1.test_search.SearchStaysCurrentTests.test_rebuild_command) ... ok
+test_renaming_a_material (craft1.test_search.SearchStaysCurrentTests.test_renaming_a_material) ... ok
+test_a_name_match_comes_first (craft1.test_search.SearchTests.test_a_name_match_comes_first) ... ok
+test_a_part_material_finds_the_craft_and_says_where (craft1.test_search.SearchTests.test_a_part_material_finds_the_craft_and_says_where) ... ok
+test_a_small_typo_still_finds_the_name (craft1.test_search.SearchTests.test_a_small_typo_still_finds_the_name) ... ok
+test_accents_are_ignored (craft1.test_search.SearchTests.test_accents_are_ignored) ... ok
+test_contributor_country_and_category (craft1.test_search.SearchTests.test_contributor_country_and_category) ... ok
+test_every_word_has_to_match (craft1.test_search.SearchTests.test_every_word_has_to_match) ... ok
+test_hidden_crafts_are_found_only_by_owner_and_staff (craft1.test_search.SearchTests.test_hidden_crafts_are_found_only_by_owner_and_staff) ... ok
+test_map_shows_the_same_crafts (craft1.test_search.SearchTests.test_map_shows_the_same_crafts) ... ok
+test_other_filters_still_combine (craft1.test_search.SearchTests.test_other_filters_still_combine) ... ok
+test_part_of_a_word_is_enough (craft1.test_search.SearchTests.test_part_of_a_word_is_enough) ... ok
+test_query_count_does_not_grow_with_more_results (craft1.test_search.SearchTests.test_query_count_does_not_grow_with_more_results) ... ok
+test_technique_tools_details_and_maker_fields (craft1.test_search.SearchTests.test_technique_tools_details_and_maker_fields) ... ok
+test_library_and_theme_load_with_integrity_hashes (craft1.test_searchable_filters.SearchableFilterTests.test_library_and_theme_load_with_integrity_hashes) ... ok
+test_not_loaded_where_there_are_no_filters (craft1.test_searchable_filters.SearchableFilterTests.test_not_loaded_where_there_are_no_filters) ... ok
+test_the_filters_still_send_the_same_parameters (craft1.test_searchable_filters.SearchableFilterTests.test_the_filters_still_send_the_same_parameters) ... ok
+test_the_four_filter_lists_are_searchable (craft1.test_searchable_filters.SearchableFilterTests.test_the_four_filter_lists_are_searchable) ... ok
+test_the_setup_script_exists (craft1.test_searchable_filters.SearchableFilterTests.test_the_setup_script_exists) ... ok
 test_author_sees_edit_and_delete_on_their_story (craft1.test_stories.CraftPageStoryLinkTests.test_author_sees_edit_and_delete_on_their_story) ... ok
 test_others_see_no_edit_links_on_a_story (craft1.test_stories.CraftPageStoryLinkTests.test_others_see_no_edit_links_on_a_story) ... ok
 test_user_without_a_story_sees_write (craft1.test_stories.CraftPageStoryLinkTests.test_user_without_a_story_sees_write) ... ok
@@ -207,6 +493,14 @@ test_second_visit_edits_the_same_story (craft1.test_stories.WriteStoryTests.test
 test_story_is_saved_and_shown_on_the_craft_page (craft1.test_stories.WriteStoryTests.test_story_is_saved_and_shown_on_the_craft_page) ... ok
 test_too_long_is_refused (craft1.test_stories.WriteStoryTests.test_too_long_is_refused) ... ok
 test_visitor_is_sent_to_log_in (craft1.test_stories.WriteStoryTests.test_visitor_is_sent_to_log_in) ... ok
+test_loaded_updated_and_checked (craft1.test_year_made.SampleYearTests.test_loaded_updated_and_checked) ... ok
+test_each_precision_is_saved_and_shown (craft1.test_year_made.YearFormTests.test_each_precision_is_saved_and_shown) ... ok
+test_editing_a_century_shows_the_century (craft1.test_year_made.YearFormTests.test_editing_a_century_shows_the_century) ... ok
+test_invalid_years_are_refused (craft1.test_year_made.YearFormTests.test_invalid_years_are_refused) ... ok
+test_not_given_shows_nothing (craft1.test_year_made.YearFormTests.test_not_given_shows_nothing) ... ok
+test_the_form_has_the_year_fields (craft1.test_year_made.YearFormTests.test_the_form_has_the_year_fields) ... ok
+test_the_database_refuses_a_range_backwards (craft1.test_year_made.YearModelTests.test_the_database_refuses_a_range_backwards) ... ok
+test_years_are_searchable (craft1.test_year_made.YearModelTests.test_years_are_searchable) ... ok
 test_empty_attributes_are_valid (craft1.tests.AttributeValidationTests.test_empty_attributes_are_valid) ... ok
 test_empty_name_or_value_is_rejected (craft1.tests.AttributeValidationTests.test_empty_name_or_value_is_rejected) ... ok
 test_flat_text_attributes_are_valid (craft1.tests.AttributeValidationTests.test_flat_text_attributes_are_valid) ... ok
@@ -320,6 +614,8 @@ test_list_shows_the_item_and_its_open_reports (moderation.test_admin.ReportListT
 test_non_staff_cant_open_the_admin (moderation.test_admin.ReportListTests.test_non_staff_cant_open_the_admin) ... ok
 test_open_reports_come_first (moderation.test_admin.ReportListTests.test_open_reports_come_first) ... ok
 test_report_content_is_read_only (moderation.test_admin.ReportListTests.test_report_content_is_read_only) ... ok
+test_report_page_links_to_the_reported_item (moderation.test_admin.ReportListTests.test_report_page_links_to_the_reported_item) ... ok
+test_reported_item_links_to_the_report (moderation.test_admin.ReportListTests.test_reported_item_links_to_the_report) ... ok
 test_reports_cant_be_added_in_the_admin (moderation.test_admin.ReportListTests.test_reports_cant_be_added_in_the_admin) ... ok
 test_other_user_sees_report_links (moderation.test_report_views.CraftPageReportLinkTests.test_other_user_sees_report_links) ... ok
 test_owner_can_report_someone_elses_story_on_their_craft (moderation.test_report_views.CraftPageReportLinkTests.test_owner_can_report_someone_elses_story_on_their_craft) ... ok
@@ -363,11 +659,18 @@ test_password_rules_are_on (config.test_deploy.DeploySettingsTests.test_password
 test_render_address_is_added (config.test_deploy.DeploySettingsTests.test_render_address_is_added) ... ok
 test_static_files_are_versioned_only_without_debug (config.test_deploy.DeploySettingsTests.test_static_files_are_versioned_only_without_debug) ... ok
 test_whitenoise_comes_right_after_the_security_middleware (config.test_deploy.DeploySettingsTests.test_whitenoise_comes_right_after_the_security_middleware) ... ok
+test_first_name_only (craft1.test_display_names.DisplayNameFilterTests.test_first_name_only) ... ok
+test_full_name (craft1.test_display_names.DisplayNameFilterTests.test_full_name) ... ok
+test_no_user (craft1.test_display_names.DisplayNameFilterTests.test_no_user) ... ok
+test_username_without_a_name (craft1.test_display_names.DisplayNameFilterTests.test_username_without_a_name) ... ok
+test_to_the_base_unit_and_back (craft1.test_measurements.UnitTests.test_to_the_base_unit_and_back) ... ok
+test_each_precision (craft1.test_year_made.DescribeTests.test_each_precision) ... ok
+test_ordinals (craft1.test_year_made.DescribeTests.test_ordinals) ... ok
 test_known_values (filestore.tests.MediaBackendTests.test_known_values) ... ok
 test_unknown_value_is_refused (filestore.tests.MediaBackendTests.test_unknown_value_is_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 329 tests in 714.382s
+Ran 616 tests in 1459.754s
 
 OK
 Destroying test database for alias 'default' ('test_crafts')...

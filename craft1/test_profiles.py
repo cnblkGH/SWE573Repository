@@ -62,7 +62,8 @@ class ProfilePageTests(ProfileTestBase):
         self.assertContains(response, reverse("story_edit", args=[self.kilim.pk]))
 
     def test_another_user_doesnt_see_the_hidden_items(self):
-        crafts, stories = self.names(self.page(self.other))
+        third = User.objects.create_user("zeynep", password="test-pass-123")
+        crafts, stories = self.names(self.page(third))
         self.assertEqual(crafts, ["Anatolian kilim"])
         self.assertEqual(stories, ["My aunt made these."])
 

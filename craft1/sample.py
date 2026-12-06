@@ -1,8 +1,10 @@
 import json
 from collections import Counter
+from datetime import date, datetime, time
 from decimal import Decimal
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.files import File
@@ -13,13 +15,21 @@ from django_countries import countries
 
 from moderation.models import Report
 
+from . import activity
 from .forms import TERM_NAME_LENGTH, get_or_create_materials, get_or_create_terms, parse_names, resize_photo
 from .models import (
+    Activity,
+    Appreciation,
     Category,
+    Collection,
+    CollectionItem,
     Color,
+    Comment,
     Craft,
+    CraftFollow,
     CraftPart,
     CraftStory,
+    Follow,
     Material,
     Measurement,
     Photo,
@@ -44,7 +54,13 @@ NAMES = {
     "reports": ("report", "reports"),
     "suggested categories": ("suggested category", "suggested categories"),
     "descriptions": ("description", "descriptions"),
+    "comments": ("comment", "comments"),
+    "follows": ("follow", "follows"),
+    "followed crafts": ("followed craft", "followed crafts"),
+    "appreciations": ("appreciation", "appreciations"),
+    "collections": ("collection", "collections"),
 }
+SOCIAL_KEYS = ["stories", "comments", "follows", "followed crafts", "appreciations", "collections"]
 TERM_LISTS = [("techniques", "technique", Technique), ("tools", "tools", Tool)]
 GLOSSARY_MODELS = {"techniques": Technique, "tools": Tool, "materials": Material}
 REQUIRED_TEXT = ["name", "author", "description", "how_made", "culture", "country"]
@@ -165,11 +181,27 @@ def check_craft(label, item, contributors, photo_dir, with_photos, problems):
     for source in item.get("sources", []):
         if not source.get("url") and not source.get("description"):
             problems.append(f"{label}: every source needs a url or a description.")
+    check_date(label, item, problems)
+    story_authors = [story.get("author") for story in item.get("stories", [])]
+    if len(story_authors) != len(set(story_authors)):
+        problems.append(f"{label}: one story per contributor.")
     for story in item.get("stories", []):
         if story.get("author") not in contributors:
             problems.append(f'{label}: story author "{story.get("author")}" isn\'t in the contributors.')
         if not story.get("text", "").strip() or len(story["text"]) > CraftStory.MAX_LENGTH:
             problems.append(f"{label}: story texts must be 1 to {CraftStory.MAX_LENGTH} characters.")
+        check_date(f"{label}, story", story, problems)
+    for comment in item.get("comments", []):
+        if comment.get("author") not in contributors:
+            problems.append(f'{label}: comment author "{comment.get("author")}" isn\'t in the contributors.')
+        if not comment.get("text", "").strip() or len(comment["text"]) > Comment.MAX_LENGTH:
+            problems.append(f"{label}: comment texts must be 1 to {Comment.MAX_LENGTH} characters.")
+        check_date(f"{label}, comment", comment, problems)
+        for report in comment.get("reports", []):
+            if report.get("reporter") not in contributors or report.get("reporter") == comment.get("author"):
+                problems.append(f"{label}: a comment report needs a contributor other than the comment's author.")
+            if report.get("reason") not in Report.Reason.values:
+                problems.append(f'{label}: report reason "{report.get("reason")}" is unknown.')
     for report in item.get("reports", []):
         if report.get("reporter") not in contributors or report.get("reporter") == item.get("author"):
             problems.append(f"{label}: a report needs a contributor other than the author.")
@@ -249,10 +281,69 @@ def apply_glossary(data):
     return changed
 
 
+def parse_date(value):
+    try:
+        return date.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def check_date(label, item, problems):
+    if "date" not in item:
+        return
+    day = parse_date(item["date"])
+    if day is None:
+        problems.append(f'{label}: "date" must be a date like "2026-11-05".')
+    elif day > timezone.localdate():
+        problems.append(f'{label}: "date" can\'t be in the future.')
+
+
+def moment(item, offset=0):
+    day = parse_date(item.get("date"))
+    if day is None:
+        return None
+    hour = 9 + offset % 10
+    return timezone.make_aware(datetime.combine(day, time(hour, (offset * 7) % 60)))
+
+
+def check_social(data, contributors, problems):
+    social = data.get("social", {})
+    if not isinstance(social, dict):
+        problems.append('Social: must be an object.')
+        return
+    authors = {item.get("name"): item.get("author") for item in data["crafts"] if isinstance(item, dict)}
+    for entry in social.get("follows", []):
+        if entry.get("follower") not in contributors or entry.get("followed") not in contributors:
+            problems.append(f"Social follow {entry}: both must be contributors.")
+        elif entry["follower"] == entry["followed"]:
+            problems.append(f'Social follow: "{entry["follower"]}" can\'t follow themselves.')
+        check_date("Social follow", entry, problems)
+    for key in ["craft_follows", "appreciations"]:
+        for entry in social.get(key, []):
+            if entry.get("user") not in contributors or entry.get("craft") not in authors:
+                problems.append(f"Social {key} {entry}: needs a contributor and a sample craft.")
+            elif authors[entry["craft"]] == entry["user"]:
+                problems.append(f'Social {key}: "{entry["user"]}" can\'t do this on their own craft.')
+            check_date(f"Social {key}", entry, problems)
+    names = set()
+    for entry in social.get("collections", []):
+        key = (entry.get("owner"), str(entry.get("name", "")).casefold())
+        if entry.get("owner") not in contributors or not entry.get("name"):
+            problems.append(f"Social collection {entry.get('name')}: needs an owner and a name.")
+        if key in names:
+            problems.append(f'Social collection "{entry.get("name")}": listed twice for the same owner.')
+        names.add(key)
+        unknown = [name for name in entry.get("crafts", []) if name not in authors]
+        if unknown:
+            problems.append(f'Social collection "{entry.get("name")}": unknown crafts {", ".join(unknown)}.')
+        check_date("Social collection", entry, problems)
+
+
 def validate(data, photo_dir, with_photos=True):
     problems = []
     check_glossary(data, problems)
     contributors = check_contributors(data, problems)
+    check_social(data, contributors, problems)
     seen = set()
     for number, item in enumerate(data["crafts"], start=1):
         if not isinstance(item, dict):
@@ -320,6 +411,8 @@ def add_craft(item, users, photo_dir, with_photos, counts, saved_files):
     except ValidationError as error:
         raise SampleDataError([f'Craft "{item["name"]}": {"; ".join(error.messages)}'])
     craft.save()
+    if moment(item) is not None:
+        Craft.objects.filter(pk=craft.pk).update(created_at=moment(item))
     craft.materials.set(get_or_create_materials(item["materials"]))
     for field, key, model in TERM_LISTS:
         getattr(craft, field).set(get_or_create_terms(model, term_names(item, key)))
@@ -340,9 +433,6 @@ def add_craft(item, users, photo_dir, with_photos, counts, saved_files):
             )
             saved_files.append(new_photo.image.name)
             counts["photos"] += 1
-    for story in item.get("stories", []):
-        CraftStory.objects.create(craft=craft, author=users[story["author"]], text=story["text"])
-        counts["stories"] += 1
     for report in item.get("reports", []):
         Report.objects.create(
             craft=craft, reporter=users[report["reporter"]], reason=report["reason"], comment=report.get("comment", "")
@@ -366,15 +456,33 @@ def load(data, photo_dir, with_photos=True):
         raise
 
 
+def login_password():
+    return getattr(settings, "SAMPLE_LOGIN_PASSWORD", "")
+
+
+def managed(user, contributor):
+    if not user.has_usable_password():
+        return True
+    password = login_password()
+    return bool(contributor.get("login") and password and user.check_password(password))
+
+
 def add_all(data, photo_dir, with_photos, saved_files):
     counts = Counter()
     users = {}
     for contributor in data["contributors"]:
         user, created = User.objects.get_or_create(username=contributor["username"])
+        password = login_password() if contributor.get("login") else ""
         if created:
-            user.set_unusable_password()
+            if password:
+                user.set_password(password)
+            else:
+                user.set_unusable_password()
             counts["contributors"] += 1
-        if created or not user.has_usable_password():
+        elif password and not user.has_usable_password():
+            user.set_password(password)
+            user.save(update_fields=["password"])
+        if created or managed(user, contributor):
             changed = created
             for field in NAME_FIELDS:
                 value = contributor.get(field, "")
@@ -389,13 +497,119 @@ def add_all(data, photo_dir, with_photos, saved_files):
             continue
         add_craft(item, users, photo_dir, with_photos, counts, saved_files)
     counts["descriptions"] += apply_glossary(data)
+    apply_social(data, users, counts)
     return counts
 
 
 def sample_users(data):
-    names = [contributor.get("username", "") for contributor in data["contributors"]]
-    users = User.objects.filter(username__in=names, username__startswith=USERNAME_PREFIX)
-    return [user for user in users if not user.has_usable_password()]
+    contributors = {contributor.get("username", ""): contributor for contributor in data["contributors"]}
+    users = User.objects.filter(username__in=list(contributors), username__startswith=USERNAME_PREFIX)
+    return [user for user in users if managed(user, contributors[user.username])]
+
+
+def set_date(model, pk, field, value):
+    if value is not None:
+        model.objects.filter(pk=pk).update(**{field: value})
+
+
+def backdate_activity(activity_row, when):
+    if activity_row is not None and when is not None:
+        Activity.objects.filter(pk=activity_row.pk).update(created_at=when, read=True)
+
+
+def sample_crafts(data, users):
+    crafts = {}
+    for item in data["crafts"]:
+        author = users.get(item["author"])
+        craft = Craft.objects.filter(name=item["name"], author=author).first() if author else None
+        if craft is not None:
+            crafts[item["name"]] = (craft, item)
+    return crafts
+
+
+def apply_stories_and_comments(craft, item, users, counts, update_text):
+    for offset, entry in enumerate(item.get("stories", [])):
+        author = users.get(entry["author"])
+        if author is None:
+            continue
+        story = CraftStory.objects.filter(craft=craft, author=author).first()
+        if story is None:
+            story = CraftStory.objects.create(craft=craft, author=author, text=entry["text"])
+            counts["stories"] += 1
+            set_date(CraftStory, story.pk, "created_at", moment(entry, offset))
+        elif update_text:
+            when = moment(entry, offset)
+            changed = False
+            if story.text != entry["text"]:
+                story.text = entry["text"]
+                story.save(update_fields=["text", "updated_at"])
+                changed = True
+            if when is not None and story.created_at != when:
+                set_date(CraftStory, story.pk, "created_at", when)
+                changed = True
+            if changed:
+                counts["stories updated"] += 1
+    for offset, entry in enumerate(item.get("comments", [])):
+        author = users.get(entry["author"])
+        if author is None or Comment.objects.filter(craft=craft, author=author, text=entry["text"]).exists():
+            continue
+        comment = Comment.objects.create(craft=craft, author=author, text=entry["text"])
+        counts["comments"] += 1
+        when = moment(entry, offset)
+        set_date(Comment, comment.pk, "created_at", when)
+        backdate_activity(activity.commented(comment), when)
+        for report in entry.get("reports", []):
+            reporter = users.get(report["reporter"])
+            if reporter is not None:
+                Report.objects.create(
+                    craft_comment=comment, reporter=reporter, reason=report["reason"], comment=report.get("comment", "")
+                )
+                counts["reports"] += 1
+
+
+def apply_social(data, users, counts, update_text=False):
+    crafts = sample_crafts(data, users)
+    for craft, item in crafts.values():
+        apply_stories_and_comments(craft, item, users, counts, update_text)
+    social = data.get("social", {})
+    for offset, entry in enumerate(social.get("follows", [])):
+        follower, followed = users.get(entry["follower"]), users.get(entry["followed"])
+        if follower is None or followed is None:
+            continue
+        follow, created = Follow.objects.get_or_create(follower=follower, followed=followed)
+        if created:
+            counts["follows"] += 1
+            set_date(Follow, follow.pk, "created_at", moment(entry, offset))
+            backdate_activity(activity.followed(followed, follower), moment(entry, offset))
+    for key, model, record in [
+        ("craft_follows", CraftFollow, activity.craft_followed),
+        ("appreciations", Appreciation, activity.appreciated),
+    ]:
+        for offset, entry in enumerate(social.get(key, [])):
+            user = users.get(entry["user"])
+            if user is None or entry["craft"] not in crafts:
+                continue
+            craft = crafts[entry["craft"]][0]
+            row, created = model.objects.get_or_create(user=user, craft=craft)
+            if created:
+                counts["followed crafts" if model is CraftFollow else "appreciations"] += 1
+                set_date(model, row.pk, "created_at", moment(entry, offset))
+                backdate_activity(record(craft, user), moment(entry, offset))
+    for entry in social.get("collections", []):
+        owner = users.get(entry["owner"])
+        if owner is None:
+            continue
+        collection = Collection.objects.filter(owner=owner, name__iexact=entry["name"]).first()
+        if collection is None:
+            collection = Collection.objects.create(owner=owner, name=entry["name"], public=bool(entry.get("public")))
+            counts["collections"] += 1
+            set_date(Collection, collection.pk, "created_at", moment(entry))
+        for offset, name in enumerate(entry.get("crafts", [])):
+            if name not in crafts:
+                continue
+            item, created = CollectionItem.objects.get_or_create(collection=collection, craft=crafts[name][0])
+            if created:
+                set_date(CollectionItem, item.pk, "added_at", moment(entry, offset + 1))
 
 
 @transaction.atomic
@@ -418,7 +632,13 @@ def remove(data):
 
 def update_craft(craft, item, old_materials):
     changed = False
+    when = moment(item)
+    if when is not None and craft.created_at != when:
+        craft.created_at = when
+        Craft.objects.filter(pk=craft.pk).update(created_at=when)
+        changed = True
     for field, value in [
+        ("maker_name", item.get("maker_name", "")),
         ("size", item.get("size", "")),
         ("year_precision", item.get("year_precision", "")),
         ("year_from", item.get("year_from")),
@@ -490,6 +710,7 @@ def update(data, photo_dir=SAMPLE_DIR / "photos"):
     )
     counts["materials"] = unused.delete()[1].get("craft1.Material", 0)
     counts["descriptions"] = apply_glossary(data)
+    apply_social(data, users, counts, update_text=True)
     return counts
 
 
@@ -505,6 +726,11 @@ def update_summary(counts):
         parts.append(f"removed {plural(counts['materials'], 'unused material', 'unused materials')}")
     if counts["descriptions"]:
         parts.append(f"filled in {plural(counts['descriptions'], 'glossary entry', 'glossary entries')}")
+    if counts["stories updated"]:
+        parts.append(f"updated {plural(counts['stories updated'], 'story', 'stories')}")
+    added = sum(counts[key] for key in SOCIAL_KEYS) + counts["reports"]
+    if added:
+        parts.append(f"added {plural(added, 'story, comment or other social item', 'stories, comments and other social items')}")
     if not parts:
         return "Nothing to update: the sample crafts match the sample data."
     message = ", ".join(parts)

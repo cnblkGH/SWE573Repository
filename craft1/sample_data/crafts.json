@@ -44,6 +44,18 @@
       "username": "sample-hannah",
       "first_name": "Hannah",
       "last_name": "Becker"
+    },
+    {
+      "username": "sample-zeynep",
+      "first_name": "Zeynep",
+      "last_name": "Arslan",
+      "login": true
+    },
+    {
+      "username": "sample-craftsoutlet",
+      "first_name": "Crafts",
+      "last_name": "Outlet",
+      "login": true
     }
   ],
   "glossary": {
@@ -181,6 +193,409 @@
       "Wool": "Fibre from the fleece of sheep, spun into yarn."
     }
   },
+  "social": {
+    "follows": [
+      {
+        "follower": "sample-hannah",
+        "followed": "sample-aylin",
+        "date": "2026-10-26"
+      },
+      {
+        "follower": "sample-hannah",
+        "followed": "sample-lucia",
+        "date": "2026-11-06"
+      },
+      {
+        "follower": "sample-hannah",
+        "followed": "sample-diego",
+        "date": "2026-11-29"
+      },
+      {
+        "follower": "sample-hannah",
+        "followed": "sample-rosa",
+        "date": "2026-11-26"
+      },
+      {
+        "follower": "sample-hannah",
+        "followed": "sample-tomas",
+        "date": "2026-11-11"
+      },
+      {
+        "follower": "sample-aylin",
+        "followed": "sample-mehmet",
+        "date": "2026-11-15"
+      },
+      {
+        "follower": "sample-aylin",
+        "followed": "sample-amara",
+        "date": "2026-10-31"
+      },
+      {
+        "follower": "sample-mehmet",
+        "followed": "sample-aylin",
+        "date": "2026-11-15"
+      },
+      {
+        "follower": "sample-lucia",
+        "followed": "sample-rosa",
+        "date": "2026-11-25"
+      },
+      {
+        "follower": "sample-lucia",
+        "followed": "sample-diego",
+        "date": "2026-11-27"
+      },
+      {
+        "follower": "sample-diego",
+        "followed": "sample-lucia",
+        "date": "2026-11-06"
+      },
+      {
+        "follower": "sample-rosa",
+        "followed": "sample-lucia",
+        "date": "2026-11-22"
+      },
+      {
+        "follower": "sample-rosa",
+        "followed": "sample-diego",
+        "date": "2026-11-28"
+      },
+      {
+        "follower": "sample-kenji",
+        "followed": "sample-amara",
+        "date": "2026-10-31"
+      },
+      {
+        "follower": "sample-kenji",
+        "followed": "sample-aylin",
+        "date": "2026-11-09"
+      },
+      {
+        "follower": "sample-amara",
+        "followed": "sample-kenji",
+        "date": "2026-11-01"
+      },
+      {
+        "follower": "sample-tomas",
+        "followed": "sample-kenji",
+        "date": "2026-11-04"
+      },
+      {
+        "follower": "sample-zeynep",
+        "followed": "sample-aylin",
+        "date": "2026-11-01"
+      },
+      {
+        "follower": "sample-zeynep",
+        "followed": "sample-mehmet",
+        "date": "2026-11-17"
+      },
+      {
+        "follower": "sample-aylin",
+        "followed": "sample-zeynep",
+        "date": "2026-11-21"
+      },
+      {
+        "follower": "sample-hannah",
+        "followed": "sample-zeynep",
+        "date": "2026-11-22"
+      },
+      {
+        "follower": "sample-mehmet",
+        "followed": "sample-zeynep",
+        "date": "2026-11-25"
+      }
+    ],
+    "craft_follows": [
+      {
+        "user": "sample-hannah",
+        "craft": "Huipil",
+        "date": "2026-11-26"
+      },
+      {
+        "user": "sample-hannah",
+        "craft": "Anatolian kilim",
+        "date": "2026-10-30"
+      },
+      {
+        "user": "sample-hannah",
+        "craft": "Taquile knitted chullo",
+        "date": "2026-11-29"
+      },
+      {
+        "user": "sample-zeynep",
+        "craft": "Bağlama",
+        "date": "2026-11-24"
+      },
+      {
+        "user": "sample-zeynep",
+        "craft": "Anatolian kilim",
+        "date": "2026-11-02"
+      },
+      {
+        "user": "sample-diego",
+        "craft": "Chinchero textile",
+        "date": "2026-11-09"
+      },
+      {
+        "user": "sample-kenji",
+        "craft": "Talavera pottery",
+        "date": "2026-10-29"
+      },
+      {
+        "user": "sample-rosa",
+        "craft": "Alebrije toucan",
+        "date": "2026-11-26"
+      }
+    ],
+    "appreciations": [
+      {
+        "user": "sample-hannah",
+        "craft": "Anatolian kilim",
+        "date": "2026-10-26"
+      },
+      {
+        "user": "sample-amara",
+        "craft": "Anatolian kilim",
+        "date": "2026-10-29"
+      },
+      {
+        "user": "sample-zeynep",
+        "craft": "Anatolian kilim",
+        "date": "2026-11-02"
+      },
+      {
+        "user": "sample-mehmet",
+        "craft": "Anatolian kilim",
+        "date": "2026-11-15"
+      },
+      {
+        "user": "sample-kenji",
+        "craft": "Anatolian kilim",
+        "date": "2026-11-09"
+      },
+      {
+        "user": "sample-lucia",
+        "craft": "Anatolian kilim",
+        "date": "2026-11-06"
+      },
+      {
+        "user": "sample-kenji",
+        "craft": "Alebrije toucan",
+        "date": "2026-11-24"
+      },
+      {
+        "user": "sample-rosa",
+        "craft": "Alebrije toucan",
+        "date": "2026-11-26"
+      },
+      {
+        "user": "sample-hannah",
+        "craft": "Alebrije toucan",
+        "date": "2026-11-22"
+      },
+      {
+        "user": "sample-diego",
+        "craft": "Alebrije toucan",
+        "date": "2026-11-23"
+      },
+      {
+        "user": "sample-zeynep",
+        "craft": "Alebrije toucan",
+        "date": "2026-11-27"
+      },
+      {
+        "user": "sample-lucia",
+        "craft": "Retablo ayacuchano",
+        "date": "2026-11-28"
+      },
+      {
+        "user": "sample-rosa",
+        "craft": "Retablo ayacuchano",
+        "date": "2026-11-29"
+      },
+      {
+        "user": "sample-hannah",
+        "craft": "Retablo ayacuchano",
+        "date": "2026-11-29"
+      },
+      {
+        "user": "sample-tomas",
+        "craft": "Retablo ayacuchano",
+        "date": "2026-12-01"
+      },
+      {
+        "user": "sample-aylin",
+        "craft": "Bağlama",
+        "date": "2026-11-20"
+      },
+      {
+        "user": "sample-zeynep",
+        "craft": "Bağlama",
+        "date": "2026-11-24"
+      },
+      {
+        "user": "sample-diego",
+        "craft": "Bağlama",
+        "date": "2026-11-23"
+      },
+      {
+        "user": "sample-kenji",
+        "craft": "Kente cloth",
+        "date": "2026-10-31"
+      },
+      {
+        "user": "sample-hannah",
+        "craft": "Kente cloth",
+        "date": "2026-11-02"
+      },
+      {
+        "user": "sample-lucia",
+        "craft": "Huipil",
+        "date": "2026-11-26"
+      },
+      {
+        "user": "sample-diego",
+        "craft": "Huipil",
+        "date": "2026-11-27"
+      },
+      {
+        "user": "sample-hannah",
+        "craft": "Huipil",
+        "date": "2026-11-26"
+      },
+      {
+        "user": "sample-diego",
+        "craft": "Chinchero textile",
+        "date": "2026-11-06"
+      },
+      {
+        "user": "sample-rosa",
+        "craft": "Chinchero textile",
+        "date": "2026-11-12"
+      },
+      {
+        "user": "sample-hannah",
+        "craft": "Chinchero textile",
+        "date": "2026-11-07"
+      },
+      {
+        "user": "sample-zeynep",
+        "craft": "Kütahya pottery plate",
+        "date": "2026-11-20"
+      },
+      {
+        "user": "sample-amara",
+        "craft": "Kütahya pottery plate",
+        "date": "2026-11-18"
+      },
+      {
+        "user": "sample-hannah",
+        "craft": "Gaziantep copper tray",
+        "date": "2026-11-19"
+      },
+      {
+        "user": "sample-kenji",
+        "craft": "Sámi knife",
+        "date": "2026-11-12"
+      },
+      {
+        "user": "sample-hannah",
+        "craft": "Sámi knife",
+        "date": "2026-11-14"
+      },
+      {
+        "user": "sample-hannah",
+        "craft": "Navajo rug",
+        "date": "2026-11-11"
+      },
+      {
+        "user": "sample-aylin",
+        "craft": "Zellige tilework",
+        "date": "2026-11-11"
+      },
+      {
+        "user": "sample-hannah",
+        "craft": "Taquile knitted chullo",
+        "date": "2026-11-30"
+      },
+      {
+        "user": "sample-lucia",
+        "craft": "Taquile knitted chullo",
+        "date": "2026-11-29"
+      },
+      {
+        "user": "sample-zeynep",
+        "craft": "Nazar beads",
+        "date": "2026-11-21"
+      },
+      {
+        "user": "sample-zeynep",
+        "craft": "İznik tile",
+        "date": "2026-11-04"
+      }
+    ],
+    "collections": [
+      {
+        "owner": "sample-hannah",
+        "name": "Textiles of the Americas",
+        "public": true,
+        "date": "2026-11-26",
+        "crafts": [
+          "Navajo rug",
+          "Chinchero textile",
+          "Huipil",
+          "Taquile knitted chullo"
+        ]
+      },
+      {
+        "owner": "sample-mehmet",
+        "name": "Crafts of Anatolia",
+        "public": true,
+        "date": "2026-11-20",
+        "crafts": [
+          "Anatolian kilim",
+          "İznik tile",
+          "Kütahya pottery plate",
+          "Gaziantep copper tray",
+          "Bağlama",
+          "Nazar beads"
+        ]
+      },
+      {
+        "owner": "sample-zeynep",
+        "name": "Blue and white",
+        "public": true,
+        "date": "2026-11-21",
+        "crafts": [
+          "İznik tile",
+          "Kütahya pottery plate",
+          "Talavera pottery",
+          "Nazar beads"
+        ]
+      },
+      {
+        "owner": "sample-zeynep",
+        "name": "Gift ideas",
+        "public": false,
+        "date": "2026-11-27",
+        "crafts": [
+          "Alebrije toucan",
+          "Pounamu pendant"
+        ]
+      },
+      {
+        "owner": "sample-kenji",
+        "name": "Fired without glaze",
+        "public": false,
+        "date": "2026-11-23",
+        "crafts": [
+          "Bizen ware",
+          "Barro negro pots"
+        ]
+      }
+    ]
+  },
   "crafts": [
     {
       "name": "Anatolian kilim",
@@ -251,10 +666,54 @@
       "stories": [
         {
           "author": "sample-amara",
-          "text": "My host family in Konya had a kilim like this on every wall. The grandmother could tell which village a pattern came from just by looking at the borders."
+          "date": "2026-10-29",
+          "text": "When I studied in Konya for a semester, I lived with a family that had a kilim like this on every wall and on every floor. The grandmother, Hatice, could tell which village a kilim came from just by looking at its borders. One evening she spread three of them on the floor and showed me how the motifs changed from one valley to the next: the same hooks and diamonds, but drawn a little differently each time, as if every village had its own handwriting. She said a girl's first kilim was never perfect and that you could always find her mistakes, but nobody would ever throw it away. When I left, she gave me a small one for my room in Accra. It has a crooked border on one side, and I love it because of that."
+        },
+        {
+          "author": "sample-zeynep",
+          "date": "2026-11-02",
+          "text": "My grandmother wove the kilim that is still on the floor of our living room in İzmir. She was from a village near Van and brought it with her when she married, rolled up in the back of a bus. As a child I used to follow the stepped diamonds with my finger and invent stories about where each path led. Only when I saw this one did I notice that ours has the same little slits where the colours meet, and that the edges are worn exactly where we always walked around the table. Last year my mother wanted to replace it with a new carpet. I put it on the wall of my own flat instead."
         }
       ],
-      "region_name": "Van, Eastern Anatolia"
+      "region_name": "Van, Eastern Anatolia",
+      "date": "2026-10-24",
+      "year_precision": "century",
+      "year_from": 1901,
+      "year_to": 2000,
+      "comments": [
+        {
+          "author": "sample-hannah",
+          "date": "2026-10-30",
+          "text": "Are the reds from madder, or from synthetic dye? The photo looks a bit brighter than the old kilims I have seen in museums."
+        },
+        {
+          "author": "sample-aylin",
+          "date": "2026-10-31",
+          "text": "Both, I think. The deep red and the brown look like madder and walnut, but the orange in the border is much brighter and is probably a synthetic dye from the later 20th century."
+        },
+        {
+          "author": "sample-zeynep",
+          "date": "2026-11-02",
+          "text": "Is the slit a weak point? My grandmother's kilim has small tears exactly where two colours meet."
+        },
+        {
+          "author": "sample-aylin",
+          "date": "2026-11-03",
+          "text": "Yes, long slits are where kilims usually tear first. Weavers keep the colour areas short or step them for that reason, and old tears can be sewn closed from the back."
+        },
+        {
+          "author": "sample-craftsoutlet",
+          "date": "2026-12-04",
+          "text": "Beautiful!! We sell handmade kilims and rugs at 70% off, free worldwide shipping. Visit our shop and order today, limited stock!!",
+          "reports": [
+            {
+              "reporter": "sample-zeynep",
+              "reason": "inappropriate",
+              "comment": "Advertising, nothing to do with this kilim."
+            }
+          ]
+        }
+      ]
     },
     {
       "name": "İznik tile",
@@ -280,7 +739,6 @@
         "Green"
       ],
       "culture": "The craft flourished in the town of İznik in the 15th to 17th centuries and was revived by workshops there in recent decades.",
-      "maker_name": "a workshop in İznik",
       "attributes": {
         "Glaze": "transparent over white slip"
       },
@@ -299,6 +757,14 @@
             "license": "CC BY-SA 2.0",
             "source": "https://commons.wikimedia.org/wiki/File:Iznik_pottery,_Iznik_Archaeological_Museum_-_53477857928.jpg"
           }
+        }
+      ],
+      "date": "2026-10-25",
+      "stories": [
+        {
+          "author": "sample-zeynep",
+          "date": "2026-11-04",
+          "text": "When I was a student I took a ceramics course in a workshop in İznik for a week. The master mixed the quartz paste himself and wouldn't tell us the recipe. Painting the tulips looked easy until I tried; the brush has to move in one stroke, and the red that İznik is known for runs if the layer is too thick. My tile came out of the kiln with a red tulip that had become a red cloud. I still have it on my desk, next to a proper one I bought on the last day."
         }
       ]
     },
@@ -340,6 +806,21 @@
             "license": "CC0",
             "source": "https://commons.wikimedia.org/wiki/File:Navajo_Ganado_Rug_01.jpg"
           }
+        }
+      ],
+      "date": "2026-10-27",
+      "comments": [
+        {
+          "author": "sample-craftsoutlet",
+          "date": "2026-12-04",
+          "text": "Handmade rugs like this at wholesale prices!!! Message us for the catalogue, discount code CRAFT70.",
+          "reports": [
+            {
+              "reporter": "sample-hannah",
+              "reason": "inappropriate",
+              "comment": "Spam, the same message is on other crafts."
+            }
+          ]
         }
       ]
     },
@@ -388,7 +869,8 @@
           "reason": "wrong_info",
           "comment": "Is this piece from Puebla, or from one of the newer workshops elsewhere? The page doesn't say."
         }
-      ]
+      ],
+      "date": "2026-10-28"
     },
     {
       "name": "Kente cloth",
@@ -447,9 +929,11 @@
       "stories": [
         {
           "author": "sample-kenji",
-          "text": "At my friend's graduation in Kumasi everyone in her family wore kente. Her uncle explained that the pattern they chose stands for wisdom."
+          "date": "2026-11-03",
+          "text": "My friend Ama invited me to her graduation in Kumasi, and when I arrived everyone in her family was wearing kente: her parents, her aunts, even her little cousins in narrow stoles over their school uniforms. Her uncle saw me looking at the patterns and explained that the family had chosen theirs because its name stands for wisdom and knowledge, which felt right for the day. He showed me how each strip is only a hand wide and how the weaver has to line up every strip so the blocks meet across the whole cloth. Later we visited a weaver near Bonwire. He worked the loom with his feet faster than I could follow, and he laughed when I asked how long a full cloth takes: 'Long enough that you remember it.'"
         }
-      ]
+      ],
+      "date": "2026-10-30"
     },
     {
       "name": "Bizen ware",
@@ -492,7 +976,11 @@
             "source": "https://commons.wikimedia.org/wiki/File:Bottle,_Bizen_ware,_Momoyama_period,_1500s_AD,_ceramic_-_Hakone_Museum_of_Art_-_Hakone,_Kanagawa,_Japan_-_DSC08271.jpg"
           }
         }
-      ]
+      ],
+      "date": "2026-10-31",
+      "year_precision": "century",
+      "year_from": 1501,
+      "year_to": 1600
     },
     {
       "name": "Inuit soapstone carving",
@@ -535,7 +1023,8 @@
       "maker_name": "Johanasie Tulugak",
       "year_precision": "exact",
       "year_from": 1989,
-      "region_name": "Canadian Arctic"
+      "region_name": "Canadian Arctic",
+      "date": "2026-11-02"
     },
     {
       "name": "Pounamu pendant",
@@ -574,7 +1063,8 @@
             "source": "https://commons.wikimedia.org/wiki/File:Pounamu_2.jpg"
           }
         }
-      ]
+      ],
+      "date": "2026-11-03"
     },
     {
       "name": "Chinchero textile",
@@ -616,6 +1106,19 @@
             "license": "CC BY 4.0",
             "source": "https://commons.wikimedia.org/wiki/File:2015_Smithsonian_folklife_festival_DC_-_Cusco_Weavers_-_02.jpg"
           }
+        }
+      ],
+      "date": "2026-11-05",
+      "stories": [
+        {
+          "author": "sample-diego",
+          "date": "2026-11-09",
+          "text": "My aunt Benedicta weaves in one of the cooperatives in Chinchero, and when I visit she always starts by putting a backstrap loom in my lap and laughing at how badly I sit. The women there dye the wool themselves; she showed me how the same cochineal can give pink, red or purple depending on what you add to the pot, and how they test the colour on a small skein before dyeing a whole batch. Most of the patterns have names, like lake, flower or the eye of the condor, and the older women can tell who wove a piece just by looking at the edges. I have a belt she made for my graduation. It is so tightly woven that it feels like leather."
+        },
+        {
+          "author": "sample-rosa",
+          "date": "2026-11-12",
+          "text": "I was born in Guatemala, and my mother weaves on a backstrap loom too, so when I saw the Chinchero weavers at a festival in Washington I went straight to them. We couldn't really talk, they spoke Quechua and Spanish and I spoke Kaqchikel and Spanish, but we didn't need much: we compared the way we tie the loom to our waists, the picks we use and how we count the threads for a pattern. They tighten the warp a little differently and use more wool than we do. Before I left, one of the women showed me her daughter's first weaving and I showed her a photo of mine."
         }
       ]
     },
@@ -659,7 +1162,8 @@
           }
         }
       ],
-      "region_name": "Tajikistan"
+      "region_name": "Tajikistan",
+      "date": "2026-11-07"
     },
     {
       "name": "Zellige tilework",
@@ -704,9 +1208,11 @@
       "stories": [
         {
           "author": "sample-aylin",
-          "text": "In Fès I watched a craftsman shape the little pieces with a hammer so quickly that I couldn't follow his hands. Every piece fitted."
+          "date": "2026-11-11",
+          "text": "In Fès I spent a whole afternoon in a small workshop near the tanneries, watching a craftsman shape the little zellige pieces with his hammer. He held each glazed square in his palm and chipped at it so quickly that I couldn't follow his hands, and in a minute there was a perfect eight-pointed star on the bench. His son was laying the pieces face down on the floor in a pattern drawn from memory. Nothing was measured, but when they turned the panel over, every piece fitted. He told me his grandfather had worked on a fountain I had walked past that morning. Since then I look at every tiled wall in Morocco and in Türkiye a little differently."
         }
-      ]
+      ],
+      "date": "2026-11-08"
     },
     {
       "name": "Sámi knife",
@@ -771,6 +1277,26 @@
             "source": "https://commons.wikimedia.org/wiki/File:Duodji_niibi_knife_kniv.JPG"
           }
         }
+      ],
+      "date": "2026-11-10",
+      "stories": [
+        {
+          "author": "sample-hannah",
+          "date": "2026-11-14",
+          "text": "On a hiking trip in Finnmark our guide carried a knife like this on his belt and used it for everything: cutting bread, making kindling and opening a stubborn tin of fish. On the last day he let me hold it. The handle was a mix of birch and antler with fine engraved lines, and he told me he had made it himself over one winter, under the eye of an old duojár in Kautokeino. He said a good Sámi knife should feel warm in your hand even at minus thirty, and that you never lend it to someone who doesn't know how to use it. He didn't lend it to me."
+        }
+      ],
+      "comments": [
+        {
+          "author": "sample-kenji",
+          "date": "2026-11-12",
+          "text": "Is the antler from wild reindeer?"
+        },
+        {
+          "author": "sample-tomas",
+          "date": "2026-11-13",
+          "text": "From herded reindeer. The antlers are collected when they are shed or used after slaughter, so nothing goes to waste."
+        }
       ]
     },
     {
@@ -812,7 +1338,8 @@
             "source": "https://commons.wikimedia.org/wiki/File:Batik_Lasem_Tulis.jpg"
           }
         }
-      ]
+      ],
+      "date": "2026-11-12"
     },
     {
       "name": "Kütahya pottery plate",
@@ -869,9 +1396,16 @@
       "stories": [
         {
           "author": "sample-amara",
-          "text": "In Kütahya I watched a painter outline a plate like this without any sketch, just from the pricked paper pattern. The colours look dull before the second firing and come out bright afterwards."
+          "date": "2026-11-18",
+          "text": "On a trip to Kütahya I visited a family workshop where three generations were working in the same room. The grandfather was throwing plates on the wheel, his daughter was painting, and a teenage grandson was pricking holes into paper patterns with a needle. I watched the daughter outline a plate like this one without any sketch, just from the charcoal dots left by the pattern, and she talked to me the whole time. What surprised me most was how dull the colours looked before the second firing: the red was almost brown and the turquoise looked grey. The next morning she showed me the plates from the kiln, and they were bright and glassy. I bought a small bowl, and it is the only thing I use for olives."
+        },
+        {
+          "author": "sample-zeynep",
+          "date": "2026-11-20",
+          "text": "Every house in my family has at least one Kütahya plate hanging on a wall, usually one that was a wedding present. Ours has tulips and a carnation in the middle, and one small chip on the rim from when my brother tried to take it down as a child. I only learned recently that the tulips and saz leaves go back to the Ottoman court workshops and that the same patterns were painted in İznik before Kütahya took over. Now I can't stop noticing them, on the tiles of old mosques, on hotel lobbies and even on the cups at my favourite tea house."
         }
-      ]
+      ],
+      "date": "2026-11-14"
     },
     {
       "name": "Gaziantep copper tray",
@@ -925,9 +1459,11 @@
       "stories": [
         {
           "author": "sample-hannah",
-          "text": "I watched a coppersmith in Gaziantep work on a tray like this for almost an hour. Every tap moved the pattern a few millimetres further, and he never looked at a drawing."
+          "date": "2026-11-19",
+          "text": "On my second day in Gaziantep I got lost in the old bazaar and ended up in the coppersmiths' street, where the sound of hammers comes from every door. A master was working on a tray like this one and let me sit on a stool next to him. For almost an hour he tapped a small punch along a pattern that existed only in his head; every tap moved the line a few millimetres further, and he never once looked at a drawing. His apprentice, maybe fifteen years old, was practising the same flower on a scrap of copper. When I asked how long it would take him to make a whole tray, the master said 'ten years' and the boy rolled his eyes. I bought a small coffee tray from them, and I still remember the noise whenever I use it."
         }
-      ]
+      ],
+      "date": "2026-11-16"
     },
     {
       "name": "Nazar beads",
@@ -966,6 +1502,14 @@
             "license": "CC BY-SA 4.0",
             "source": "https://commons.wikimedia.org/wiki/File:Nazar_boncu%C4%9Fu.jpg"
           }
+        }
+      ],
+      "date": "2026-11-17",
+      "stories": [
+        {
+          "author": "sample-zeynep",
+          "date": "2026-11-21",
+          "text": "In my family every newborn gets a nazar boncuğu pinned to their clothes, and my grandmother still checks that the one in my car hasn't cracked, because a cracked bead means it has caught some evil eye and has to be replaced. Last spring I finally drove to Görece to see where the beads come from. A master glassmaker let me watch him at his furnace: he wound the hot glass around an iron rod, dropped on the white and blue rings one by one and pressed the bead flat, all in less than a minute. He said there are only a few furnaces left and that most of the beads sold in Istanbul are made in factories now. I bought a big one for my front door, still warm in its bag of ash."
         }
       ]
     },
@@ -1043,7 +1587,26 @@
       "stories": [
         {
           "author": "sample-aylin",
-          "text": "My grandfather played the bağlama at every wedding in his village near Sivas. He kept his instrument wrapped in a cloth and let nobody else tune it."
+          "date": "2026-11-22",
+          "text": "My grandfather played the bağlama at every wedding in his village near Sivas, and later at all of ours in the city. He kept his instrument wrapped in an embroidered cloth on top of the wardrobe, and nobody else was allowed to tune it, not even my uncle, who also played. When he tuned it he leaned his ear against the body, as if the bowl was telling him something. After he died, the bağlama stayed in its cloth for years. Last summer my cousin's son started lessons and took it down for the first time. The frets had to be retied and the soundboard had a small crack, but the instrument maker in Sivas said the mulberry bowl was good for another fifty years."
+        },
+        {
+          "author": "sample-zeynep",
+          "date": "2026-11-25",
+          "text": "I tried to learn the bağlama at university and gave up after a semester, mostly because I couldn't keep the tied frets where they should be. My teacher said that was the point: you move them for the music of your region, and an old player can hear when a fret is a hair too far. I still have the cheap student instrument in my flat. Seeing how this one is made, with the bowl carved from a single block of mulberry, makes me understand why a good one costs as much as it does."
+        }
+      ],
+      "date": "2026-11-19",
+      "comments": [
+        {
+          "author": "sample-diego",
+          "date": "2026-11-23",
+          "text": "Seven strings in three courses: is there one standard tuning?"
+        },
+        {
+          "author": "sample-mehmet",
+          "date": "2026-11-23",
+          "text": "Not one. Players switch between several tunings, called düzen, such as bağlama düzeni and kara düzen, and some regions have their own. Many old songs can only be played in the tuning they were made for."
         }
       ]
     },
@@ -1099,7 +1662,26 @@
       "stories": [
         {
           "author": "sample-kenji",
-          "text": "I bought a small armadillo in San Martín Tilcajete. The father carved it, the daughter painted it, and both signed it underneath."
+          "date": "2026-11-24",
+          "text": "On a trip to Oaxaca I took a colectivo to San Martín Tilcajete because a friend told me the alebrije workshops there let visitors watch. In the first courtyard a father was carving a figure out of a fresh branch of copal with a machete, quite roughly, while his daughter sat at a table painting finished pieces with a brush that had only a few hairs. I bought a small armadillo, painted with dots, zigzags and tiny suns. Before wrapping it, both of them signed it underneath, the father for the carving and the daughter for the painting. It now stands on my desk in Kyoto, and people always ask about it."
+        },
+        {
+          "author": "sample-rosa",
+          "date": "2026-11-26",
+          "text": "My sister lives in Oaxaca, and every time I visit her she takes me to a different workshop in the valley. In Arrazola a woman showed me how she mixes the colours herself and how she decides on the patterns only after the animal is finished, by looking at it for a while. She said the carving shows what kind of animal it is and the painting shows what kind of spirit it has. I came home with a toucan very much like this one, a little smaller, and my nephew named it Pancho."
+        }
+      ],
+      "date": "2026-11-21",
+      "comments": [
+        {
+          "author": "sample-zeynep",
+          "date": "2026-11-27",
+          "text": "Does the wood crack later, in a dry flat?"
+        },
+        {
+          "author": "sample-lucia",
+          "date": "2026-11-28",
+          "text": "It can, a little. Good carvers leave the pieces to dry for weeks before painting and fill the cracks first, so small new ones are rare."
         }
       ]
     },
@@ -1141,7 +1723,8 @@
             "source": "https://commons.wikimedia.org/wiki/File:Barro_negro_de_Oaxaca.JPG"
           }
         }
-      ]
+      ],
+      "date": "2026-11-22"
     },
     {
       "name": "Wixárika beaded mask",
@@ -1200,7 +1783,8 @@
             "source": "https://commons.wikimedia.org/wiki/File:Huichol_Beaded_Mask.jpg"
           }
         }
-      ]
+      ],
+      "date": "2026-11-24"
     },
     {
       "name": "Huipil",
@@ -1250,6 +1834,21 @@
           "reporter": "sample-hannah",
           "reason": "wrong_info",
           "comment": "The description says the figures look the same on both sides, but the photo only shows the front. Is this really two-faced brocade?"
+        }
+      ],
+      "date": "2026-11-25",
+      "stories": [
+        {
+          "author": "sample-lucia",
+          "date": "2026-11-28",
+          "text": "A friend from Antigua took me to San Antonio Aguas Calientes, where women weave in front of their houses and sell from the same doors. I watched one weaver add the brocade birds row by row with a pick, counting threads under her breath. She turned the cloth over to show me that the bird looked the same on the back, which is what the village is famous for. I asked how long the panel in her loom would take, and she said about two months if the children let her work."
+        }
+      ],
+      "comments": [
+        {
+          "author": "sample-rosa",
+          "date": "2026-12-02",
+          "text": "The back really looks the same, I will add a photo of the inside the next time I visit my aunt in the village."
         }
       ]
     },
@@ -1321,6 +1920,26 @@
             "source": "https://commons.wikimedia.org/wiki/File:Retablo_ayacuchano_(38621536495).jpg"
           }
         }
+      ],
+      "date": "2026-11-27",
+      "stories": [
+        {
+          "author": "sample-lucia",
+          "date": "2026-11-30",
+          "text": "I was in Ayacucho during Semana Santa a few years ago, and after a night of processions I went to the barrio of Santa Ana, where many retablistas live. In one workshop the whole family was making small figures from potato paste at a long table: the children rolled the bodies, the mother painted the faces and the father put the scenes together inside the boxes. He told me that his grandfather's retablos only showed saints, and that his own show what people actually do: harvests, markets, weddings and the processions I had just seen. I bought a small one with a market scene. When I open its doors at home, I can almost hear the brass band."
+        }
+      ],
+      "comments": [
+        {
+          "author": "sample-rosa",
+          "date": "2026-11-29",
+          "text": "How long does a retablo this size take?"
+        },
+        {
+          "author": "sample-diego",
+          "date": "2026-11-30",
+          "text": "The family I bought mine from said a small one takes a few days, but one this size with all the procession figures takes several weeks, because each layer of paint has to dry before the next."
+        }
       ]
     },
     {
@@ -1364,9 +1983,11 @@
       "stories": [
         {
           "author": "sample-hannah",
-          "text": "On Taquile I saw men knitting while they walked between the fields. A man told me he learned when he was eight, and that his first cap was given to his father."
+          "date": "2026-11-30",
+          "text": "On Taquile I stayed two nights with a family and noticed on the first morning that the men were knitting everywhere: walking between the fields, waiting for the boat, even while talking with each other in the square. My host, Juan, told me he learned when he was eight years old and that his first chullo was a gift to his father, who wore it until it fell apart. He showed me how the colours of a chullo tell whether a man is married or single, and that young men knit their caps so tightly that they can hold water, to show they are ready to marry. On the last evening his wife spun wool while he knitted, and their daughter did her homework between them by candlelight."
         }
-      ]
+      ],
+      "date": "2026-11-28"
     }
   ]
 }

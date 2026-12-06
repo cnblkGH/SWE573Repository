@@ -21,6 +21,7 @@ services:
       DATABASE_URL: postgres://crafts:crafts@db:5432/crafts
       DEBUG: "False"
       MEDIA_STORAGE: database
+      SAMPLE_LOGIN_PASSWORD: ${SAMPLE_LOGIN_PASSWORD:-}
     ports:
       - "8000:8000"
     depends_on:

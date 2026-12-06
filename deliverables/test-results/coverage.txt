@@ -1,28 +1,46 @@
 Name                                             Stmts   Miss Branch BrPart  Cover   Missing
 --------------------------------------------------------------------------------------------
 accounts\__init__.py                                 0      0      0      0   100%
+accounts\admin.py                                  114      4     16      2    95%   49, 79->92, 155, 160-161
 accounts\apps.py                                     3      0      0      0   100%
-accounts\forms.py                                   23      0      4      0   100%
+accounts\bans.py                                    22      0      4      0   100%
+accounts\forms.py                                   35      0      4      0   100%
+accounts\models.py                                  21      1      0      0    95%   20
 accounts\urls.py                                     3      0      0      0   100%
-accounts\views.py                                   43      0      6      0   100%
+accounts\views.py                                   76      2     20      1    97%   75-76
 config\__init__.py                                   0      0      0      0   100%
 config\deploy.py                                    23      0      6      0   100%
 config\settings.py                                  45      1      2      1    96%   34
-config\urls.py                                      10      1      2      1    83%   19
+config\urls.py                                      14      1      2      1    88%   24
 config\views.py                                     13      0      0      0   100%
 craft1\__init__.py                                   0      0      0      0   100%
-craft1\admin.py                                    132      5     12      0    95%   88-90, 210, 234
-craft1\apps.py                                       3      0      0      0   100%
-craft1\categories.py                                30      1      2      1    94%   24
-craft1\filters.py                                   43      0     16      0   100%
-craft1\forms.py                                    241      6     88      5    97%   144->147, 189-192, 227, 245->241, 287
+craft1\activity.py                                  36      1      8      1    95%   28
+craft1\admin.py                                    285     12     30      4    94%   119-121, 242, 244, 295->301, 298->300, 346, 350, 390, 414, 440-442
+craft1\apps.py                                       6      0      0      0   100%
+craft1\categories.py                                35      1      2      1    95%   25
+craft1\context_processors.py                         6      0      2      0   100%
+craft1\dates.py                                     51      2     40      2    96%   51, 63
+craft1\feed.py                                      24      0      4      1    96%   47->45
+craft1\filters.py                                   77      0     30      0   100%
+craft1\forms.py                                    398      6    130      6    98%   220->222, 246->249, 293-296, 331, 354->350, 396
 craft1\management\__init__.py                        0      0      0      0   100%
 craft1\management\commands\__init__.py               0      0      0      0   100%
-craft1\management\commands\load_sample_data.py      27      3      4      1    87%   27-29
-craft1\models.py                                   180      4     26      1    98%   299, 362-363, 371->exit, 391
-craft1\sample.py                                   229     22    112     21    87%   46, 50, 66, 73, 79, 85, 91, 99, 101, 103, 105, 111, 117, 120, 123, 126, 128, 131, 133, 144-145, 149, 164->167
+craft1\management\commands\load_sample_data.py      30      3      6      1    89%   34-36
+craft1\management\commands\rebuild_search.py         7      0      0      0   100%
+craft1\materials.py                                  2      0      0      0   100%
+craft1\models.py                                   385     12     44      4    96%   128, 206, 454, 543-544, 552->exit, 597, 634, 662, 681, 700, 728, 772
+craft1\people.py                                    17      1      4      1    90%   21
+craft1\related.py                                   39      0     14      0   100%
+craft1\sample.py                                   412     38    226     33    89%   66, 70, 90, 97, 103, 109, 115, 123, 125, 127, 129, 135, 145, 161, 164, 167, 170, 172, 175, 177, 181, 183, 197, 203-204, 208-209, 213, 232, 239->246, 244-245, 259-260, 264, 279->282, 434-435, 445->443, 467, 479
+craft1\search.py                                    96      2     30      2    97%   83, 107
+craft1\signals.py                                   52      2     20      7    88%   12->exit, 17->exit, 25, 34, 40->exit, 52->exit, 57->exit
+craft1\templatetags\__init__.py                      0      0      0      0   100%
+craft1\templatetags\admin_attention.py              24      0     12      0   100%
+craft1\templatetags\people.py                       14      0      4      0   100%
+craft1\terms.py                                     29      0      6      0   100%
+craft1\units.py                                     15      0      0      0   100%
 craft1\urls.py                                       3      0      0      0   100%
-craft1\views.py                                    123      0     20      0   100%
+craft1\views.py                                    346      0     78      4    99%   56->58, 290->292, 361->363, 454->456
 filestore\__init__.py                                0      0      0      0   100%
 filestore\apps.py                                    4      0      0      0   100%
 filestore\backends.py                                7      0      2      0   100%
@@ -30,13 +48,13 @@ filestore\models.py                                 10      1      0      0    9
 filestore\storage.py                                33      0      6      1    97%   25->27
 filestore\views.py                                  18      0      4      0   100%
 moderation\__init__.py                               0      0      0      0   100%
-moderation\admin.py                                 72      2     12      2    95%   84, 94
+moderation\admin.py                                 69      1      8      1    97%   92
 moderation\admin_actions.py                         21      0      8      0   100%
 moderation\apps.py                                   3      0      0      0   100%
 moderation\forms.py                                 12      0      0      0   100%
-moderation\models.py                                33      0      2      0   100%
-moderation\services.py                              37      0      6      0   100%
+moderation\models.py                                39      0      6      0   100%
+moderation\services.py                              58      0     20      0   100%
 moderation\urls.py                                   3      0      0      0   100%
-moderation\views.py                                 35      2      4      0    95%   26-27
+moderation\views.py                                 41      2      4      0    96%   26-27
 --------------------------------------------------------------------------------------------
-TOTAL                                             1462     48    344     34    95%
+TOTAL                                             3076     93    802     74    96%

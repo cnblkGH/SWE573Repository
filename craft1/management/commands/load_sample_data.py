@@ -19,7 +19,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--update",
             action="store_true",
-            help="Update the details, techniques, tools, size, date made, measurements, materials and photo captions of sample crafts already loaded, and fill in empty glossary descriptions and groups.",
+            help="Update the dates, maker, details, techniques, tools, size, date made, measurements, materials, stories and photo captions of sample crafts already loaded, add missing comments, follows, appreciations and collections, and fill in empty glossary descriptions and groups.",
         )
 
     def handle(self, *args, **options):
