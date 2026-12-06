@@ -1416,3 +1416,34 @@ After the fix:
 - [ ] Zooming to Mexico and pressing "Search this area" shows only crafts in the box, on the map and in the list
 - [ ] A box that contains a region-only craft's exact point but not its rounded point does not return it
 - [ ] Combined with the other filters, the map and the list agree
+
+## Entry 38: admin in the site's style, with a "needs attention" box (#56)
+
+- **Issue / branch:** #56 / `56-admin-theme`
+- **How the AI was used:** first how to restyle the Django admin without copying its templates (its CSS variables, light and dark themes), how to check the colours against WCAG AA, and where the "Needs attention" box gets its numbers; then snippets while building (the colour file, the template overrides, the template tag, the tests with a contrast check).
+- **AI output:** [ai-log/38-admin-theme-explanation.md](ai-log/38-admin-theme-explanation.md)
+
+### Key points from the explanations
+
+- The admin is coloured through its own CSS variables in one file, loaded after Django's: the site's dark brown header with the gold name, brown buttons, module headings and links, a warm off-white page; a dark brown theme for the dark mode, following the same three cases as Django (light, dark, the computer's setting).
+- No Django template is copied: `admin/base_site.html` only adds the colour file, and the start page uses its own template that extends Django's and adds the box above the app list.
+- Every text colour is checked against its background with the WCAG formula in a test, at least 4.5:1, in both themes.
+- "Needs attention" shows the number of open reports and of category suggestions to review, each linked to the filtered list, and only to staff allowed to see them; with nothing waiting it says so.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/static/craft1/admin.css` | New: the admin colours for light and dark, and the box style. |
+| `templates/admin/base_site.html`, `templates/admin/craft_index.html` | New: the colour file on every admin page; the box on the start page. |
+| `config/urls.py` | The start page template. |
+| `craft1/templatetags/admin_attention.py` | New: `needs_attention`. |
+| `craft1/test_admin_theme.py` | New, 8 tests. |
+
+### Checked by
+
+- [ ] `python manage.py test`: all tests pass
+- [ ] The admin header and buttons use the site's colours, in light and dark mode
+- [ ] With two open reports the box says 2 and links to the open reports
+- [ ] The box shows nothing to do when nothing is waiting
+- [ ] axe on the admin start page and a list: no contrast issues

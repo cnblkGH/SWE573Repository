@@ -1,0 +1,19 @@
+{% extends "admin/index.html" %}
+{% load admin_attention %}
+
+{% block content %}
+{% needs_attention as items %}
+<div class="module needs-attention" id="needs-attention">
+    <h2>Needs attention</h2>
+    {% if items %}
+        <ul>
+            {% for item in items %}
+                <li><a href="{{ item.url }}"><span class="count">{{ item.count }}</span> {{ item.label }}</a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Nothing waiting: no open reports and no category suggestions to review.</p>
+    {% endif %}
+</div>
+{{ block.super }}
+{% endblock %}
