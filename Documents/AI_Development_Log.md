@@ -1447,3 +1447,39 @@ After the fix:
 - [ ] With two open reports the box says 2 and links to the open reports
 - [ ] The box shows nothing to do when nothing is waiting
 - [ ] axe on the admin start page and a list: no contrast issues
+
+## Entry 39: banning users (#57)
+
+- **Issue / branch:** #57 / `57-ban-users`
+- **How the AI was used:** first where the ban is stored, how a ban reaches a user who is already logged in, how the login tells a banned user why without helping someone guess passwords, and how a banned user can reach the moderators on a site without email; then snippets while building (the models and migration, the admin actions, ending sessions, the login and suspended page, the tests).
+- **AI output:** [ai-log/39-ban-users-explanation.md](ai-log/39-ban-users-explanation.md)
+
+### Key points from the explanations
+
+- The ban is kept on a `Profile` per user (banned, reason, when, by whom), created when needed.
+- Staff ban from the user list in the admin with a reason on a confirmation page, and lift the ban there too. Staff accounts and your own can't be banned; they are skipped with a message.
+- Banning deletes the user's sessions, so a logged-in user is logged out on their next request.
+- Only the right password leads to the "Account suspended" page with the reason; a wrong password gives the normal login error, so the page doesn't tell others which accounts are banned.
+- The suspended page has a form to write to the moderators; the messages (at most three unhandled ones) are listed in the admin with the sender, the reason for the ban and whether they are still suspended, and the ban can be lifted from there. The user's crafts and stories stay as they are.
+- The suspended page closes as soon as someone logs in on the same browser: a successful login forgets the banned account, and a logged-in user is sent to the home page, so nobody can write in the banned user's name.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `accounts/models.py`, `accounts/migrations/0001_initial.py` | New: `Profile` with the ban fields, `ModeratorMessage`. |
+| `accounts/bans.py` | New: `can_ban()`, `active_ban()`, `end_sessions()`, `ban()`, `lift()`. |
+| `accounts/admin.py` | New: the user admin with "Ban the selected users", "Lift the ban", a "suspended" filter and column; moderator messages with the sender, the reason, "Still suspended", and "Lift the ban of the senders and mark as handled". |
+| `accounts/views.py`, `accounts/urls.py`, `accounts/forms.py`, `suspended.html` (new) | The login check, the suspended page and its contact form. |
+| `accounts/test_bans.py` | New, 14 tests. |
+
+### Checked by
+
+- [ ] `python manage.py migrate`: the profile and message tables are created
+- [ ] `python manage.py test`: all tests pass
+- [ ] A banned user who is logged in is logged out on their next request
+- [ ] A banned user can't log in and sees the reason and the contact form; a wrong password still shows the normal error
+- [ ] Their crafts and stories stay visible
+- [ ] Lifting the ban lets them log in again
+- [ ] After a banned login, logging in as someone else on the same browser closes the suspended page
+- [ ] Lifting the ban from a moderator message lets the sender log in and marks their messages as handled

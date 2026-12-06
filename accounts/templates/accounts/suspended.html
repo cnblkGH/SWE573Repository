@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Account suspended · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="story-page">
+        <h1 class="h2 mb-3">Account suspended</h1>
+        <p>The account <strong>{{ profile.user.username }}</strong> has been suspended by the moderators since {{ profile.banned_at|date:"j F Y" }}, so you can't log in.</p>
+        <div class="alert alert-warning" role="status">
+            <strong>Reason:</strong> {{ profile.ban_reason|linebreaksbr }}
+        </div>
+        <p>Your crafts and stories stay on the site. If you think this is a mistake, write to the moderators. They read the messages in the admin; if they lift the suspension, you can log in again.</p>
+        {% if can_write %}
+            {% include "_form_errors.html" %}
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form.text|as_crispy_field }}
+                <button type="submit" class="btn btn-primary">Send to the moderators</button>
+            </form>
+        {% else %}
+            <p class="text-body-secondary">You have sent several messages. The moderators will read them.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

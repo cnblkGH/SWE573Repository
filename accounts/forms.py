@@ -2,6 +2,10 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
+from craft1.forms import LongTextField
+
+from .models import ModeratorMessage
+
 
 class RegisterForm(UserCreationForm):
     email = forms.EmailField(
@@ -37,3 +41,21 @@ class DeleteAccountForm(forms.Form):
         if not self.user.check_password(password):
             raise forms.ValidationError("The password is not correct.")
         return password
+
+
+class BanForm(forms.Form):
+    reason = forms.CharField(
+        label="Reason shown to the user",
+        max_length=500,
+        widget=forms.Textarea(attrs={"rows": 3, "cols": 60}),
+    )
+
+
+class ModeratorMessageForm(forms.ModelForm):
+    class Meta:
+        model = ModeratorMessage
+        fields = ["text"]
+        field_classes = {"text": LongTextField}
+        labels = {"text": "Your message to the moderators"}
+        help_texts = {"text": f"Up to {ModeratorMessage.MAX_LENGTH} characters."}
+        widgets = {"text": forms.Textarea(attrs={"rows": 6})}
