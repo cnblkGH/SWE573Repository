@@ -347,7 +347,12 @@
             attribution: "&copy; OpenStreetMap contributors",
         }).addTo(map);
         if (isRegion) {
-            L.circle([loc.latitude, loc.longitude], { radius: 8000 }).addTo(map);
+            L.circle([loc.latitude, loc.longitude], {
+                radius: 8000,
+                color: "#6b4226",
+                fillColor: "#f2c46d",
+                fillOpacity: 0.35,
+            }).addTo(map);
         } else {
             L.marker([loc.latitude, loc.longitude]).addTo(map);
         }

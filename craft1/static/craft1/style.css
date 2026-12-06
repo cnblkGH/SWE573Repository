@@ -36,6 +36,20 @@
     --bs-btn-disabled-border-color: var(--craft-brown);
 }
 
+.btn-outline-primary {
+    --bs-btn-color: var(--craft-brown);
+    --bs-btn-border-color: var(--craft-brown);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--craft-brown);
+    --bs-btn-hover-border-color: var(--craft-brown);
+    --bs-btn-focus-shadow-rgb: var(--craft-brown-rgb);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--craft-brown-dark);
+    --bs-btn-active-border-color: var(--craft-brown-dark);
+    --bs-btn-disabled-color: var(--craft-brown);
+    --bs-btn-disabled-border-color: var(--craft-brown);
+}
+
 h1, h2, h3, .navbar-brand {
     font-family: var(--craft-font-heading);
 }
@@ -321,4 +335,31 @@ textarea:focus-visible {
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 0.5rem;
+}
+
+.leaflet-container .marker-cluster-small,
+.leaflet-container .marker-cluster-medium,
+.leaflet-container .marker-cluster-large {
+    background-color: rgba(242, 196, 109, 0.65);
+}
+
+.leaflet-container .marker-cluster-small div {
+    background-color: #8a5a3a;
+}
+
+.leaflet-container .marker-cluster-medium div {
+    background-color: var(--craft-brown);
+}
+
+.leaflet-container .marker-cluster-large div {
+    background-color: var(--craft-brown-dark);
+}
+
+.leaflet-container .marker-cluster div {
+    color: #fff;
+    font-weight: 600;
+}
+
+.leaflet-marker-icon:not(.marker-cluster) {
+    filter: sepia(1) saturate(2.2) hue-rotate(-20deg) brightness(0.72);
 }
