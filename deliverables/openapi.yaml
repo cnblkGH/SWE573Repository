@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
   title: Indigenous Crafts Showcase
-  version: "1.2.0"
+  version: "1.3.0"
   description: |
-    Every URL of the Indigenous Crafts Showcase (`main` after #57).
+    Every URL of the Indigenous Crafts Showcase (`main` at the final code submission, 6 December 2026).
 
     The site is server-rendered Django (TD-02): most endpoints return HTML pages, and forms are sent as
     `application/x-www-form-urlencoded` (or `multipart/form-data` when they carry photos). The only JSON
@@ -23,8 +23,23 @@ info:
     **Free hosting.** The first request after 15 minutes without visitors takes about a minute while
     the server wakes up.
 
+    **JSON answers.** Four actions added after the MVP also answer in JSON when the request says
+    `Accept: application/json`: commenting (`POST /crafts/{pk}/comments/`), saving to a collection
+    (`POST /crafts/{pk}/save/`), appreciating and taking it back (`POST /crafts/{pk}/appreciate/`,
+    `/unappreciate/`). Without that header they redirect as they do for the browser. With it, a POST can
+    send the CSRF token in the `X-CSRFToken` header instead of the form field; over HTTPS it also needs a
+    `Referer` header from this site. Three usage scenarios with cURL commands and their responses are in
+    the usage scenarios document linked below.
+
+    **Deprecated endpoints.** None. No endpoint was removed after the MVP. Changed form fields of
+    `POST /crafts/add/` and `/crafts/{pk}/edit/`: `technique` and `tools` became `technique_names` and
+    `tool_names` (#46), `year_made` became `year_precision`, `year_from`, `year_to` and `century` (#45).
+
     The status codes are described in `Documents/StatusCodes.md`. "Try it out" is enabled for GET
     requests only.
+externalDocs:
+  description: "API usage scenarios: three cURL walkthroughs with their JSON responses"
+  url: https://github.com/cnblkGH/SWE573Repository/blob/main/deliverables/API.md
 servers:
   - url: https://indigenous-crafts-uhi6.onrender.com
     description: Deployed site (Render)
@@ -59,6 +74,21 @@ components:
       name: sessionid
       description: Set by logging in at /accounts/login/.
   parameters:
+    AcceptJson:
+      name: Accept
+      in: header
+      required: false
+      description: "`application/json` for a JSON answer; leave it out for the browser's redirect."
+      schema:
+        type: string
+        enum: [application/json, text/html]
+    CsrfHeader:
+      name: X-CSRFToken
+      in: header
+      required: false
+      description: The value of the `csrftoken` cookie; instead of the `csrfmiddlewaretoken` form field.
+      schema:
+        type: string
     CraftId:
       name: pk
       in: path
@@ -149,6 +179,42 @@ components:
       schema:
         type: integer
   schemas:
+    CraftRef:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Anatolian kilim
+        url:
+          type: string
+          example: /crafts/1/
+    ApiErrors:
+      type: object
+      properties:
+        errors:
+          type: object
+          description: Field name (or `__all__`) to its messages.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      example:
+        errors:
+          text: ["This field is required."]
+    Appreciation:
+      type: object
+      properties:
+        craft:
+          $ref: "#/components/schemas/CraftRef"
+        appreciated:
+          type: boolean
+          description: Whether you appreciate it now.
+        appreciations:
+          type: integer
+          description: How many people appreciate it.
     Html:
       type: string
       description: An HTML page.
@@ -358,7 +424,7 @@ paths:
                           precision: region
                           region_name: Van, Eastern Anatolia
                 country:
-                  summary: "?country=TR (from the deployed site): an exact and a region-only craft"
+                  summary: "?country=TR (from the deployed site, shortened to two of the six crafts): an exact and a region-only craft"
                   value:
                     crafts:
                       - id: 2
@@ -1198,13 +1264,15 @@ paths:
         - session: []
       parameters:
         - $ref: "#/components/parameters/CraftId"
+        - $ref: "#/components/parameters/AcceptJson"
+        - $ref: "#/components/parameters/CsrfHeader"
       requestBody:
         required: true
         content:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [csrfmiddlewaretoken, text]
+              required: [text]
               properties:
                 csrfmiddlewaretoken:
                   $ref: "#/components/schemas/CsrfToken"
@@ -1213,10 +1281,67 @@ paths:
                   maxLength: 1000
                   description: Not only spaces.
       responses:
+        "201":
+          description: With `Accept application/json`. The comment was added; the craft's owner gets an activity event.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  comment:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      url:
+                        type: string
+                      text:
+                        type: string
+                      created_at:
+                        type: string
+                        format: date-time
+                      author:
+                        type: object
+                        properties:
+                          username:
+                            type: string
+                          name:
+                            type: string
+                          url:
+                            type: string
+                  craft:
+                    $ref: "#/components/schemas/CraftRef"
+                  comments_on_craft:
+                    type: integer
+                    description: Comments on the craft you can see, yours included.
+              examples:
+                scenario1:
+                  summary: "Scenario 1: ask a question under the kilim"
+                  value:
+                    comment:
+                      id: 16
+                      url: "/crafts/1/#comment-16"
+                      text: Is the border woven on the same warp as the field, or added afterwards?
+                      created_at: "2026-12-07T10:15:42+00:00"
+                      author:
+                        username: reviewer
+                        name: reviewer
+                        url: /users/reviewer/
+                    craft:
+                      id: 1
+                      name: Anatolian kilim
+                      url: /crafts/1/
+                    comments_on_craft: 6
         "302":
-          description: Added. Redirect to `/crafts/{pk}/#comment-<id>`.
+          description: Added (browser). Redirect to `/crafts/{pk}/#comment-<id>`.
         "200":
-          description: The craft page with the error under the comment field and the text kept.
+          description: The craft page with the error under the comment field and the text kept (browser).
+        "400":
+          description: With `Accept application/json`. Empty, only spaces or too long.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrors"
         "404":
           $ref: "#/components/responses/NotFound"
         "405":
@@ -1321,16 +1446,44 @@ paths:
     post:
       tags: [People]
       summary: Appreciate a craft (login required)
-      description: Once per user and craft; not your own craft.
+      description: Once per user and craft (a second time changes nothing); not your own craft. The craft's owner gets an activity event the first time.
       security:
         - session: []
       parameters:
         - $ref: "#/components/parameters/CraftId"
+        - $ref: "#/components/parameters/AcceptJson"
+        - $ref: "#/components/parameters/CsrfHeader"
       requestBody:
         $ref: "#/components/requestBodies/CsrfOnly"
       responses:
+        "200":
+          description: With `Accept application/json`. The state after the request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appreciation"
+              examples:
+                scenario3:
+                  summary: "Scenario 3: appreciate the Kente cloth"
+                  value:
+                    craft:
+                      id: 5
+                      name: Kente cloth
+                      url: /crafts/5/
+                    appreciated: true
+                    appreciations: 3
         "302":
-          description: Redirect to `/crafts/{pk}/#appreciate`.
+          description: Redirect to `/crafts/{pk}/#appreciate` (browser).
+        "403":
+          description: With `Accept application/json`. Your own craft.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: You can't appreciate your own craft.
         "404":
           $ref: "#/components/responses/NotFound"
   /crafts/{pk}/unappreciate/:
@@ -1341,9 +1494,17 @@ paths:
         - session: []
       parameters:
         - $ref: "#/components/parameters/CraftId"
+        - $ref: "#/components/parameters/AcceptJson"
+        - $ref: "#/components/parameters/CsrfHeader"
       requestBody:
         $ref: "#/components/requestBodies/CsrfOnly"
       responses:
+        "200":
+          description: With `Accept application/json`. The state after the request (`appreciated` false).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appreciation"
         "302":
           description: Redirect to `/crafts/{pk}/#appreciate`.
         "404":
@@ -1359,13 +1520,14 @@ paths:
         - session: []
       parameters:
         - $ref: "#/components/parameters/CraftId"
+        - $ref: "#/components/parameters/AcceptJson"
+        - $ref: "#/components/parameters/CsrfHeader"
       requestBody:
         required: true
         content:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [csrfmiddlewaretoken]
               properties:
                 csrfmiddlewaretoken:
                   $ref: "#/components/schemas/CsrfToken"
@@ -1377,8 +1539,67 @@ paths:
                   maxLength: 80
                   example: "Lesson: Türkiye"
       responses:
+        "201":
+          description: With `Accept application/json`. The craft was added (`200` with `added` false if it was already there).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  craft:
+                    $ref: "#/components/schemas/CraftRef"
+                  added:
+                    type: boolean
+                  collection:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      public:
+                        type: boolean
+                        description: New collections are private.
+                      created:
+                        type: boolean
+                        description: Whether this request created the collection.
+                      url:
+                        type: string
+                      crafts:
+                        type: array
+                        description: The crafts in the collection you can see, newest added first.
+                        items:
+                          $ref: "#/components/schemas/CraftRef"
+              examples:
+                scenario2:
+                  summary: "Scenario 2: start a lesson collection with the kilim"
+                  value:
+                    craft:
+                      id: 1
+                      name: Anatolian kilim
+                      url: /crafts/1/
+                    added: true
+                    collection:
+                      id: 6
+                      name: "Lesson: weaving"
+                      public: false
+                      created: true
+                      url: /collections/6/
+                      crafts:
+                        - id: 1
+                          name: Anatolian kilim
+                          url: /crafts/1/
         "302":
-          description: Saved, or an error message. Redirect to `/crafts/{pk}/#save`.
+          description: Saved, or an error message (browser). Redirect to `/crafts/{pk}/#save`.
+        "400":
+          description: With `Accept application/json`. Neither a collection nor a name, or both, or an unknown collection.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrors"
+              example:
+                errors:
+                  __all__: ["Choose a collection or type a name for a new one."]
         "404":
           $ref: "#/components/responses/NotFound"
   /collections/{pk}/:

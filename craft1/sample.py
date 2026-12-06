@@ -4,7 +4,6 @@ from datetime import date, datetime, time
 from decimal import Decimal
 from pathlib import Path
 
-from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.core.files import File
@@ -456,15 +455,8 @@ def load(data, photo_dir, with_photos=True):
         raise
 
 
-def login_password():
-    return getattr(settings, "SAMPLE_LOGIN_PASSWORD", "")
-
-
 def managed(user, contributor):
-    if not user.has_usable_password():
-        return True
-    password = login_password()
-    return bool(contributor.get("login") and password and user.check_password(password))
+    return not user.has_usable_password() or bool(contributor.get("login"))
 
 
 def add_all(data, photo_dir, with_photos, saved_files):
@@ -472,16 +464,9 @@ def add_all(data, photo_dir, with_photos, saved_files):
     users = {}
     for contributor in data["contributors"]:
         user, created = User.objects.get_or_create(username=contributor["username"])
-        password = login_password() if contributor.get("login") else ""
         if created:
-            if password:
-                user.set_password(password)
-            else:
-                user.set_unusable_password()
+            user.set_unusable_password()
             counts["contributors"] += 1
-        elif password and not user.has_usable_password():
-            user.set_password(password)
-            user.save(update_fields=["password"])
         if created or managed(user, contributor):
             changed = created
             for field in NAME_FIELDS:

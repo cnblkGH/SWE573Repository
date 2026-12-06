@@ -1,10 +1,10 @@
 # AI usage
 
-Indigenous Crafts Showcase, milestone review (`main` after #40). Covers the whole project, from the milestone 1 documents to the milestone review on 5 December 2026.
+Indigenous Crafts Showcase, final code submission (`main`, 6 December 2026). Covers the whole project, from the milestone 1 documents to the final code submission.
 
-**Tool:** Claude (Anthropic), in the Claude app. No other AI assistant was used. From #20 on, the assistant could read the project folder on my computer, so it could see the code and documents it was talking about.
+**Tool:** Claude (Anthropic), in the Claude app. From #20 on, the assistant could read the project folder on my computer, so it could see the code and documents it was talking about. The only other AI tool was Docker Desktop's assistant, tried once on 6 December while looking into a port conflict; it added a retry loop to `docker/entrypoint.sh`, which I reverted, so nothing from it is in the repository.
 
-**Where the details are:** for #15 to #32, #35 and every issue from #37 on there is an entry in the [AI development log](../Documents/AI_Development_Log.md), with what I asked, what I used, changed or rejected, and how I checked it. The assistant's replies are saved unchanged in [Documents/ai-log/](../Documents/ai-log/). For milestone 1 and for #34 to #36 I didn't keep a per-issue log; they're described below.
+**Where the details are:** for #15 to #32, #35 and every issue from #37 to #57 there is an entry in the [AI development log](../Documents/AI_Development_Log.md) (entries 1 to 39), with what I asked, what I used, changed or rejected, and how I checked it. The assistant's replies are saved unchanged in [Documents/ai-log/](../Documents/ai-log/). For milestone 1, for #34 to #36 and for the work after #57 (the fixes after the full test run, the visual touch-ups, the final sample data and these documents) I didn't keep a per-issue log; they're described below.
 
 ## How my use of it changed over the project
 
@@ -43,7 +43,7 @@ The assistant compared the free hosts with their current terms (Render, Render w
 
 **Reliance:** high for the files, none for the hosting choice and the account and secret handling.
 
-### Final deliverables (#34)
+### MVP deliverables (#34)
 
 For #34 I didn't keep a per-issue AI log. The deliverables (SRS, design, requirement status, API documentation, test plan, installation guide, the Docker setup, this document and the individual contributions) were drafted with the assistant from the code, the issues, the log and the deployed site. I decided what counts as completed, partial, not started or dropped (dropping NFR-01, mobile, was my decision). I checked the documents against the code and the live site and ran the tests and the Docker setup.
 
@@ -53,17 +53,29 @@ For #34 I didn't keep a per-issue AI log. The deliverables (SRS, design, require
 
 Before the demo I made five more changes: contributors shown by name with ten more sample crafts (#36), merging materials and the site name in the admin (#37), the welcome section (#38), "Remove photo" (#39) and the report list link (#40). For each, the assistant explained the change and drafted the code, the tests and a change log entry; I ran the tests, tried every change in the browser and on the deployed site, and made the branches, commits and merges. After the demo, it helped me sort the class's feedback into a plan (#41 to #57) and update the SRS, the other deliverables and the milestone review. Which feedback to take, drop or put on hold was my decision. #37 to #40 have log entries 19 to 22.
 
-### Final milestone (#41 on)
+### Final milestone (#41 to #57)
 
-The issues planned after the demo are logged again, one entry each (entry 23 on). I work the same way as for #20 to #31: the issue and its acceptance criteria first, then an explanation of what it needs, then building it with the assistant's snippets and drafts, the tests and the checks by me.
+The issues planned after the MVP presentation are logged one entry each (entries 23 to 39). I worked the same way as for #20 to #31: the issue and its acceptance criteria first, then an explanation of what it needs, then building it with the assistant's code and drafts, the tests and the checks by me. With seventeen issues to build before the code submission on 6 December, the assistant wrote most of the code of each issue in one go, and my part was the order of the issues, the acceptance criteria, trying each issue in the browser, and sending back what didn't work.
 
-**Reliance:** high for the code and the text. Two of my own finds came from this period: the report list opened the craft instead of the report (#40), and after I capitalised the admin titles the next full test run showed two tests still expecting the old wording. A sample detail that described the loom instead of the huipil got past both of us; the class found it.
+**Reliance:** high for the code and the text. What my checks found in this period:
+
+- **#46:** one query-count test failed (8 queries instead of 7) because the test craft had no tools; the test data was fixed, not the code.
+- **#47:** the last letter of the header search text was cut off, and the full list of material kinds made the craft form too long; both changed after I looked at the pages.
+- **#52:** I asked for a "new / old" mark in the feed, then saw that reading one item could mark others as old; I had the change reverted and kept the feed as it was.
+- **#55:** I didn't like the "Search this area" button on top of the map; it moved to the toolbar above it.
+- **#57:** after a banned login I logged in as admin in the same browser and could still send a message as the banned user. Fixed, with a test. I also asked for the ban to be lifted from the messages, for the messages to show in "Needs attention", and for sortable columns and filters.
+- **Full test run:** the first run of all 616 tests had 4 failures and 2 errors in older tests that the new issues had changed around; the tests were corrected.
+
+### Final sample data and documents (6 December)
+
+For the final presentation I asked the assistant to review the sample data. It found a maker that wasn't a person (the İznik tile) and two crafts without the dates their photo sources give, and added dates, longer personal stories, comments (including two spam comments for the moderation demo), follows, appreciations, collections and two accounts that can log in. I decided the password must not be in the repository, so the accounts are loaded without one and I set their passwords in the admin. The assistant then updated the deliverables from the code, the change log and the test results; I set the dates of the milestones, checked the documents against the site and ran the tests, Docker and the deployment.
+
+**Reliance:** high for the data and the text. The scenario, the data decisions and the checks were mine.
 
 ## Reliance at a glance
 
 | Work | Issues | Reliance | How I checked it |
 | --- | --- | --- | --- |
-| Elicitation (site analysis, interviews) | #6 | None | – |
 | Milestone 1 documents | #5, #7, #9 to #12, #16 | Moderate | Reread and changed against my notes and decisions |
 | Project setup, PostgreSQL, settings | #8, #14 | Moderate | Ran the site, `check`, `migrate` |
 | Models | #15, #17, #18, #19 | Moderate | Changed and rejected parts of the code (log entries 1 to 4), tests, admin checks |
@@ -71,7 +83,8 @@ The issues planned after the demo are logged again, one entry each (entry 23 on)
 | Deployment | #32 | High (files) | Live checks on the deployed site, `check --deploy` (log entry 18) |
 | Final deliverables, Docker, API docs | #34 | High (text) | Checked against the code and the site; tests, Docker run |
 | Demo preparation, plan for the final milestone, milestone review | #36 to #40 | High | Tests, checks in the browser and on the deployed site (log entries 19 to 22); the feedback decisions were mine |
-| Final milestone issues | #41 on | High | Tests for every acceptance criterion and checks by hand (log entries 23 on) |
+| Final milestone issues | #41 to #57 | High | Tests for every acceptance criterion and checks by hand (log entries 23 to 39); the full run of 616 tests |
+| Final sample data and documents | – | High | Loaded locally and on the deployed site; documents checked against the code and the site |
 | Scope and hosting decisions, photo choice, commits and merges | all | None | – |
 
 ## What I took from it

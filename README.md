@@ -28,11 +28,22 @@ where they come from and how they relate to each other.
 - Show where each craft comes from on a map.
 - Keep content trustworthy through reporting and moderation.
 
+## Features
+
+- **Map and list:** every craft as a pin on a clustered world map and as a card in a list, with the same search and filters (country, category, material, colour; the filter lists can be typed into). "Search this area" limits both to the part of the map on screen.
+- **Search across everything on a craft page:** name, description, culture, techniques, tools, maker, materials (also those of its parts), part names, details, measurements, date made, category, country, region and contributor; accents and small typos are ignored, name matches come first, and each result says where it matched. A "People" tab finds contributors.
+- **Craft pages:** photos with credits, maker, techniques, tools and materials with short descriptions (and a glossary page), parts with their own materials, details, measurements with units, a date made with its precision (exact, around, between, century, unknown), colours, sources, the location (only the region when the contributor chose so), and related crafts.
+- **Contributing:** registered users add, edit and delete their own crafts, pick the location on a map, suggest categories, type new materials, techniques and tools, write one story per craft and comment.
+- **Community:** profile pages, following people and crafts, a feed, appreciating crafts, public and private collections, and activity for owners (comments, appreciations, follows, hidden content with the reason).
+- **Moderation:** reports on crafts, stories and comments; in the admin, in the site's colours with a "Needs attention" box: hiding, unhiding, deleting and dismissing, reviewing category suggestions, merging duplicate materials, techniques and tools, material groups, and banning users with a reason (they can write to the moderators).
+
 ## Technology
 
-Python, Django, PostgreSQL, Leaflet for the map, Docker.
+Python 3.13, Django 6.1, PostgreSQL 17, Bootstrap 5, Leaflet for the map, Tom Select for the filter lists, Docker; deployed on Render.
 
 ## Deliverables
+
+The API documentation is live at https://indigenous-crafts-uhi6.onrender.com/api/docs/, and three usage scenarios with cURL commands are in [deliverables/API.md](deliverables/API.md).
 
 Everything handed in is in [deliverables/](deliverables/README.md): the SRS, the design, the requirement status, the API documentation, the test plan and results, the installation guide, the individual contributions and the AI usage.
 
@@ -58,13 +69,15 @@ cd SWE573Repository
 
 python -m venv .venv
 .venv\Scripts\activate          # macOS / Linux: source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 copy .env.example .env           # macOS / Linux: cp .env.example .env
 # then put a new SECRET_KEY in .env (the command is in the file)
 
 docker compose up -d db          # starts PostgreSQL only
 python manage.py migrate
+python manage.py load_sample_data
+python manage.py rebuild_search
 python manage.py runserver
 ```
 
@@ -75,18 +88,20 @@ If you already have PostgreSQL installed, you can skip Docker and change
 
 ## Sample data
 
-The demo content (23 crafts from 13 countries, with photos, stories, reports and a category suggestion) is in `craft1/sample_data/`. Load it after `migrate`:
+The demo content is in `craft1/sample_data/`: 23 crafts from 13 countries with 25 licensed photos, descriptions for the glossary, 11 sample contributors, 19 stories, 15 comments, follows, appreciations, collections, 4 reports and a category suggestion, dated between 24 October and 4 December 2026. Load it after `migrate`:
 
 ```
 python manage.py load_sample_data
 ```
 
 - Running it again adds nothing.
+- `--update` updates the sample crafts already loaded from `crafts.json` (dates, maker, details, techniques, tools, measurements, materials, stories, captions) and adds missing comments, follows, appreciations and collections. Docker and `build.sh` run it on every start and deploy, so corrections reach the deployed site.
+- After loading into a database that already has crafts, run `python manage.py rebuild_search`.
 - `python manage.py load_sample_data --remove` removes everything it added: the `sample-` contributors and their crafts, photos, stories and reports, and their suggested category if no other craft uses it. Stories or reports that real users wrote on sample crafts go with those crafts.
 - `--without-photos` loads the crafts without photos, e.g. to try it before the photos are in `craft1/sample_data/photos/`.
 - `--write-credits` writes `CREDITS.md` from the photo credits in `crafts.json`.
 
-The sample contributors have no usable password, so nobody can log in as them. The texts were written for this project; the stories and the report are invented examples. Every photo is credited in its caption and in [CREDITS.md](CREDITS.md).
+Two sample contributors can log in: `sample-zeynep` (a normal user, for the demonstration) and `sample-craftsoutlet` (a spam account, for the moderation). They are loaded without a password like the others; an admin sets their passwords in the admin (Users → the account → Password), so the passwords are never in the repository. Nobody can log in as the other sample contributors. The texts were written for this project; the stories and the report are invented examples. Every photo is credited in its caption and in [CREDITS.md](CREDITS.md).
 
 ## Deployment
 
@@ -100,8 +115,8 @@ The site runs on [Render](https://render.com) on the free plan: one web service 
 
 1. Push `main` to GitHub.
 2. In Render: **New → Blueprint**, pick the repository, and confirm the web service `indigenous-crafts` and the database `crafts-db` from `render.yaml`. Render asks for `SECRET_KEY`: paste a new key made with `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`.
-3. Render runs `build.sh` (install, `collectstatic`, `migrate`, `load_sample_data`) and starts the site with gunicorn. Every push to `main` deploys again.
-4. Create the demo accounts from your own computer against the Render database (see below).
+3. Render runs `build.sh` (install, `collectstatic`, `migrate`, `load_sample_data`, `load_sample_data --update`, `rebuild_search`) and starts the site with gunicorn. Every push to `main` deploys again.
+4. Create the staff demo account from your own computer against the Render database (see below).
 
 ### Environment variables
 
@@ -129,15 +144,15 @@ Remove-Item Env:DATABASE_URL
 Remove-Item Env:MEDIA_STORAGE
 ```
 
-The demo accounts (one staff account made with `createsuperuser`, one normal user registered on the site) are created this way. Their passwords are never written into the repository.
+The staff demo account is created this way; with it, set the passwords of `sample-zeynep` and `sample-craftsoutlet` in the admin. The passwords are never written into the repository.
 
 ### When the database expires
 
 Free Render databases are deleted 30 days after creation (with 14 more days to upgrade). To start over:
 
 1. In Render, delete the expired `crafts-db` and create it again from the Blueprint (**Blueprints → Sync**).
-2. Trigger a deploy of the web service. `build.sh` runs `migrate` and `load_sample_data` again.
-3. Create the demo accounts again and update the expiry date above.
+2. Trigger a deploy of the web service. `build.sh` runs `migrate`, `load_sample_data` and `rebuild_search` again.
+3. Create the staff demo account again, set the demo accounts' passwords in the admin, and update the expiry date above.
 
 ### `check --deploy`
 
