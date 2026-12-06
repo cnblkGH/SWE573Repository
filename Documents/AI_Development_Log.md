@@ -1460,7 +1460,7 @@ After the fix:
 - Staff ban from the user list in the admin with a reason on a confirmation page, and lift the ban there too. Staff accounts and your own can't be banned; they are skipped with a message.
 - Banning deletes the user's sessions, so a logged-in user is logged out on their next request.
 - Only the right password leads to the "Account suspended" page with the reason; a wrong password gives the normal login error, so the page doesn't tell others which accounts are banned.
-- The suspended page has a form to write to the moderators; the messages (at most three unhandled ones) are listed in the admin with the sender, the reason for the ban and whether they are still suspended, and the ban can be lifted from there. The user's crafts and stories stay as they are.
+- The suspended page has a form to write to the moderators; the messages (at most three unhandled ones) are listed in the admin with the sender, the reason for the ban and whether they are still suspended, and the ban can be lifted from there. Unhandled messages are counted in the admin's "Needs attention" box ("n messages from banned accounts"). The user's crafts and stories stay as they are.
 - The suspended page closes as soon as someone logs in on the same browser: a successful login forgets the banned account, and a logged-in user is sent to the home page, so nobody can write in the banned user's name.
 
 ### What was implemented
@@ -1469,9 +1469,10 @@ After the fix:
 | --- | --- |
 | `accounts/models.py`, `accounts/migrations/0001_initial.py` | New: `Profile` with the ban fields, `ModeratorMessage`. |
 | `accounts/bans.py` | New: `can_ban()`, `active_ban()`, `end_sessions()`, `ban()`, `lift()`. |
-| `accounts/admin.py` | New: the user admin with "Ban the selected users", "Lift the ban", a "suspended" filter and column; moderator messages with the sender, the reason, "Still suspended", and "Lift the ban of the senders and mark as handled". |
+| `accounts/admin.py` | New: the user admin with "Ban the selected users", "Lift the ban", a "suspended" filter and a sortable column; moderator messages with the sender, the reason, a sortable "Still suspended" column and filter, and "Lift the ban of the senders and mark as handled". |
 | `accounts/views.py`, `accounts/urls.py`, `accounts/forms.py`, `suspended.html` (new) | The login check, the suspended page and its contact form. |
-| `accounts/test_bans.py` | New, 14 tests. |
+| `craft1/templatetags/admin_attention.py`, `templates/admin/craft_index.html` | Unhandled messages from banned accounts in "Needs attention". |
+| `accounts/test_bans.py` | New, 16 tests; one more in `craft1/test_admin_theme.py`. |
 
 ### Checked by
 
@@ -1483,3 +1484,4 @@ After the fix:
 - [ ] Lifting the ban lets them log in again
 - [ ] After a banned login, logging in as someone else on the same browser closes the suspended page
 - [ ] Lifting the ban from a moderator message lets the sender log in and marks their messages as handled
+- [ ] "Needs attention" shows "n messages from banned accounts" and links to the unhandled ones

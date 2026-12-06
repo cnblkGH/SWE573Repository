@@ -5,6 +5,7 @@ from django.contrib.staticfiles import finders
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.models import ModeratorMessage
 from moderation.models import Report
 
 from .models import Category
@@ -115,6 +116,16 @@ class NeedsAttentionTests(CraftTestBase):
         response = self.box()
         url = f'{reverse("admin:craft1_category_changelist")}?status__exact=pending'
         self.assertContains(response, f'<a href="{url}"><span class="count">1</span> category suggestion to review</a>', html=True)
+
+    def test_unhandled_messages_from_banned_accounts_are_counted_and_linked(self):
+        ModeratorMessage.objects.create(user=self.other, text="Please check again.")
+        ModeratorMessage.objects.create(user=self.other, text="Still waiting.")
+        ModeratorMessage.objects.create(user=self.other, text="Old one.", handled=True)
+        response = self.box()
+        url = f'{reverse("admin:accounts_moderatormessage_changelist")}?handled__exact=0'
+        self.assertContains(response, f'<a href="{url}"><span class="count">2</span> messages from banned accounts</a>', html=True)
+        listing = self.client.get(url)
+        self.assertEqual(listing.context["cl"].result_count, 2)
 
     def test_nothing_waiting(self):
         Category.objects.filter(status=Category.Status.PENDING).exclude(name__iexact="Other").delete()

@@ -1,6 +1,8 @@
 from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
+from django.db.models import BooleanField, Value
+from django.db.models.functions import Coalesce
 from django.urls import reverse
 from django.utils.html import format_html
 
@@ -14,16 +16,22 @@ from .models import ModeratorMessage, Profile
 class BannedFilter(admin.SimpleListFilter):
     title = "suspended"
     parameter_name = "banned"
+    field = "profile__banned"
 
     def lookups(self, request, model_admin):
         return [("yes", "Suspended"), ("no", "Not suspended")]
 
     def queryset(self, request, queryset):
         if self.value() == "yes":
-            return queryset.filter(profile__banned=True)
+            return queryset.filter(**{self.field: True})
         if self.value() == "no":
-            return queryset.exclude(profile__banned=True)
+            return queryset.exclude(**{self.field: True})
         return queryset
+
+
+class SenderBannedFilter(BannedFilter):
+    title = "still suspended"
+    field = "user__profile__banned"
 
 
 class ProfileInline(admin.StackedInline):
@@ -52,7 +60,7 @@ class AccountAdmin(UserAdmin):
     inlines = [ProfileInline]
     actions = ["ban_users", "lift_bans"]
 
-    @admin.display(description="Suspended", boolean=True)
+    @admin.display(description="Suspended", boolean=True, ordering=Coalesce("profile__banned", Value(False), output_field=BooleanField()))
     def is_banned(self, obj):
         try:
             return obj.profile.banned
@@ -103,7 +111,7 @@ class AccountAdmin(UserAdmin):
 @admin.register(ModeratorMessage)
 class ModeratorMessageAdmin(admin.ModelAdmin):
     list_display = ["user_link", "short_text", "still_suspended", "handled", "created_at"]
-    list_filter = ["handled"]
+    list_filter = ["handled", SenderBannedFilter]
     search_fields = ["text", "user__username"]
     list_select_related = ["user__profile"]
     readonly_fields = ["user_link", "ban_reason", "text", "created_at"]
@@ -115,7 +123,7 @@ class ModeratorMessageAdmin(admin.ModelAdmin):
         url = reverse("admin:auth_user_change", args=[obj.user_id])
         return format_html('<a href="{}">{}</a>', url, obj.user.username)
 
-    @admin.display(description="Still suspended", boolean=True)
+    @admin.display(description="Still suspended", boolean=True, ordering=Coalesce("user__profile__banned", Value(False), output_field=BooleanField()))
     def still_suspended(self, obj):
         try:
             return obj.user.profile.banned

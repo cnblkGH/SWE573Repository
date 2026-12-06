@@ -27,7 +27,7 @@ The login form checks the password first. Only when it is right and the account 
 
 ## 5. Writing to the moderators
 
-The site sends no email, so the suspended page has a form; the messages are stored as `ModeratorMessage` and listed in the admin with a link to the sender, the reason for their ban and whether they are still suspended. A moderator who reads a message can answer it right there: "Lift the ban of the senders and mark as handled" lifts the ban and marks all their messages as handled; "Mark as handled" closes a message without lifting the ban. To keep it from being used for spam, a user can have at most three unhandled messages. If the moderators lift the ban, the user can log in again.
+The site sends no email, so the suspended page has a form; the messages are stored as `ModeratorMessage` and listed in the admin with a link to the sender, the reason for their ban and whether they are still suspended. A moderator who reads a message can answer it right there: "Lift the ban of the senders and mark as handled" lifts the ban and marks all their messages as handled; "Mark as handled" closes a message without lifting the ban. The "Needs attention" box on the admin start page (#56) also counts the unhandled messages ("2 messages from banned accounts"), linked to the list filtered to them, so they aren't missed. To keep it from being used for spam, a user can have at most three unhandled messages. If the moderators lift the ban, the user can log in again.
 
 ## 6. Contributions stay
 

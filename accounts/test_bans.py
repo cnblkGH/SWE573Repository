@@ -59,6 +59,35 @@ class BanActionTests(BanTestBase):
         self.assertFalse(theirs.get(reverse("home")).context["user"].is_authenticated)
         self.assertTrue(self.client.get(reverse("home")).context["user"].is_authenticated)
 
+    def test_the_suspended_columns_can_be_sorted(self):
+        self.ban([self.other])
+        listing = self.client.get(self.url)
+        headers = {header["text"]: header for header in listing.context["cl"].result_headers if "text" in header}
+        self.assertTrue(headers["Suspended"]["sortable"])
+        index = list(listing.context["cl"].list_display).index("is_banned")
+        users = self.client.get(self.url, {"o": f"-{index}"}).context["cl"].result_list
+        self.assertEqual(users[0], self.other)
+        ModeratorMessage.objects.create(user=self.other, text="Please check again.")
+        messages_url = reverse("admin:accounts_moderatormessage_changelist")
+        listing = self.client.get(messages_url)
+        headers = {header["text"]: header for header in listing.context["cl"].result_headers if "text" in header}
+        self.assertTrue(headers["Still suspended"]["sortable"])
+
+    def test_the_suspended_filters(self):
+        self.ban([self.other])
+        suspended = self.client.get(self.url, {"banned": "yes"}).context["cl"].result_list
+        self.assertEqual([user.username for user in suspended], ["mehmet"])
+        others = self.client.get(self.url, {"banned": "no"}).context["cl"].result_list
+        self.assertNotIn(self.other, list(others))
+        self.assertIn(self.owner, list(others))
+        ModeratorMessage.objects.create(user=self.other, text="Please check again.")
+        ModeratorMessage.objects.create(user=self.owner, text="An old message.")
+        messages_url = reverse("admin:accounts_moderatormessage_changelist")
+        still = self.client.get(messages_url, {"banned": "yes"}).context["cl"].result_list
+        self.assertEqual([message.text for message in still], ["Please check again."])
+        lifted = self.client.get(messages_url, {"banned": "no"}).context["cl"].result_list
+        self.assertEqual([message.text for message in lifted], ["An old message."])
+
     def test_staff_and_yourself_cant_be_banned(self):
         response = self.ban([self.staff, self.boss, self.other])
         self.assertIn("2 skipped: staff users and your own account can't be banned.", self.messages(response))

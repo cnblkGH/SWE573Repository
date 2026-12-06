@@ -1,6 +1,7 @@
 from django import template
 from django.urls import reverse
 
+from accounts.models import ModeratorMessage
 from moderation.models import Report
 
 from .. import categories
@@ -28,5 +29,13 @@ def needs_attention(context):
                 "count": count,
                 "label": "category suggestion to review" if count == 1 else "category suggestions to review",
                 "url": f'{reverse("admin:craft1_category_changelist")}?status__exact={Category.Status.PENDING}',
+            })
+    if user.has_perm("accounts.view_moderatormessage"):
+        count = ModeratorMessage.objects.filter(handled=False).count()
+        if count:
+            items.append({
+                "count": count,
+                "label": "message from a banned account" if count == 1 else "messages from banned accounts",
+                "url": f'{reverse("admin:accounts_moderatormessage_changelist")}?handled__exact=0',
             })
     return items
