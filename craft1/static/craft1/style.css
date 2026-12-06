@@ -311,3 +311,7 @@ textarea:focus-visible {
     height: 6rem;
     object-fit: cover;
 }
+
+.activity-new {
+    background: rgba(var(--craft-brown-rgb), 0.06);
+}

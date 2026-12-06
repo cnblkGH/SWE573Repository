@@ -1284,3 +1284,39 @@ After the fix:
 - [ ] Appreciating twice keeps one; taking it back lowers the count
 - [ ] Visitors are asked to log in; owners can't appreciate their own craft
 - [ ] The cards in the list show the count
+
+## Entry 34: activity for owners (#52)
+
+- **Issue / branch:** #52 / `52-activity`
+- **How the AI was used:** first which events an owner needs to hear about, where they are written so no action is missed, and how the unread count can sit in the menu without slowing every page; then snippets while building (the model, the recording helpers, the hooks in the moderation services and views, the profile section, the context processor, the tests).
+- **AI output:** [ai-log/34-activity-explanation.md](ai-log/34-activity-explanation.md)
+
+### Key points from the explanations
+
+- An `Activity` row is written for the owner when an admin hides or shows their craft, story or comment (with the reason), and when someone comments on their craft, appreciates it, follows it or follows them.
+- All events go through one helper that skips your own actions on your own content (a staff member hiding their own craft, a comment on your own craft).
+- Events are written where the action happens: in the moderation services for hiding and showing, in the views for comments, appreciations and follows, and only when something new was created, so pressing twice gives one event.
+- The owner's profile lists the events newest first with the reason; opening it marks them read. The account menu shows the unread count, counted only when the menu is drawn.
+- Nobody else sees a person's activity, staff included. The site sends no email.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/models.py`, `craft1/migrations/0019_activity.py` | `Activity` (user, kind, text, reason, link, created, read). |
+| `craft1/activity.py` | New: `record()` and one helper per event. |
+| `moderation/services.py`, `moderation/admin_actions.py` | Hiding and showing write the events; the admin passes who did it. |
+| `craft1/views.py` | Events for comments, appreciations and follows; the activity list on the profile, marked read when opened. |
+| `craft1/context_processors.py`, `config/settings.py` | The unread count for the menu. |
+| `profile.html`, `templates/base.html`, `style.css` | The activity section; the count and "Activity" in the account menu. |
+| `craft1/admin.py` | Activities listed (read only). |
+| `craft1/test_activity.py` | New, 14 tests. |
+
+### Checked by
+
+- [ ] `python manage.py migrate`: the activity table is created
+- [ ] `python manage.py test`: all tests pass
+- [ ] Hiding a craft in the admin creates a "hidden" event with the reason for its owner
+- [ ] Only the owner sees their activity
+- [ ] No event for your own actions on your own content
+- [ ] The account menu shows the unread count, which goes away after opening the activity

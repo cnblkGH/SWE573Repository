@@ -32,6 +32,28 @@
         <p class="small">This is your profile. Hidden crafts and stories are only shown to you and staff.</p>
     {% endif %}
 
+    {% if activities is not None %}
+        <section class="mt-4" id="activity" aria-labelledby="activity-title">
+            <h2 class="h4" id="activity-title">Activity</h2>
+            <p class="small text-body-secondary">Only you see this: what happened to your crafts, stories and comments, and who followed you.</p>
+            {% if activities.object_list %}
+                <ul class="list-group activity-list">
+                    {% for item in activities %}
+                        <li class="list-group-item{% if item.is_new %} activity-new{% endif %}">
+                            {% if item.is_new %}<span class="badge text-bg-primary me-1">New</span>{% endif %}
+                            <a href="{{ item.link }}">{{ item.text }}</a>
+                            {% if item.reason %}<span class="d-block small">Reason: {{ item.reason }}</span>{% endif %}
+                            <span class="d-block small text-body-secondary">{{ item.created_at|date:"j F Y, H:i" }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                {% include "craft1/_pagination.html" with page_obj=activities querystring=activity_query param="activity_page" label="Activity pages" %}
+            {% else %}
+                <p class="text-body-secondary">Nothing yet.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
     <section class="mt-4" id="crafts" aria-labelledby="crafts-title">
         <h2 class="h4" id="crafts-title">Crafts ({{ crafts.paginator.count }})</h2>
         {% if crafts.object_list %}

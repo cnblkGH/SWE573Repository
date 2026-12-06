@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.utils import timezone
 
+from craft1 import activity
 from craft1.models import Comment, Craft, CraftStory
 
 from .models import Report
@@ -21,17 +22,21 @@ def close_open_reports(target, status):
 
 
 @transaction.atomic
-def hide(target, reason):
+def hide(target, reason, actor=None):
     target.is_hidden = True
     target.hidden_reason = reason
     target.save(update_fields=["is_hidden", "hidden_reason"])
+    activity.hidden(target, reason, actor)
     close_open_reports(target, Report.Status.RESOLVED)
 
 
-def unhide(target):
+def unhide(target, actor=None):
+    was_hidden = target.is_hidden
     target.is_hidden = False
     target.hidden_reason = ""
     target.save(update_fields=["is_hidden", "hidden_reason"])
+    if was_hidden:
+        activity.shown(target, actor)
 
 
 @transaction.atomic
