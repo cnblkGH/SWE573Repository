@@ -52,10 +52,16 @@
                 </div>
                 {{ form.country|as_crispy_field }}
                 {% include "craft1/_formset.html" with formset=measurements label="Measurement" title="Measurements" help='Sizes and weight in real units, each kind at most once. Tick "Approximate" if it is not exact.' %}
-                <div class="row">
-                    <div class="col-md-6">{{ form.size|as_crispy_field }}</div>
-                    <div class="col-md-6">{{ form.year_made|as_crispy_field }}</div>
-                </div>
+                {{ form.size|as_crispy_field }}
+                <fieldset class="mb-3 year-made">
+                    <legend class="visually-hidden">Date made</legend>
+                    <div class="row">
+                        <div class="col-md-6">{{ form.year_precision|as_crispy_field }}</div>
+                        <div class="col-md-6" data-year-for="exact around between">{{ form.year_from|as_crispy_field }}</div>
+                        <div class="col-md-6" data-year-for="between">{{ form.year_to|as_crispy_field }}</div>
+                        <div class="col-md-6" data-year-for="century">{{ form.century|as_crispy_field }}</div>
+                    </div>
+                </fieldset>
             </div>
 
             <div class="col-lg-5">
@@ -147,6 +153,15 @@
 
         map.on("click", (event) => setLocation(event.latlng));
         document.getElementById("use-centre").addEventListener("click", () => setLocation(map.getCenter()));
+
+        const yearPrecision = document.getElementById("id_year_precision");
+        function showYearFields() {
+            document.querySelectorAll("[data-year-for]").forEach((box) => {
+                box.hidden = !box.dataset.yearFor.split(" ").includes(yearPrecision.value);
+            });
+        }
+        yearPrecision.addEventListener("change", showYearFields);
+        showYearFields();
 
         const weightUnits = ["g", "kg"];
         function fitUnits(kindSelect) {

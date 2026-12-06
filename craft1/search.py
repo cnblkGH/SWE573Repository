@@ -47,6 +47,7 @@ def weighted_texts(craft):
             craft.region_name,
             person(craft.author),
             " ".join(str(measurement) for measurement in craft.measurements.all()),
+            craft.date_made,
         ]),
         "D": " ".join([craft.description, craft.how_made, craft.culture]),
     }

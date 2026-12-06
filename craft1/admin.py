@@ -84,7 +84,7 @@ class CraftAdmin(admin.ModelAdmin):
                 ]
             },
         ),
-        ("Details", {"fields": ["size", "year_made", "colors", "attributes"]}),
+        ("Details", {"fields": ["size", "year_precision", "year_from", "year_to", "colors", "attributes"]}),
         ("Moderation", {"fields": ["is_hidden", "hidden_reason"]}),
         ("Dates", {"fields": ["created_at", "updated_at"]}),
     ]

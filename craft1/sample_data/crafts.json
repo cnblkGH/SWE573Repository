@@ -398,7 +398,8 @@
         }
       ],
       "maker_name": "Johanasie Tulugak",
-      "year_made": 1989,
+      "year_precision": "exact",
+      "year_from": 1989,
       "region_name": "Canadian Arctic"
     },
     {
@@ -464,7 +465,8 @@
         "White"
       ],
       "culture": "Quechua communities around Cusco have woven like this since before the Inca. Weaving cooperatives keep the patterns and natural dyeing alive.",
-      "year_made": 2021,
+      "year_precision": "exact",
+      "year_from": 2021,
       "sources": [
         {
           "description": "Centro de Textiles Tradicionales del Cusco"

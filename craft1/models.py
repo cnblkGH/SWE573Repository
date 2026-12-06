@@ -13,13 +13,15 @@ from django.core.validators import (
     RegexValidator,
 )
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 from django.db.models.functions import Lower
 from django.db.models.signals import post_delete
 from django.urls import reverse
+from django.utils import timezone
 from django.dispatch import receiver
 from django_countries.fields import CountryField
 
+from .dates import describe, normalize, problems
 from .units import LENGTH_UNITS, WEIGHT_UNITS, from_base, plain, units_for
 
 
@@ -137,6 +139,14 @@ class CraftQuerySet(VisibleToQuerySet):
 
 
 class Craft(models.Model):
+    class YearPrecision(models.TextChoices):
+        NOT_GIVEN = "", "Not given"
+        EXACT = "exact", "Exact year"
+        AROUND = "around", "Around a year"
+        BETWEEN = "between", "Between two years"
+        CENTURY = "century", "A century"
+        UNKNOWN = "unknown", "Unknown"
+
     class LocationPrecision(models.TextChoices):
         EXACT = "exact", "Exact location"
         REGION = "region", "Region or city only"
@@ -173,7 +183,9 @@ class Craft(models.Model):
     region_name = models.CharField(max_length=150, blank=True)
 
     size = models.CharField(max_length=100, blank=True)
-    year_made = models.PositiveIntegerField(null=True, blank=True)
+    year_precision = models.CharField(max_length=10, choices=YearPrecision.choices, blank=True, default="")
+    year_from = models.PositiveIntegerField(null=True, blank=True)
+    year_to = models.PositiveIntegerField(null=True, blank=True)
 
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -219,6 +231,10 @@ class Craft(models.Model):
                 condition=Q(longitude__gte=-180, longitude__lte=180),
                 name="craft_longitude_range",
             ),
+            models.CheckConstraint(
+                condition=Q(year_from__isnull=True) | Q(year_to__isnull=True) | Q(year_to__gte=F("year_from")),
+                name="craft_year_range",
+            ),
         ]
 
     def __str__(self):
@@ -247,8 +263,23 @@ class Craft(models.Model):
             "region_name": self.region_name,
         }
 
+    @property
+    def date_made(self):
+        return describe(self.year_precision, self.year_from, self.year_to)
+
     def clean(self):
         super().clean()
+        found = {}
+        try:
+            self.clean_attributes()
+        except ValidationError as error:
+            found.update(error.message_dict)
+        self.year_from, self.year_to = normalize(self.year_precision, self.year_from, self.year_to)
+        found.update(problems(self.year_precision, self.year_from, self.year_to, timezone.now().year))
+        if found:
+            raise ValidationError(found)
+
+    def clean_attributes(self):
         attributes = self.attributes
         if not isinstance(attributes, dict):
             raise ValidationError(
