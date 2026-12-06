@@ -280,6 +280,7 @@ class Craft(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    changed_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     is_hidden = models.BooleanField(default=False)
     hidden_reason = models.TextField(blank=True)
@@ -628,3 +629,22 @@ class Follow(models.Model):
 
     def __str__(self):
         return f"{self.follower} follows {self.followed}"
+
+
+class CraftFollow(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="craft_follows")
+    craft = models.ForeignKey(Craft, on_delete=models.CASCADE, related_name="follows")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "craft"],
+                name="craft_follow_once",
+                violation_error_message="You already follow this craft.",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.user} follows {self.craft}"

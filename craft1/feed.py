@@ -1,30 +1,49 @@
-from django.db.models import Value
-from django.db.models.fields import CharField
+from django.db.models import CharField, F, Q, Value
 
-from .models import Craft, CraftStory
+from .models import Comment, Craft, CraftStory
 
 PAGE_SIZE = 20
 
 
+def rows(queryset, kind, date="created_at"):
+    return (
+        queryset.order_by()
+        .annotate(row_id=F("pk"), row_date=F(date), kind=Value(kind, output_field=CharField()))
+        .values("row_id", "row_date", "kind")
+    )
+
+
 def feed_rows(user):
-    followed = user.following_links.values("followed")
-    crafts = Craft.objects.filter(author__in=followed, is_hidden=False)
-    stories = CraftStory.objects.filter(author__in=followed, is_hidden=False, craft__is_hidden=False)
-    craft_rows = crafts.order_by().annotate(kind=Value("craft", output_field=CharField())).values("id", "created_at", "kind")
-    story_rows = stories.order_by().annotate(kind=Value("story", output_field=CharField())).values("id", "created_at", "kind")
-    return craft_rows.union(story_rows, all=True).order_by("-created_at", "-id")
+    people = user.following_links.values("followed")
+    crafts = user.craft_follows.values("craft")
+    new_crafts = Craft.objects.filter(author__in=people, is_hidden=False)
+    stories = CraftStory.objects.filter(
+        Q(author__in=people) | Q(craft__in=crafts), is_hidden=False, craft__is_hidden=False
+    ).exclude(author=user)
+    comments = Comment.objects.filter(craft__in=crafts, is_hidden=False, craft__is_hidden=False).exclude(author=user)
+    updates = Craft.objects.filter(pk__in=crafts, is_hidden=False, changed_at__isnull=False)
+    return (
+        rows(new_crafts, "craft")
+        .union(rows(stories, "story"), rows(comments, "comment"), rows(updates, "update", "changed_at"), all=True)
+        .order_by("-row_date", "-row_id")
+    )
 
 
 def load_items(rows):
     rows = list(rows)
-    craft_ids = [row["id"] for row in rows if row["kind"] == "craft"]
-    story_ids = [row["id"] for row in rows if row["kind"] == "story"]
-    crafts = Craft.objects.select_related("category", "author").prefetch_related("photos").in_bulk(craft_ids)
-    stories = CraftStory.objects.select_related("craft", "author").in_bulk(story_ids)
+    ids = {kind: [row["row_id"] for row in rows if row["kind"] == kind] for kind in ("craft", "story", "comment", "update")}
+    crafts = Craft.objects.select_related("category", "author").prefetch_related("photos").in_bulk(
+        ids["craft"] + ids["update"]
+    )
+    found = {
+        "craft": crafts,
+        "update": crafts,
+        "story": CraftStory.objects.select_related("craft", "author").in_bulk(ids["story"]),
+        "comment": Comment.objects.select_related("craft", "author").in_bulk(ids["comment"]),
+    }
     items = []
     for row in rows:
-        found = crafts if row["kind"] == "craft" else stories
-        item = found.get(row["id"])
+        item = found[row["kind"]].get(row["row_id"])
         if item is not None:
             items.append((row["kind"], item))
     return items

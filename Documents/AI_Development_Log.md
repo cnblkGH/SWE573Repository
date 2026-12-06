@@ -1219,3 +1219,37 @@ After the fix:
 - [ ] A comment appears under the craft with the author's name and date; empty or too long comments are refused and the text kept
 - [ ] A reported comment can be hidden from the admin; the author sees it with the reason, others don't
 - [ ] The author can delete their own comment; others can report it
+
+## Entry 32: following a craft (#50)
+
+- **Issue / branch:** #50 / `50-follow-craft`
+- **How the AI was used:** first what following a craft means when a craft doesn't post anything, what counts as a "meaningful change", and how the feed grows to four kinds of items without showing one twice; then snippets while building (the model and field, the change check in the craft form, the follow views, the feed query, the templates, the tests).
+- **AI output:** [ai-log/32-follow-craft-explanation.md](ai-log/32-follow-craft-explanation.md)
+
+### Key points from the explanations
+
+- Following a craft means seeing what happens to it: new stories, new comments, and meaningful changes by its contributor, in the same feed as the people you follow.
+- A meaningful change is a new description, different materials, added or removed photos, or changed parts, made in the craft form; it sets `changed_at`. A typo fix in the name or a new alt text doesn't.
+- The feed is still one `UNION ALL` of rows (id, date, kind), now with comments and updates; stories come from one query for both followed people and followed crafts, so a story is shown once. Your own stories and comments aren't shown back to you.
+- Hidden crafts, stories and comments never appear; a followed craft that gets hidden drops out with everything on it.
+- The craft page shows how many people follow it, not who.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/models.py`, `craft1/migrations/0017_craftfollow_changed_at.py` | `CraftFollow` (`craft_follow_once`), `Craft.changed_at`. |
+| `craft1/views.py`, `craft1/urls.py` | `craft_follow`, `craft_unfollow`, `changed_meaningfully()` in the craft form, the follower count on the craft page. |
+| `craft1/feed.py` | Stories, comments and updates of followed crafts. |
+| `craft_detail.html`, `feed.html` | The Follow / Following button and count; the comment and update items. |
+| `craft1/admin.py` | Craft follows listed in the admin. |
+| `craft1/test_craft_follow.py` | New, 20 tests. |
+
+### Checked by
+
+- [ ] `python manage.py migrate`: the new table and field are added
+- [ ] `python manage.py test`: all tests pass
+- [ ] A new comment on a followed craft appears in the feed
+- [ ] Adding a photo shows "updated" in followers' feeds; fixing a typo in the name doesn't
+- [ ] A followed craft that gets hidden drops out of the feed
+- [ ] The craft page shows the number of followers only

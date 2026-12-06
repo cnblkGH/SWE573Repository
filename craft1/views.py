@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.utils import timezone
 from django.db.models import Count, Prefetch, Q
 from django.http import JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
@@ -22,7 +23,7 @@ from .forms import (
     attribute_rows,
 )
 from .feed import PAGE_SIZE, feed_rows, load_items
-from .models import Comment, Craft, CraftPart, CraftStory, Follow, Material, Technique, Tool
+from .models import Comment, Craft, CraftFollow, CraftPart, CraftStory, Follow, Material, Technique, Tool
 from .people import search_people
 from .search import SEARCH_PREFETCH, matched_in
 
@@ -170,8 +171,47 @@ def craft_page(request, pk, comment_form=None, status=200):
         "own_story": own_story,
         "is_owner": is_owner,
         "comments": craft.visible_comments,
+        "craft_follower_count": craft.follows.count(),
+        "follows_craft": request.user.is_authenticated and not is_owner and craft.follows.filter(user=request.user).exists(),
         "comment_form": comment_form or CommentForm(),
     }, status=status)
+
+
+def changed_meaningfully(form, photos, parts):
+    return bool(
+        {"description", "materials"} & set(form.changed_data)
+        or form.cleaned_data.get("new_materials")
+        or photos.new_objects
+        or photos.deleted_objects
+        or parts.new_objects
+        or parts.deleted_objects
+        or parts.changed_objects
+    )
+
+
+@login_required
+@require_POST
+def craft_follow(request, pk):
+    craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
+    if craft.author_id == request.user.id:
+        messages.error(request, "You can't follow your own craft.")
+    else:
+        _, created = CraftFollow.objects.get_or_create(user=request.user, craft=craft)
+        if created:
+            messages.success(request, f'You now follow "{craft.name}". Its new stories, comments and changes appear in your feed.')
+        else:
+            messages.info(request, f'You already follow "{craft.name}".')
+    return redirect(craft)
+
+
+@login_required
+@require_POST
+def craft_unfollow(request, pk):
+    craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
+    deleted, _ = CraftFollow.objects.filter(user=request.user, craft=craft).delete()
+    if deleted:
+        messages.success(request, f'You no longer follow "{craft.name}".')
+    return redirect(craft)
 
 
 @login_required
@@ -272,6 +312,7 @@ def feed(request):
         "page_obj": page_obj,
         "items": load_items(page_obj.object_list),
         "following_count": request.user.following_links.count(),
+        "craft_count": request.user.craft_follows.count(),
     })
 
 
@@ -333,6 +374,9 @@ def craft_form_page(request, craft=None):
                 for formset in (photos, measurements, parts, sources):
                     formset.instance = craft
                     formset.save()
+                if not adding and changed_meaningfully(form, photos, parts):
+                    craft.changed_at = timezone.now()
+                    Craft.objects.filter(pk=craft.pk).update(changed_at=craft.changed_at)
             if adding:
                 messages.success(request, f'"{craft.name}" has been added.')
             else:
