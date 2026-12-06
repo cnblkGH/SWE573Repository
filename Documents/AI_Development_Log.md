@@ -986,6 +986,7 @@ After the fix:
 | --- | --- |
 | `craft1/templates/craft1/_filters.html` | Tom Select's script and Bootstrap 5 theme from jsDelivr with integrity hashes, and the setup script. |
 | `craft1/static/craft1/searchable-select.js` | New: turns every `select[data-searchable]` into a Tom Select. |
+| `craft1/static/craft1/style.css` | The highlighted option in the dropdown in the site's brown with white text, the current choice in sand, so both stand out from the white list. |
 | `craft1/filters.py` | `data-searchable` on the four filter selects. |
 | `craft1/test_searchable_filters.py` | New, 5 tests: the four lists marked, the files with integrity hashes on the map and the list, not on the craft page, the setup script exists, the same parameters still filter. |
 | `craft1/tests.py` | The Bootstrap test checks its two hashes by value instead of counting all hashes on the page. |

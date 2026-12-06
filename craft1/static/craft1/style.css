@@ -182,6 +182,17 @@ textarea:focus-visible {
     margin-top: 0.15rem;
 }
 
+.ts-dropdown .option.selected {
+    background-color: var(--craft-sand);
+    color: var(--craft-ink);
+}
+
+.ts-dropdown .option.active,
+.ts-dropdown .option.selected.active {
+    background-color: var(--craft-brown);
+    color: #fff;
+}
+
 .craft-card-img {
     height: 180px;
     object-fit: cover;
