@@ -73,12 +73,18 @@
                 {% endif %}
                 <dt class="col-sm-4">Added by</dt>
                 <dd class="col-sm-8">{{ craft.author|display_name }} · {{ craft.created_at|date:"j F Y" }}</dd>
-                {% if craft.technique %}
-                    <dt class="col-sm-4">Technique</dt><dd class="col-sm-8">{{ craft.technique }}</dd>
-                {% endif %}
-                {% if craft.tools %}
-                    <dt class="col-sm-4">Tools</dt><dd class="col-sm-8">{{ craft.tools }}</dd>
-                {% endif %}
+                {% with techniques=craft.techniques.all %}
+                    {% if techniques %}
+                        <dt class="col-sm-4">{{ techniques|length|pluralize:"Technique,Techniques" }}</dt>
+                        <dd class="col-sm-8">{% for term in techniques %}{% include "craft1/_term.html" %} {% endfor %}</dd>
+                    {% endif %}
+                {% endwith %}
+                {% with tools=craft.tools.all %}
+                    {% if tools %}
+                        <dt class="col-sm-4">Tools</dt>
+                        <dd class="col-sm-8">{% for term in tools %}{% include "craft1/_term.html" %} {% endfor %}</dd>
+                    {% endif %}
+                {% endwith %}
                 {% if measurements %}
                     <dt class="col-sm-4">Measurements</dt>
                     <dd class="col-sm-8">
@@ -104,8 +110,8 @@
         <div class="col-md-6">
             <h2 class="h4">Materials</h2>
             <p>
-                {% for material in craft.materials.all %}
-                    <span class="material-tag">{{ material }}</span>
+                {% for term in craft.materials.all %}
+                    {% include "craft1/_term.html" %}
                 {% endfor %}
             </p>
             {% with parts=craft.parts.all %}
@@ -115,14 +121,15 @@
                         {% for part in parts %}
                             <li class="mb-1">
                                 <strong>{{ part.name }}:</strong>
-                                {% for material in part.materials.all %}
-                                    <span class="material-tag">{{ material }}</span>
+                                {% for term in part.materials.all %}
+                                    {% include "craft1/_term.html" %}
                                 {% endfor %}
                             </li>
                         {% endfor %}
                     </ul>
                 {% endif %}
             {% endwith %}
+            <p class="small"><a href="{% url 'glossary' %}">What do these words mean? See the glossary.</a></p>
 
             {% with colors=craft.colors.all %}
                 {% if colors %}
@@ -239,6 +246,20 @@
         } else {
             L.marker([loc.latitude, loc.longitude]).addTo(map);
         }
+
+        const termButtons = document.querySelectorAll(".term-button");
+        termButtons.forEach((button) => {
+            new bootstrap.Popover(button);
+            button.addEventListener("show.bs.popover", () => {
+                termButtons.forEach((other) => {
+                    if (other !== button) bootstrap.Popover.getInstance(other).hide();
+                });
+            });
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape") return;
+            termButtons.forEach((button) => bootstrap.Popover.getInstance(button).hide());
+        });
 
         // thumbnails switch the main photo
         document.querySelectorAll(".photo-thumb").forEach((button) => {

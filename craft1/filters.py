@@ -8,13 +8,20 @@ from .search import search
 OTHER_CATEGORY = "Other"
 
 
+class MaterialChoiceField(forms.ModelChoiceField):
+    def label_from_instance(self, obj):
+        if obj.parent_id:
+            return f"\u2003{obj.name}"
+        return obj.name
+
+
 class CraftFilterForm(forms.Form):
     q = forms.CharField(required=False, max_length=100, label="Search")
     country = forms.ChoiceField(required=False, label="Country")
     category = forms.ModelChoiceField(
         queryset=Category.objects.none(), required=False, label="Category", empty_label="All categories"
     )
-    material = forms.ModelChoiceField(
+    material = MaterialChoiceField(
         queryset=Material.objects.none(), required=False, label="Material", empty_label="All materials"
     )
     color = forms.ModelChoiceField(
@@ -28,9 +35,9 @@ class CraftFilterForm(forms.Form):
             ((code, countries.name(code)) for code in codes), key=lambda choice: choice[1]
         )
         self.fields["category"].queryset = Category.objects.filter(status=Category.Status.APPROVED)
-        self.fields["material"].queryset = Material.objects.filter(
-            Q(crafts__in=crafts) | Q(craft_parts__craft__in=crafts)
-        ).distinct()
+        used = Material.objects.filter(Q(crafts__in=crafts) | Q(craft_parts__craft__in=crafts)).values("pk")
+        groups = Material.objects.filter(pk__in=used).values("parent")
+        self.fields["material"].queryset = Material.objects.filter(Q(pk__in=used) | Q(pk__in=groups)).grouped()
         self.fields["color"].queryset = Color.objects.filter(crafts__in=crafts).distinct()
         for field in self.fields.values():
             css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"

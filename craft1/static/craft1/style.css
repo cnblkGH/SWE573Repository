@@ -221,6 +221,48 @@ textarea:focus-visible {
     min-width: 9rem;
 }
 
+.material-group {
+    margin-top: 0.5rem;
+}
+
+.material-kinds {
+    margin-left: 1.25rem;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--craft-sand);
+}
+
+.term-button {
+    border: 0;
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+
+.term-button:hover,
+.term-button[aria-describedby] {
+    background: var(--craft-brown);
+    color: #fff;
+}
+
+.glossary-page {
+    max-width: 52rem;
+}
+
+.glossary-entry {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(var(--craft-brown-rgb), 0.2);
+}
+
+.glossary-kind {
+    margin-left: 1.25rem;
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--craft-sand);
+}
+
+.glossary-entry:target {
+    background: var(--craft-sand);
+}
+
 .photo-preview {
     max-height: 120px;
 }

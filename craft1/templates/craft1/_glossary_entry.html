@@ -1,0 +1,19 @@
+<div class="glossary-entry{% if entry.parent_id %} glossary-kind{% endif %}" id="{{ prefix }}-{{ entry.pk }}">
+    <h3 class="h6 mb-1">{{ entry.name }}</h3>
+    {% if entry.parent %}
+        <p class="small text-body-secondary mb-1">A kind of <a href="#{{ prefix }}-{{ entry.parent_id }}">{{ entry.parent.name|lower }}</a></p>
+    {% endif %}
+    {% if entry.description %}
+        <p class="mb-1">{{ entry.description }}</p>
+    {% endif %}
+    {% if entry.used_kinds %}
+        <p class="small mb-1">Kinds:
+            {% for kind in entry.used_kinds %}<a href="#{{ prefix }}-{{ kind.pk }}">{{ kind.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+        </p>
+    {% endif %}
+    {% if entry.glossary_crafts %}
+        <p class="small mb-0">Used in:
+            {% for craft in entry.glossary_crafts %}<a href="{{ craft.get_absolute_url }}">{{ craft.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+        </p>
+    {% endif %}
+</div>

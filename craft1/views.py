@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, Prefetch
+from django.db.models import Count, Prefetch, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
@@ -19,8 +19,8 @@ from .forms import (
     StoryForm,
     attribute_rows,
 )
-from .models import Craft, CraftPart, CraftStory
-from .search import matched_in
+from .models import Craft, CraftPart, CraftStory, Material, Technique, Tool
+from .search import SEARCH_PREFETCH, matched_in
 
 
 def filtered_crafts(request):
@@ -59,7 +59,7 @@ def craft_list(request):
     crafts = crafts.select_related("category").prefetch_related("photos")
     query = form.cleaned_data.get("q", "") if form.is_bound and form.is_valid() else ""
     if query:
-        crafts = crafts.select_related("author").prefetch_related("materials", "parts__materials")
+        crafts = crafts.select_related("author").prefetch_related(*SEARCH_PREFETCH)
     paginator = Paginator(crafts, 12)
     page_obj = paginator.get_page(request.GET.get("page"))
     for craft in page_obj:
@@ -77,8 +77,10 @@ def craft_detail(request, pk):
         .select_related("category", "author")
         .prefetch_related(
             "photos",
-            "materials",
-            "parts__materials",
+            "materials__parent",
+            "parts__materials__parent",
+            "techniques",
+            "tools",
             "colors",
             "sources",
             "measurements",
@@ -105,6 +107,43 @@ def craft_detail(request, pk):
         "stories": craft.visible_stories,
         "own_story": own_story,
         "is_owner": is_owner,
+    })
+
+
+def glossary(request):
+    visible = Craft.objects.visible_to(request.user)
+    visible_ids = visible.values("pk")
+    crafts = Prefetch("crafts", queryset=visible.order_by("name", "pk").only("pk", "name"), to_attr="glossary_crafts")
+    techniques = Technique.objects.filter(crafts__in=visible_ids).distinct().prefetch_related(crafts)
+    tools = Tool.objects.filter(crafts__in=visible_ids).distinct().prefetch_related(crafts)
+    used = Material.objects.filter(Q(crafts__in=visible_ids) | Q(craft_parts__craft__in=visible_ids)).values("pk")
+    groups = Material.objects.filter(pk__in=used).values("parent")
+    materials = (
+        Material.objects.filter(Q(pk__in=used) | Q(pk__in=groups))
+        .grouped()
+        .select_related("parent")
+        .prefetch_related(
+            Prefetch("crafts", queryset=visible.only("pk", "name"), to_attr="direct_crafts"),
+            Prefetch(
+                "craft_parts",
+                queryset=CraftPart.objects.filter(craft__in=visible_ids).select_related("craft"),
+                to_attr="visible_parts",
+            ),
+            Prefetch("kinds", queryset=Material.objects.filter(pk__in=used).order_by("name"), to_attr="used_kinds"),
+        )
+    )
+    materials = list(materials)
+    for material in materials:
+        by_pk = {craft.pk: craft for craft in material.direct_crafts}
+        for part in material.visible_parts:
+            by_pk.setdefault(part.craft_id, part.craft)
+        material.glossary_crafts = sorted(by_pk.values(), key=lambda craft: (craft.name.lower(), craft.pk))
+    return render(request, "craft1/glossary.html", {
+        "sections": [
+            ("techniques", "Techniques", "technique", list(techniques)),
+            ("tools", "Tools", "tool", list(tools)),
+            ("materials", "Materials", "material", materials),
+        ],
     })
 
 

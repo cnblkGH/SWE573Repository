@@ -1076,3 +1076,44 @@ After the fix:
 - [ ] In the form, "Date made": choosing each precision shows only its fields; "around 1950", "1920 to 1940" and "19th century" save and show as "c. 1950", "1920–1940" and "19th century"
 - [ ] A second year before the first, a future year and a missing century are refused with a clear message
 - [ ] Editing a craft from the 19th century shows 19 under "Century"
+
+## Entry 28: techniques, tools and materials with descriptions, and material groups (#46)
+
+- **Issue / branch:** #46 / `46-glossary`
+- **How the AI was used:** first how to handle "wood" next to "birch wood" (three options compared; one level of "kind of", set by admins, was chosen), then how to turn the free-text technique and tools into lists, where descriptions are shown and how the glossary avoids showing hidden crafts; then snippets while building (the models and migrations, the general merge, the form fields with suggestions, the grouped checklist, the filter, the search text, the popovers, the glossary view, the sample glossary, the tests).
+- **AI output:** [ai-log/28-glossary-explanation.md](ai-log/28-glossary-explanation.md)
+
+### Key points from the explanations
+
+- Techniques and tools become shared lists like materials, so the same tool has one name, can be explained once and can be merged; the old text is split on commas by a data migration, and the same name in another case becomes one entry.
+- A material can be a kind of one broader material. One level is enough for the sample data and keeps the filter to one extra lookup; contributors keep choosing the most specific material, and only admins set groups, so a typed material is never put in the wrong group.
+- Filtering by a broader material includes its kinds, and the search text includes the broader material's name.
+- Descriptions are shown in a popover opened by click or keyboard and closed with Escape, and on a glossary page that lists only entries and crafts the visitor can see.
+- The sample loader only fills in empty descriptions and missing groups, so the admin's changes survive the next deploy.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/models.py` | `Term` (abstract: description, name clean-up), `Technique`, `Tool`; Material `description` and `parent` ("kind of") with its rules in `clean()` and the `material_not_kind_of_itself` constraint; `Material.objects.grouped()`; `Craft.techniques` and `Craft.tools`; `with_material()` includes kinds. |
+| `craft1/migrations/0011_…`, `0012_…`, `0013_…` | The new models and fields; the technique and tools text turned into entries; the old fields removed. |
+| `craft1/terms.py`, `craft1/materials.py` | One `merge()` for materials, techniques and tools; merged kinds moved to the kept material or its group. |
+| `craft1/forms.py` | `TermNamesField` ("Techniques", "Tools", with the names as suggestions), `get_or_create_terms()`, the grouped material checklist, `merge_form()`. |
+| `craft1/filters.py` | The material list with broader materials and their kinds indented. |
+| `craft1/search.py`, `craft1/signals.py` | Technique and tool names and the broader material in the search text and in "Matched in"; rebuilt when they change. |
+| `craft1/views.py`, `craft1/urls.py` | The glossary page; the new prefetches on the craft page and the list. |
+| Templates, `searchable-select.js`, `style.css` | Popovers on the craft page, the glossary page, the grouped checklist and the suggestions in the form, the footer link. |
+| `craft1/admin.py` | Technique and tool admins with merge; "Kind of", the group filter and the description in the material admin. |
+| `craft1/sample.py`, the command, `crafts.json` | The `glossary` section with every description and the groups, checked and applied on load and update. |
+| `craft1/test_glossary.py` | New, 40 tests. |
+| `craft1/test_craft_form.py`, `test_search.py`, `test_sample_data.py` | The new fields. |
+
+### Checked by
+
+- [ ] `python manage.py migrate`: the techniques and tools of the existing crafts become entries
+- [ ] `python manage.py test`: all tests pass
+- [ ] Filtering by Wood shows the five wooden sample crafts; searching "wood" finds the bağlama through its soundboard
+- [ ] In the form, typing "Saw" suggests "saw" and uses it; the materials show Wood with its kinds under it
+- [ ] On a craft page the popover opens with the mouse and the keyboard and closes with Escape
+- [ ] `/glossary/` lists each entry once; a hidden craft is not shown to visitors
+- [ ] Merging two tools in the admin moves their crafts; a new material appears under "No group yet"

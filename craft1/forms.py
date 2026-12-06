@@ -1,3 +1,4 @@
+import json
 from decimal import Decimal
 from io import BytesIO
 from pathlib import Path
@@ -9,7 +10,19 @@ from django.forms import BaseFormSet, BaseInlineFormSet, formset_factory, inline
 from django.utils import timezone
 from PIL import Image, ImageOps
 
-from .models import Category, Craft, CraftPart, CraftStory, Material, Measurement, Photo, Source, unit_error
+from .models import (
+    Category,
+    Craft,
+    CraftPart,
+    CraftStory,
+    Material,
+    Measurement,
+    Photo,
+    Source,
+    Technique,
+    Tool,
+    unit_error,
+)
 from .dates import century_of, century_years
 from .units import LENGTH_UNITS, WEIGHT_UNITS, to_base, units_for
 
@@ -20,9 +33,10 @@ PHOTO_FORMATS = {"JPEG", "PNG"}
 MAX_PARTS = 20
 MAX_SOURCES = 20
 MATERIAL_NAME_LENGTH = Material._meta.get_field("name").max_length
+TERM_NAME_LENGTH = Technique._meta.get_field("name").max_length
 
 
-def parse_material_names(text):
+def parse_names(text, max_length=MATERIAL_NAME_LENGTH, kind="material"):
     names = []
     seen = set()
     for name in text.split(","):
@@ -31,21 +45,49 @@ def parse_material_names(text):
             seen.add(name.casefold())
             names.append(name)
     for name in names:
-        if len(name) > MATERIAL_NAME_LENGTH:
+        if len(name) > max_length:
             raise forms.ValidationError(
-                f'"{name[:20]}..." is too long, material names can be at most {MATERIAL_NAME_LENGTH} characters.'
+                f'"{name[:20]}..." is too long, {kind} names can be at most {max_length} characters.'
             )
     return names
 
 
-def get_or_create_materials(names):
-    materials = []
+def parse_material_names(text):
+    return parse_names(text)
+
+
+def get_or_create_terms(model, names):
+    terms = []
     for name in names:
-        material = Material.objects.filter(name__iexact=name).first()
-        if material is None:
-            material = Material.objects.create(name=name)
-        materials.append(material)
-    return materials
+        term = model.objects.filter(name__iexact=name).first()
+        if term is None:
+            term = model.objects.create(name=name)
+        terms.append(term)
+    return terms
+
+
+def get_or_create_materials(names):
+    return get_or_create_terms(Material, names)
+
+
+def term_names(terms):
+    return ", ".join(term.name for term in terms)
+
+
+class TermNamesField(forms.CharField):
+    def __init__(self, model, kind, **kwargs):
+        self.model = model
+        self.kind = kind
+        kwargs.setdefault("required", False)
+        kwargs.setdefault("max_length", 500)
+        super().__init__(**kwargs)
+
+    def clean(self, value):
+        return parse_names(super().clean(value), TERM_NAME_LENGTH, self.kind)
+
+    def suggest(self):
+        self.widget.attrs["data-tags"] = "true"
+        self.widget.attrs["data-options"] = json.dumps(list(self.model.objects.values_list("name", flat=True)))
 
 
 class CraftForm(forms.ModelForm):
@@ -56,8 +98,6 @@ class CraftForm(forms.ModelForm):
             "description",
             "maker_name",
             "how_made",
-            "technique",
-            "tools",
             "materials",
             "colors",
             "culture",
@@ -88,8 +128,6 @@ class CraftForm(forms.ModelForm):
         }
         help_texts = {
             "maker_name": "The person who made it, if known. They don't need an account.",
-            "technique": 'The main technique, e.g. "weaving".',
-            "tools": 'Comma separated, e.g. "hand loom, wooden comb".',
             "size": 'Anything the measurements don\'t cover, e.g. "measured with the doors open".',
             "region_name": 'Needed for "region or city only", e.g. "Oaxaca, Mexico".',
             "year_precision": "How exactly the date is known.",
@@ -100,13 +138,25 @@ class CraftForm(forms.ModelForm):
             "description": forms.Textarea(attrs={"rows": 4}),
             "how_made": forms.Textarea(attrs={"rows": 4}),
             "culture": forms.Textarea(attrs={"rows": 3}),
-            "materials": forms.CheckboxSelectMultiple,
+            "materials": forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
             "colors": forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
             "latitude": forms.HiddenInput,
             "longitude": forms.HiddenInput,
             "location_precision": forms.RadioSelect,
         }
 
+    technique_names = TermNamesField(
+        Technique,
+        "technique",
+        label="Techniques",
+        help_text='Pick from the suggestions or type a new one, comma separated, e.g. "backstrap weaving, brocade".',
+    )
+    tool_names = TermNamesField(
+        Tool,
+        "tool",
+        label="Tools",
+        help_text='Pick from the suggestions or type a new one, comma separated, e.g. "backstrap loom, pick".',
+    )
     new_materials = forms.CharField(
         label="Other materials",
         required=False,
@@ -136,11 +186,29 @@ class CraftForm(forms.ModelForm):
         if self.instance.category_id:
             approved |= Q(pk=self.instance.category_id)
         self.fields["category"].queryset = Category.objects.filter(approved)
-        self.fields["materials"].queryset = Material.objects.all()
+        self.fields["materials"].queryset = Material.objects.grouped()
+        for name in ("technique_names", "tool_names"):
+            self.fields[name].suggest()
+        if self.instance.pk:
+            self.initial["technique_names"] = term_names(self.instance.techniques.all())
+            self.initial["tool_names"] = term_names(self.instance.tools.all())
         self.fields["materials"].required = False
         self.fields["category"].required = False
         self.fields["latitude"].required = False
         self.fields["longitude"].required = False
+
+    def material_choices(self):
+        tops = []
+        kinds = {}
+        for choice in self["materials"]:
+            material = choice.data["value"].instance
+            if material.parent_id:
+                kinds.setdefault(material.parent_id, []).append(choice)
+            else:
+                tops.append((material.pk, choice))
+        groups = [(choice, kinds[pk]) for pk, choice in tops if pk in kinds]
+        single = [choice for pk, choice in tops if pk not in kinds]
+        return {"single": single, "groups": groups}
 
     def apply_century(self, cleaned_data):
         if cleaned_data.get("year_precision") != Craft.YearPrecision.CENTURY:
@@ -211,6 +279,8 @@ class CraftForm(forms.ModelForm):
     def _save_m2m(self):
         super()._save_m2m()
         self.instance.materials.add(*get_or_create_materials(self.cleaned_data["new_materials"]))
+        self.instance.techniques.set(get_or_create_terms(Technique, self.cleaned_data["technique_names"]))
+        self.instance.tools.set(get_or_create_terms(Tool, self.cleaned_data["tool_names"]))
 
 
 def resize_photo(upload):
@@ -528,3 +598,12 @@ class MoveCraftsForm(forms.Form):
 
 class MergeMaterialsForm(forms.Form):
     material = forms.ModelChoiceField(label="Keep this material", queryset=Material.objects.all())
+
+
+def merge_form(model):
+    label = model._meta.verbose_name
+
+    class MergeForm(forms.Form):
+        entry = forms.ModelChoiceField(label=f"Keep this {label}", queryset=model.objects.all())
+
+    return MergeForm

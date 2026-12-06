@@ -7,7 +7,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from . import categories, materials
-from .models import Category, Craft, CraftPart, Material
+from .models import Category, Craft, CraftPart, Material, Technique, Tool
 from .search import normalize
 from .tests import CraftTestBase
 
@@ -22,9 +22,11 @@ class SearchTestBase(CraftTestBase):
         self.kilim = self.make_craft(name="Anatolian kilim", attributes={"Motifs": "stepped diamonds"})
         self.kilim.materials.set([Material.objects.create(name="Wool")])
         self.baglama = self.make_craft(
-            name="Bağlama", category=woodwork, technique="carved bowl", tools="chisel, gouge",
+            name="Bağlama", category=woodwork,
             description="A long-necked lute", how_made="Carved from one block", culture="Anatolian folk music",
         )
+        self.baglama.techniques.set([Technique.objects.create(name="carved bowl")])
+        self.baglama.tools.set([Tool.objects.create(name="chisel"), Tool.objects.create(name="gouge")])
         self.baglama.materials.set([Material.objects.create(name="Mulberry wood")])
         soundboard = CraftPart.objects.create(craft=self.baglama, name="Soundboard")
         soundboard.materials.set([Material.objects.create(name="Spruce")])

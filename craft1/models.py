@@ -13,8 +13,8 @@ from django.core.validators import (
     RegexValidator,
 )
 from django.db import models
-from django.db.models import F, Q
-from django.db.models.functions import Lower
+from django.db.models import Case, F, Q, Value, When
+from django.db.models.functions import Coalesce, Lower
 from django.db.models.signals import post_delete
 from django.urls import reverse
 from django.utils import timezone
@@ -60,25 +60,108 @@ class Category(models.Model):
         return self.name
 
 
-class Material(models.Model):
-    name = models.CharField(max_length=50)
+class Term(models.Model):
+    MAX_DESCRIPTION = 500
+
+    description = models.TextField(
+        blank=True,
+        max_length=MAX_DESCRIPTION,
+        validators=[MaxLengthValidator(MAX_DESCRIPTION)],
+        help_text="One or two sentences for visitors who don't know the word.",
+    )
 
     class Meta:
+        abstract = True
         ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        self.name = " ".join(self.name.split())
+        self.description = self.description.strip()
+        super().save(*args, **kwargs)
+
+
+class MaterialQuerySet(models.QuerySet):
+    def grouped(self):
+        """Each broader material followed by its kinds, the rest in between by name."""
+        return self.annotate(
+            group_name=Lower(Coalesce("parent__name", "name")),
+            is_kind=Case(When(parent__isnull=True, then=Value(0)), default=Value(1)),
+            lower_name=Lower("name"),
+        ).order_by("group_name", "is_kind", "lower_name")
+
+
+class Material(Term):
+    name = models.CharField(max_length=50)
+    parent = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="kinds",
+        verbose_name="kind of",
+        help_text='The broader material, e.g. "Wood" for "Birch wood". Only one level: the broader material can\'t be a kind of another.',
+    )
+
+    objects = MaterialQuerySet.as_manager()
+
+    class Meta(Term.Meta):
         constraints = [
             models.UniqueConstraint(
                 Lower("name"),
                 name="unique_material_name_ci",
                 violation_error_message="This material already exists.",
             ),
+            models.CheckConstraint(
+                condition=~Q(parent=F("pk")),
+                name="material_not_kind_of_itself",
+                violation_error_message="A material can't be a kind of itself.",
+            ),
         ]
 
-    def __str__(self):
-        return self.name
+    def clean(self):
+        super().clean()
+        parent = self.parent
+        if parent is None:
+            return
+        if self.pk and parent.pk == self.pk:
+            raise ValidationError({"parent": "A material can't be a kind of itself."})
+        if parent.parent_id:
+            raise ValidationError({
+                "parent": f"{parent} is itself a kind of {parent.parent}. Choose a material that isn't a kind of another."
+            })
+        if self.pk and self.kinds.exists():
+            raise ValidationError({
+                "parent": f"{self} has kinds of its own, so it can't be a kind of another material."
+            })
 
-    def save(self, *args, **kwargs):
-        self.name = self.name.strip()
-        super().save(*args, **kwargs)
+
+class Technique(Term):
+    name = models.CharField(max_length=100)
+
+    class Meta(Term.Meta):
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"),
+                name="unique_technique_name_ci",
+                violation_error_message="This technique already exists.",
+            ),
+        ]
+
+
+class Tool(Term):
+    name = models.CharField(max_length=100)
+
+    class Meta(Term.Meta):
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"),
+                name="unique_tool_name_ci",
+                violation_error_message="This tool already exists.",
+            ),
+        ]
 
 
 HEX_COLOR = r"^#[0-9a-f]{6}$"
@@ -131,10 +214,11 @@ class VisibleToQuerySet(models.QuerySet):
 class CraftQuerySet(VisibleToQuerySet):
 
     def with_material(self, material):
-        """Crafts that use the material, either directly or in one of their parts.
-        distinct() because a craft can match through several parts."""
+        """Crafts that use the material or one of its kinds, either directly or in
+        one of their parts. distinct() because a craft can match through several parts."""
+        ids = [material.pk, *material.kinds.values_list("pk", flat=True)]
         return self.filter(
-            Q(materials=material) | Q(parts__materials=material)
+            Q(materials__in=ids) | Q(parts__materials__in=ids)
         ).distinct()
 
 
@@ -155,8 +239,8 @@ class Craft(models.Model):
     description = models.TextField()
     maker_name = models.CharField(max_length=150, blank=True)
     how_made = models.TextField()
-    technique = models.CharField(max_length=100, blank=True)
-    tools = models.CharField(max_length=200, blank=True)
+    techniques = models.ManyToManyField(Technique, blank=True, related_name="crafts")
+    tools = models.ManyToManyField(Tool, blank=True, related_name="crafts")
     materials = models.ManyToManyField(Material, related_name="crafts")
     culture = models.TextField()
     category = models.ForeignKey(

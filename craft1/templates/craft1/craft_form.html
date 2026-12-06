@@ -1,10 +1,12 @@
 {% extends "base.html" %}
-{% load crispy_forms_tags %}
+{% load crispy_forms_tags static %}
 
 {% block title %}{% if craft %}Edit craft{% else %}Add a craft{% endif %} · Indigenous Crafts Showcase{% endblock %}
 
 {% block extra_head %}
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.bootstrap5.min.css"
+          integrity="sha384-qNqaCnsmyTrYVwmqv4/4PcwMK8ZFAQnYPpVjWor+6cX6rKsPhebzu8vO2J3s+VZg" crossorigin="anonymous">
 {% endblock %}
 
 {% block content %}
@@ -22,10 +24,33 @@
                 {{ form.maker_name|as_crispy_field }}
                 {{ form.how_made|as_crispy_field }}
                 <div class="row">
-                    <div class="col-md-6">{{ form.technique|as_crispy_field }}</div>
-                    <div class="col-md-6">{{ form.tools|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.technique_names|as_crispy_field }}</div>
+                    <div class="col-md-6">{{ form.tool_names|as_crispy_field }}</div>
                 </div>
-                <div class="materials-list">{{ form.materials|as_crispy_field }}</div>
+                {% with material_choices=form.material_choices %}
+                    <fieldset class="mb-3 materials-list">
+                        <legend class="form-label fs-6">Materials</legend>
+                        <div>
+                            {% for choice in material_choices.single %}
+                                {% include "craft1/_material_choice.html" %}
+                            {% endfor %}
+                        </div>
+                        {% for group, kinds in material_choices.groups %}
+                            <div class="material-group">
+                                {% include "craft1/_material_choice.html" with choice=group %}
+                                <div class="material-kinds" role="group" aria-label="Kinds of {{ group.choice_label }}">
+                                    {% for choice in kinds %}
+                                        {% include "craft1/_material_choice.html" %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                        <p class="form-text mb-0">A broader material like "Wood" also finds its kinds when people filter. Pick the most specific one you know.</p>
+                        {% for error in form.materials.errors %}
+                            <p class="invalid-feedback d-block mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </fieldset>
+                {% endwith %}
                 {{ form.new_materials|as_crispy_field }}
                 <fieldset class="mb-3">
                     <legend class="form-label fs-6">Colours</legend>
@@ -128,6 +153,9 @@
 
 {% block extra_js %}
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"
+            integrity="sha384-1mYKSrq1Nu5YJmWrIU9cvwWQlUyyukJJM9XMkAxY03nb/T69CK+Sn7rjFxVU3SSM" crossorigin="anonymous"></script>
+    <script src="{% static 'craft1/searchable-select.js' %}"></script>
     <script>
         const latInput = document.getElementById("id_latitude");
         const lngInput = document.getElementById("id_longitude");
