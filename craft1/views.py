@@ -33,6 +33,34 @@ from .related import related_crafts
 from .search import SEARCH_PREFETCH, matched_in
 
 
+def wants_json(request):
+    return request.get_preferred_type(["text/html", "application/json"]) == "application/json"
+
+
+def api_response(data, status=200):
+    return JsonResponse(data, status=status, json_dumps_params={"indent": 2, "ensure_ascii": False})
+
+
+def craft_json(craft):
+    return {"id": craft.pk, "name": craft.name, "url": craft.get_absolute_url()}
+
+
+def person_json(user):
+    return {"username": user.username, "name": user.get_full_name() or user.username, "url": reverse("profile", args=[user.username])}
+
+
+def errors_json(form):
+    return api_response({"errors": {field: list(errors) for field, errors in form.errors.items()}}, status=400)
+
+
+def appreciation_json(request, craft):
+    return api_response({
+        "craft": craft_json(craft),
+        "appreciated": Appreciation.objects.filter(user=request.user, craft=craft).exists(),
+        "appreciations": craft.appreciations.count(),
+    })
+
+
 def filtered_crafts(request):
     visible = Craft.objects.visible_to(request.user)
     form = CraftFilterForm(request.GET or None, crafts=visible)
@@ -227,10 +255,30 @@ def save_to_collection(request, pk):
     craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
     form = SaveToCollectionForm(request.POST, owner=request.user)
     if not form.is_valid():
+        if wants_json(request):
+            return errors_json(form)
         messages.error(request, " ".join(form.non_field_errors()) or "Check the collection name.")
         return redirect(f"{craft.get_absolute_url()}#save")
-    collection, _ = form.target()
+    collection, created = form.target()
     _, added = CollectionItem.objects.get_or_create(collection=collection, craft=craft)
+    if wants_json(request):
+        items = (
+            collection.items.filter(craft__in=Craft.objects.visible_to(request.user))
+            .select_related("craft")
+            .order_by("-added_at", "-pk")
+        )
+        return api_response({
+            "craft": craft_json(craft),
+            "added": added,
+            "collection": {
+                "id": collection.pk,
+                "name": collection.name,
+                "public": collection.public,
+                "created": created,
+                "url": collection.get_absolute_url(),
+                "crafts": [craft_json(item.craft) for item in items],
+            },
+        }, status=201 if added else 200)
     if added:
         messages.success(request, f'Saved to "{collection.name}".')
     else:
@@ -337,11 +385,15 @@ def craft_follow(request, pk):
 def appreciate(request, pk):
     craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
     if craft.author_id == request.user.id:
+        if wants_json(request):
+            return api_response({"error": "You can't appreciate your own craft."}, status=403)
         messages.error(request, "You can't appreciate your own craft.")
     else:
         _, created = Appreciation.objects.get_or_create(user=request.user, craft=craft)
         if created:
             activity.appreciated(craft, request.user)
+    if wants_json(request):
+        return appreciation_json(request, craft)
     return redirect(f"{craft.get_absolute_url()}#appreciate")
 
 
@@ -350,6 +402,8 @@ def appreciate(request, pk):
 def unappreciate(request, pk):
     craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
     Appreciation.objects.filter(user=request.user, craft=craft).delete()
+    if wants_json(request):
+        return appreciation_json(request, craft)
     return redirect(f"{craft.get_absolute_url()}#appreciate")
 
 
@@ -369,12 +423,26 @@ def comment_add(request, pk):
     craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
     form = CommentForm(request.POST)
     if not form.is_valid():
+        if wants_json(request):
+            return errors_json(form)
         return craft_page(request, pk, comment_form=form)
     comment = form.save(commit=False)
     comment.craft = craft
     comment.author = request.user
     comment.save()
     activity.commented(comment)
+    if wants_json(request):
+        return api_response({
+            "comment": {
+                "id": comment.pk,
+                "url": comment.get_absolute_url(),
+                "text": comment.text,
+                "created_at": timezone.localtime(comment.created_at).isoformat(timespec="seconds"),
+                "author": person_json(request.user),
+            },
+            "craft": craft_json(craft),
+            "comments_on_craft": Comment.objects.visible_to(request.user).filter(craft=craft).count(),
+        }, status=201)
     messages.success(request, "Your comment has been added.")
     return redirect(comment.get_absolute_url())
 

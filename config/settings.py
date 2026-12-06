@@ -161,8 +161,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 MEDIA_STORAGE = os.environ.get('MEDIA_STORAGE', 'filesystem')
 
-SAMPLE_LOGIN_PASSWORD = os.environ.get('SAMPLE_LOGIN_PASSWORD', '')
-
 STORAGES = {
     'default': {'BACKEND': media_backend(MEDIA_STORAGE)},
     'staticfiles': {'BACKEND': static_backend(DEBUG)},
