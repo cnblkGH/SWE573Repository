@@ -72,7 +72,7 @@
                     <dt class="col-sm-4">Maker</dt><dd class="col-sm-8">{{ craft.maker_name }}</dd>
                 {% endif %}
                 <dt class="col-sm-4">Added by</dt>
-                <dd class="col-sm-8">{{ craft.author|display_name }} · {{ craft.created_at|date:"j F Y" }}</dd>
+                <dd class="col-sm-8">{{ craft.author|profile_link }} · {{ craft.created_at|date:"j F Y" }}</dd>
                 {% with techniques=craft.techniques.all %}
                     {% if techniques %}
                         <dt class="col-sm-4">{{ techniques|length|pluralize:"Technique,Techniques" }}</dt>
@@ -210,7 +210,7 @@
                             {% if story.hidden_reason %}Reason: {{ story.hidden_reason }}{% endif %}</p>
                     {% endif %}
                     <p class="card-text">{{ story.text|linebreaksbr }}</p>
-                    <p class="small text-body-secondary mb-0">{{ story.author|display_name }} · {{ story.created_at|date:"j F Y" }}</p>
+                    <p class="small text-body-secondary mb-0">{{ story.author|profile_link }} · {{ story.created_at|date:"j F Y" }}</p>
                     {% if story.author_id == user.id %}
                         <p class="small mt-2 mb-0">
                             <a href="{% url 'story_edit' craft.pk %}">Edit<span class="visually-hidden"> your story</span></a> ·

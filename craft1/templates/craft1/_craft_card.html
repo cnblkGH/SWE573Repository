@@ -1,0 +1,29 @@
+<article class="card craft-card h-100">
+    {% with photo=craft.photos.all.0 %}
+        {% if photo %}
+            <img src="{{ photo.image.url }}" alt="{{ photo.alt_text }}" class="card-img-top craft-card-img">
+        {% endif %}
+    {% endwith %}
+    <div class="card-body">
+        <h2 class="h5 card-title">
+            <a href="{{ craft.get_absolute_url }}" class="stretched-link">{{ craft.name }}</a>
+        </h2>
+        <p class="card-text small text-body-secondary mb-0">
+            {{ craft.country.name }} · {{ craft.category }}
+        </p>
+        {% if craft.matched_in %}
+            <p class="card-text small mb-0 mt-1">Matched in {{ craft.matched_in|join:"; " }}</p>
+        {% endif %}
+        {% if craft.is_hidden %}
+            <span class="badge text-bg-warning mt-2">Hidden by admin</span>
+            {% if show_reason and craft.hidden_reason %}
+                <p class="card-text small mb-0 mt-1">Reason: {{ craft.hidden_reason }}</p>
+            {% endif %}
+        {% endif %}
+    </div>
+    {% if show_edit %}
+        <div class="card-footer card-owner-links small">
+            <a href="{% url 'craft_edit' craft.pk %}">Edit<span class="visually-hidden"> {{ craft.name }}</span></a>
+        </div>
+    {% endif %}
+</article>

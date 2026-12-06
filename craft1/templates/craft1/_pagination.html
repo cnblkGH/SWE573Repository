@@ -1,0 +1,22 @@
+{% if page_obj.paginator.num_pages > 1 %}
+    <nav aria-label="{{ label|default:'Pages' }}" class="mt-4">
+        <ul class="pagination flex-wrap">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}{{ param }}={{ page_obj.previous_page_number }}">Previous</a>
+                </li>
+            {% endif %}
+            {% for number in page_obj.paginator.page_range %}
+                <li class="page-item{% if number == page_obj.number %} active{% endif %}">
+                    <a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}{{ param }}={{ number }}"
+                       {% if number == page_obj.number %}aria-current="page"{% endif %}>{{ number }}</a>
+                </li>
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}{{ param }}={{ page_obj.next_page_number }}">Next</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}

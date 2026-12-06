@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load people %}
+
+{% block title %}{{ person|display_name }} · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="h2 mb-0">{{ person|display_name }}</h1>
+    <p class="text-body-secondary">@{{ person.username }} · joined {{ person.date_joined|date:"F Y" }}</p>
+    {% if is_owner %}
+        <p class="small">This is your profile. Hidden crafts and stories are only shown to you and staff.</p>
+    {% endif %}
+
+    <section class="mt-4" id="crafts" aria-labelledby="crafts-title">
+        <h2 class="h4" id="crafts-title">Crafts ({{ crafts.paginator.count }})</h2>
+        {% if crafts.object_list %}
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3">
+                {% for craft in crafts %}
+                    <div class="col">{% include "craft1/_craft_card.html" with show_reason=True show_edit=is_owner %}</div>
+                {% endfor %}
+            </div>
+            {% include "craft1/_pagination.html" with page_obj=crafts querystring=crafts_query param="page" label="Craft pages" %}
+        {% else %}
+            <p class="text-body-secondary">No crafts yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="mt-4" id="stories" aria-labelledby="stories-title">
+        <h2 class="h4" id="stories-title">Stories ({{ stories.paginator.count }})</h2>
+        {% for story in stories %}
+            <article class="card craft-card mt-3" id="story-{{ story.pk }}">
+                <div class="card-body">
+                    {% if story.is_hidden %}
+                        <p class="small hidden-banner ps-2 mb-2"><strong>Hidden by admin.</strong>
+                            {% if story.hidden_reason %}Reason: {{ story.hidden_reason }}{% endif %}</p>
+                    {% endif %}
+                    <h3 class="h6">About <a href="{{ story.craft.get_absolute_url }}#story-{{ story.pk }}">{{ story.craft.name }}</a></h3>
+                    <p class="card-text">{{ story.text|truncatechars:300|linebreaksbr }}</p>
+                    <p class="small text-body-secondary mb-0">{{ story.created_at|date:"j F Y" }}</p>
+                    {% if is_owner %}
+                        <p class="small mt-2 mb-0">
+                            <a href="{% url 'story_edit' story.craft_id %}">Edit<span class="visually-hidden"> your story about {{ story.craft.name }}</span></a> ·
+                            <a href="{% url 'story_delete' story.craft_id %}">Delete<span class="visually-hidden"> your story about {{ story.craft.name }}</span></a>
+                        </p>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <p class="text-body-secondary">No stories yet.</p>
+        {% endfor %}
+        {% include "craft1/_pagination.html" with page_obj=stories querystring=stories_query param="stories_page" label="Story pages" %}
+    </section>
+</div>
+{% endblock %}
