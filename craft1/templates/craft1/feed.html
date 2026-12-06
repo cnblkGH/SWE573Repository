@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load people %}
+
+{% block title %}Feed · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-4 feed-page">
+    <h1 class="h2">Your feed</h1>
+    <p class="text-body-secondary">New crafts and stories from the {{ following_count }} {{ following_count|pluralize:"person,people" }} you follow, newest first.</p>
+
+    {% for kind, item in items %}
+        {% if kind == "craft" %}
+            <article class="card feed-item mb-3">
+                <div class="card-body d-flex gap-3">
+                    {% with photo=item.photos.all.0 %}
+                        {% if photo %}
+                            <img src="{{ photo.image.url }}" alt="{{ photo.alt_text }}" class="feed-photo rounded">
+                        {% endif %}
+                    {% endwith %}
+                    <div>
+                        <p class="small text-body-secondary mb-1">{{ item.author|profile_link }} added a craft · {{ item.created_at|date:"j F Y" }}</p>
+                        <h2 class="h5 mb-1"><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h2>
+                        <p class="small mb-0">{{ item.country.name }} · {{ item.category }}</p>
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <article class="card feed-item mb-3">
+                <div class="card-body">
+                    <p class="small text-body-secondary mb-1">{{ item.author|profile_link }} wrote a story about <a href="{{ item.craft.get_absolute_url }}#story-{{ item.pk }}">{{ item.craft.name }}</a> · {{ item.created_at|date:"j F Y" }}</p>
+                    <p class="mb-0">{{ item.text|truncatechars:300|linebreaksbr }}</p>
+                </div>
+            </article>
+        {% endif %}
+    {% empty %}
+        <div class="alert alert-light border">
+            <p class="mb-1">Your feed is empty.</p>
+            <p class="mb-0">Follow people from their profile to see their new crafts and stories here. Find them with the <a href="{% url 'craft_list' %}">search</a> (the "People" tab) or through the crafts on the <a href="{% url 'home' %}">map</a>.</p>
+        </div>
+    {% endfor %}
+
+    {% include "craft1/_pagination.html" with querystring="" param="page" label="Feed pages" %}
+</div>
+{% endblock %}

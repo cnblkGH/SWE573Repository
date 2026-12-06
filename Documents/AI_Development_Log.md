@@ -1151,3 +1151,36 @@ After the fix:
 - [ ] Searching "Aylin" and opening "People" finds Aylin Demir; "lucia" finds Lucía Herrera
 - [ ] Craft and story authors link to the profile; "My profile" is in the account menu
 - [ ] An unknown username gives the 404 page
+
+## Entry 30: following users and the feed (#48)
+
+- **Issue / branch:** #48 / `48-follow-feed`
+- **How the AI was used:** first how to store follows, how the feed combines crafts and stories in one newest-first list that can be paged, and how hidden content is kept out of every feed; then snippets while building (the model and its constraints, the follow and unfollow views, the feed query and loading, the templates, the tests).
+- **AI output:** [ai-log/30-follow-feed-explanation.md](ai-log/30-follow-feed-explanation.md)
+
+### Key points from the explanations
+
+- A `Follow` row per follower and followed user; the database refuses following twice and following yourself, and the view says so in a message.
+- Follow and Unfollow are POST forms with CSRF on the profile; visitors get "Log in to follow". The profile shows the follower and following counts.
+- The feed is one query: the followed users' crafts and stories as rows (id, date, kind) joined with `UNION ALL`, ordered newest first and paged; only the rows of the page are then loaded as crafts and stories.
+- Hidden crafts, hidden stories and stories on hidden crafts are left out for everyone, staff included, since a feed is never the place to moderate.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/models.py`, `craft1/migrations/0015_follow.py` | `Follow` with `follow_once` and `follow_not_self`. |
+| `craft1/feed.py` | New: `feed_rows()` and `load_items()`. |
+| `craft1/views.py`, `craft1/urls.py` | `follow`, `unfollow`, `feed`; the profile's counts and button. |
+| `profile.html`, `feed.html` (new), `templates/base.html`, `style.css` | The button and counts, the feed page, "Feed" in the header. |
+| `craft1/admin.py` | Follows listed in the admin. |
+| `craft1/test_follow.py` | New, 16 tests. |
+
+### Checked by
+
+- [ ] `python manage.py migrate`: the follow table is created
+- [ ] `python manage.py test`: all tests pass
+- [ ] Following Aylin from her profile shows her new craft at the top of the feed
+- [ ] A hidden craft or story of a followed user doesn't appear in the feed
+- [ ] Following twice or yourself is refused; unfollowing removes their items
+- [ ] Visitors are sent to log in from the feed and the follow button

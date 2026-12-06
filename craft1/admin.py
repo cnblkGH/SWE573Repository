@@ -14,6 +14,7 @@ from .models import (
     Craft,
     CraftPart,
     CraftStory,
+    Follow,
     Material,
     Measurement,
     Photo,
@@ -401,3 +402,12 @@ class CraftStoryAdmin(admin.ModelAdmin):
     @admin.action(description="Show the selected stories again", permissions=["change"])
     def unhide_stories(self, request, queryset):
         unhide_targets(self, request, list(queryset))
+
+
+@admin.register(Follow)
+class FollowAdmin(admin.ModelAdmin):
+    list_display = ["follower", "followed", "created_at"]
+    search_fields = ["follower__username", "followed__username"]
+    list_select_related = ["follower", "followed"]
+    autocomplete_fields = ["follower", "followed"]
+    readonly_fields = ["created_at"]

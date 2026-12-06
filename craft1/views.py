@@ -7,7 +7,7 @@ from django.db import transaction
 from django.db.models import Count, Prefetch, Q
 from django.http import JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .filters import CraftFilterForm, filter_crafts
 from .forms import (
@@ -20,7 +20,8 @@ from .forms import (
     StoryForm,
     attribute_rows,
 )
-from .models import Craft, CraftPart, CraftStory, Material, Technique, Tool
+from .feed import PAGE_SIZE, feed_rows, load_items
+from .models import Craft, CraftPart, CraftStory, Follow, Material, Technique, Tool
 from .people import search_people
 from .search import SEARCH_PREFETCH, matched_in
 
@@ -106,9 +107,15 @@ def profile(request, username):
         .select_related("craft")
         .order_by("-created_at", "-id")
     )
+    follows = request.user.is_authenticated and not is_owner and Follow.objects.filter(
+        follower=request.user, followed=person
+    ).exists()
     return render(request, "craft1/profile.html", {
         "person": person,
         "is_owner": is_owner,
+        "follows": follows,
+        "follower_count": person.follower_links.count(),
+        "following_count": person.following_links.count(),
         "crafts": Paginator(crafts, 12).get_page(request.GET.get("page")),
         "stories": Paginator(stories, 10).get_page(request.GET.get("stories_page")),
         "crafts_query": querystring_without_page(request, "page"),
@@ -189,6 +196,42 @@ def glossary(request):
             ("tools", "Tools", "tool", list(tools)),
             ("materials", "Materials", "material", materials),
         ],
+    })
+
+
+@login_required
+@require_POST
+def follow(request, username):
+    person = get_object_or_404(User, username=username, is_active=True)
+    if person.pk == request.user.pk:
+        messages.error(request, "You can't follow yourself.")
+    else:
+        _, created = Follow.objects.get_or_create(follower=request.user, followed=person)
+        name = person.get_full_name() or person.username
+        if created:
+            messages.success(request, f"You now follow {name}. Their new crafts and stories appear in your feed.")
+        else:
+            messages.info(request, f"You already follow {name}.")
+    return redirect("profile", username=person.username)
+
+
+@login_required
+@require_POST
+def unfollow(request, username):
+    person = get_object_or_404(User, username=username)
+    deleted, _ = Follow.objects.filter(follower=request.user, followed=person).delete()
+    if deleted:
+        messages.success(request, f"You no longer follow {person.get_full_name() or person.username}.")
+    return redirect("profile", username=person.username)
+
+
+@login_required
+def feed(request):
+    page_obj = Paginator(feed_rows(request.user), PAGE_SIZE).get_page(request.GET.get("page"))
+    return render(request, "craft1/feed.html", {
+        "page_obj": page_obj,
+        "items": load_items(page_obj.object_list),
+        "following_count": request.user.following_links.count(),
     })
 
 
