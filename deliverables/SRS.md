@@ -4,7 +4,7 @@ Project: **Indigenous Crafts Showcase**, SWE573 Software Development Practice
 
 | | |
 | --- | --- |
-| Version | 1.2, for the final milestone. It describes the system as built and deployed at the final code submission |
+| Version | For v0.9 pre-release (the final milestone). It describes the system as built and deployed at the final code submission |
 | Replaces | The milestone 1 requirements: [Requirements.md](../Documents/Requirements.md), [Use Cases & User Stories.md](../Documents/Use%20Cases%20&%20User%20Stories.md). The design is in [Design.md](Design.md) |
 | Baseline | `main` at the final code submission, 6 December 2026 (after #57 and the final sample data) |
 | Issues | #34 (deliverables); #36 to #40 (MVP preparation); #41 to #57 (final milestone) |
