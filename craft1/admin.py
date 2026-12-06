@@ -16,6 +16,8 @@ from .models import (
     CraftStory,
     Activity,
     Appreciation,
+    Collection,
+    CollectionItem,
     Comment,
     CraftFollow,
     Follow,
@@ -476,3 +478,21 @@ class ActivityAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+class CollectionItemInline(admin.TabularInline):
+    model = CollectionItem
+    extra = 0
+    autocomplete_fields = ["craft"]
+    readonly_fields = ["added_at"]
+
+
+@admin.register(Collection)
+class CollectionAdmin(admin.ModelAdmin):
+    list_display = ["name", "owner", "public", "created_at"]
+    list_filter = ["public"]
+    search_fields = ["name", "owner__username"]
+    list_select_related = ["owner"]
+    autocomplete_fields = ["owner"]
+    readonly_fields = ["created_at"]
+    inlines = [CollectionItemInline]

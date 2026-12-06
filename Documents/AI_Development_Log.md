@@ -1320,3 +1320,37 @@ After the fix:
 - [ ] Only the owner sees their activity
 - [ ] No event for your own actions on your own content
 - [ ] The account menu shows the unread count, which goes away after opening the activity
+
+## Entry 35: collections (#53)
+
+- **Issue / branch:** #53 / `53-collections`
+- **How the AI was used:** first how a collection stores its crafts with the date added, who may see and change it, and how hidden crafts inside a public collection are handled; then snippets while building (the models and migration, the save form, the collection page and its owner actions, the profile list, the tests).
+- **AI output:** [ai-log/35-collections-explanation.md](ai-log/35-collections-explanation.md)
+
+### Key points from the explanations
+
+- A `Collection` (owner, name, public, created) holds crafts through `CollectionItem`, which keeps the date each craft was added; a name is used once per owner in any case, and a craft once per collection.
+- "Save to a collection" on the craft page picks one of your collections or makes a new one by name; typing an existing name in another case uses it.
+- A private collection gives 404 to everyone but its owner. Only the owner can rename it, make it public or private, remove crafts or delete it; others get 403 on a public one and 404 on a private one.
+- Inside a collection, crafts go through `visible_to()`, so a hidden craft is only shown to its owner and staff, and the counts on the profile leave hidden crafts out.
+- Public collections are listed on the profile; the owner also sees the private ones, marked "Private".
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/models.py`, `craft1/migrations/0020_collection.py` | `Collection`, `CollectionItem`, their constraints. |
+| `craft1/forms.py` | `CollectionForm`, `SaveToCollectionForm`. |
+| `craft1/views.py`, `craft1/urls.py` | Saving from the craft page; the collection page, rename, remove, delete; the collections on the profile. |
+| `craft_detail.html`, `collection_detail.html` and `collection_confirm_delete.html` (new), `profile.html`, `templates/base.html` | The save box, the collection pages, the profile list, "My collections" in the menu. |
+| `craft1/admin.py` | Collections with their crafts in the admin. |
+| `craft1/test_collections.py` | New, 16 tests. |
+
+### Checked by
+
+- [ ] `python manage.py migrate`: the collection tables are created
+- [ ] `python manage.py test`: all tests pass
+- [ ] A craft saved to "Lesson: Türkiye" appears in that collection
+- [ ] A private collection gives 404 to everyone but its owner
+- [ ] Only the owner can change a collection
+- [ ] Public collections show on the profile; hidden crafts only for those who may see them

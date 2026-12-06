@@ -5,26 +5,29 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.utils import timezone
-from django.db.models import Count, Prefetch, Q
-from django.http import JsonResponse, QueryDict
+from django.db.models import Count, OuterRef, Prefetch, Q, Subquery
+from django.http import Http404, JsonResponse, QueryDict
+from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from .filters import CraftFilterForm, filter_crafts
 from .forms import (
     AttributeFormSet,
+    CollectionForm,
     CommentForm,
     CraftForm,
     MeasurementFormSet,
     PartFormSet,
     PhotoFormSet,
+    SaveToCollectionForm,
     SourceFormSet,
     StoryForm,
     attribute_rows,
 )
 from . import activity
 from .feed import PAGE_SIZE, feed_rows, load_items
-from .models import Appreciation, Comment, Craft, CraftFollow, CraftPart, CraftStory, Follow, Material, Technique, Tool
+from .models import Appreciation, Collection, CollectionItem, Comment, Craft, CraftFollow, CraftPart, CraftStory, Follow, Material, Technique, Tool
 from .people import search_people
 from .search import SEARCH_PREFETCH, matched_in
 
@@ -131,7 +134,17 @@ def profile(request, username):
         "stories": Paginator(stories, 10).get_page(request.GET.get("stories_page")),
         "crafts_query": querystring_without_page(request, "page"),
         "stories_query": querystring_without_page(request, "stories_page"),
+        "collections": visible_collections(request.user, person),
     })
+
+
+def visible_collections(viewer, owner):
+    collections = Collection.objects.filter(owner=owner).annotate(
+        craft_total=Count("items", filter=Q(items__craft__is_hidden=False))
+    )
+    if not (viewer.is_authenticated and viewer.pk == owner.pk):
+        collections = collections.filter(public=True)
+    return collections
 
 
 def craft_detail(request, pk):
@@ -180,12 +193,107 @@ def craft_page(request, pk, comment_form=None, status=200):
         "own_story": own_story,
         "is_owner": is_owner,
         "comments": craft.visible_comments,
+        **save_context(request, craft),
         "craft_follower_count": craft.follows.count(),
         "appreciation_count": craft.appreciations.count(),
         "appreciated": request.user.is_authenticated and not is_owner and craft.appreciations.filter(user=request.user).exists(),
         "follows_craft": request.user.is_authenticated and not is_owner and craft.follows.filter(user=request.user).exists(),
         "comment_form": comment_form or CommentForm(),
     }, status=status)
+
+
+def save_context(request, craft, form=None):
+    if not request.user.is_authenticated:
+        return {}
+    form = form or SaveToCollectionForm(owner=request.user)
+    return {
+        "save_form": form,
+        "has_collections": form.fields["collection"].queryset.exists(),
+        "saved_in": list(Collection.objects.filter(owner=request.user, crafts=craft)),
+    }
+
+
+@login_required
+@require_POST
+def save_to_collection(request, pk):
+    craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
+    form = SaveToCollectionForm(request.POST, owner=request.user)
+    if not form.is_valid():
+        messages.error(request, " ".join(form.non_field_errors()) or "Check the collection name.")
+        return redirect(f"{craft.get_absolute_url()}#save")
+    collection, _ = form.target()
+    _, added = CollectionItem.objects.get_or_create(collection=collection, craft=craft)
+    if added:
+        messages.success(request, f'Saved to "{collection.name}".')
+    else:
+        messages.info(request, f'"{craft.name}" is already in "{collection.name}".')
+    return redirect(f"{craft.get_absolute_url()}#save")
+
+
+def get_collection(request, pk, change=False):
+    collection = get_object_or_404(Collection.objects.select_related("owner"), pk=pk)
+    is_owner = request.user.is_authenticated and collection.owner_id == request.user.pk
+    if not is_owner and not collection.public:
+        raise Http404
+    if change and not is_owner:
+        raise PermissionDenied
+    return collection, is_owner
+
+
+def collection_detail(request, pk):
+    collection, is_owner = get_collection(request, pk)
+    added = CollectionItem.objects.filter(collection=collection, craft=OuterRef("pk")).values("added_at")[:1]
+    crafts = (
+        Craft.objects.visible_to(request.user)
+        .filter(pk__in=collection.items.values("craft"))
+        .select_related("category")
+        .prefetch_related("photos")
+        .with_appreciations()
+        .annotate(added_at=Subquery(added))
+        .order_by("-added_at", "-pk")
+    )
+    form = CollectionForm(instance=collection, owner=request.user) if is_owner else None
+    return render(request, "craft1/collection_detail.html", {
+        "collection": collection,
+        "is_owner": is_owner,
+        "crafts": Paginator(crafts, 12).get_page(request.GET.get("page")),
+        "form": form,
+    })
+
+
+@login_required
+@require_POST
+def collection_edit(request, pk):
+    collection, _ = get_collection(request, pk, change=True)
+    form = CollectionForm(request.POST, instance=collection, owner=request.user)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "The collection has been saved.")
+    else:
+        messages.error(request, " ".join(error for errors in form.errors.values() for error in errors))
+    return redirect(collection)
+
+
+@login_required
+@require_POST
+def collection_remove(request, pk, craft_pk):
+    collection, _ = get_collection(request, pk, change=True)
+    deleted, _ = CollectionItem.objects.filter(collection=collection, craft_id=craft_pk).delete()
+    if deleted:
+        messages.success(request, "Removed from the collection.")
+    return redirect(collection)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def collection_delete(request, pk):
+    collection, _ = get_collection(request, pk, change=True)
+    if request.method == "POST":
+        name = collection.name
+        collection.delete()
+        messages.success(request, f'"{name}" has been deleted.')
+        return redirect(f'{reverse("profile", args=[request.user.username])}#collections')
+    return render(request, "craft1/collection_confirm_delete.html", {"collection": collection})
 
 
 def changed_meaningfully(form, photos, parts):

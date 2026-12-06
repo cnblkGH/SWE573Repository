@@ -68,6 +68,23 @@
         {% endif %}
     </section>
 
+    <section class="mt-4" id="collections" aria-labelledby="collections-title">
+        <h2 class="h4" id="collections-title">Collections</h2>
+        {% if collections %}
+            <ul class="list-group collection-list">
+                {% for collection in collections %}
+                    <li class="list-group-item">
+                        <a href="{{ collection.get_absolute_url }}">{{ collection.name }}</a>
+                        <span class="small text-body-secondary">· {{ collection.craft_total }} craft{{ collection.craft_total|pluralize }}</span>
+                        {% if not collection.public %}<span class="badge text-bg-secondary ms-1">Private</span>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-body-secondary">{% if is_owner %}No collections yet. Use "Save" on a craft page to start one.{% else %}No public collections.{% endif %}</p>
+        {% endif %}
+    </section>
+
     <section class="mt-4" id="stories" aria-labelledby="stories-title">
         <h2 class="h4" id="stories-title">Stories ({{ stories.paginator.count }})</h2>
         {% for story in stories %}

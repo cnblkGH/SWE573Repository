@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Delete a collection · Indigenous Crafts Showcase{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="account-page">
+        <h1 class="h2 mb-3">Delete "{{ collection.name }}"?</h1>
+        <p>The collection is deleted. The crafts in it stay on the site. This can't be undone.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Delete collection</button>
+            <a class="btn btn-link" href="{{ collection.get_absolute_url }}">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
