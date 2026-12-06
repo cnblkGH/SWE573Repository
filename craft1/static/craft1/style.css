@@ -225,6 +225,10 @@ textarea:focus-visible {
     margin-top: 0.5rem;
 }
 
+.kinds-toggle {
+    margin-left: 0.25rem;
+}
+
 .material-kinds {
     margin-left: 1.25rem;
     padding-left: 0.75rem;

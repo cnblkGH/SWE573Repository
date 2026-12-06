@@ -38,14 +38,17 @@
                         {% for group, kinds in material_choices.groups %}
                             <div class="material-group">
                                 {% include "craft1/_material_choice.html" with choice=group %}
-                                <div class="material-kinds" role="group" aria-label="Kinds of {{ group.choice_label }}">
+                                <button type="button" class="btn btn-link btn-sm p-0 align-baseline kinds-toggle" hidden
+                                        aria-expanded="true" aria-controls="kinds-{{ group.id_for_label }}"
+                                        data-count="{{ kinds|length }}" data-group="{{ group.choice_label }}">Hide kinds</button>
+                                <div class="material-kinds" id="kinds-{{ group.id_for_label }}" role="group" aria-label="Kinds of {{ group.choice_label }}">
                                     {% for choice in kinds %}
                                         {% include "craft1/_material_choice.html" %}
                                     {% endfor %}
                                 </div>
                             </div>
                         {% endfor %}
-                        <p class="form-text mb-0">A broader material like "Wood" also finds its kinds when people filter. Pick the most specific one you know.</p>
+                        <p class="form-text mb-0">A broader material like "Wood" also finds its kinds when people filter. Pick the most specific one you know: "Show kinds" lists them.</p>
                         {% for error in form.materials.errors %}
                             <p class="invalid-feedback d-block mb-0">{{ error }}</p>
                         {% endfor %}
@@ -181,6 +184,23 @@
 
         map.on("click", (event) => setLocation(event.latlng));
         document.getElementById("use-centre").addEventListener("click", () => setLocation(map.getCenter()));
+
+        document.querySelectorAll(".material-group").forEach((group) => {
+            const button = group.querySelector(".kinds-toggle");
+            const kinds = group.querySelector(".material-kinds");
+            const parent = group.querySelector(".form-check input");
+            const show = (open) => {
+                kinds.hidden = !open;
+                button.setAttribute("aria-expanded", open ? "true" : "false");
+                button.textContent = open ? "Hide kinds" : `Show ${button.dataset.count} ${button.dataset.count === "1" ? "kind" : "kinds"} of ${button.dataset.group.toLowerCase()}`;
+            };
+            button.hidden = false;
+            show(Array.from(kinds.querySelectorAll("input")).some((input) => input.checked));
+            button.addEventListener("click", () => show(kinds.hidden));
+            parent.addEventListener("change", () => {
+                if (parent.checked) show(true);
+            });
+        });
 
         const yearPrecision = document.getElementById("id_year_precision");
         function showYearFields() {

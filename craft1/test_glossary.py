@@ -201,6 +201,9 @@ class TermFormTests(CraftFormTestBase):
         group, kinds = choices["groups"][0]
         self.assertEqual((group.choice_label, [kind.choice_label for kind in kinds]), ("Wood", ["Birch wood"]))
         self.assertContains(response, 'aria-label="Kinds of Wood"')
+        toggle = f'aria-controls="kinds-{group.id_for_label}"'
+        self.assertContains(response, toggle)
+        self.assertContains(response, f'id="kinds-{group.id_for_label}"')
 
 
 class CraftPageTermTests(GroupTestBase):
