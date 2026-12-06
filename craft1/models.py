@@ -574,3 +574,31 @@ class Source(models.Model):
 
     def __str__(self):
         return self.description or self.url
+
+
+class Follow(models.Model):
+    follower = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="following_links"
+    )
+    followed = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="follower_links"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["follower", "followed"],
+                name="follow_once",
+                violation_error_message="You already follow this person.",
+            ),
+            models.CheckConstraint(
+                condition=~Q(follower=F("followed")),
+                name="follow_not_self",
+                violation_error_message="You can't follow yourself.",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.follower} follows {self.followed}"
