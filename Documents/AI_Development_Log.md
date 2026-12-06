@@ -1253,3 +1253,34 @@ After the fix:
 - [ ] Adding a photo shows "updated" in followers' feeds; fixing a typo in the name doesn't
 - [ ] A followed craft that gets hidden drops out of the feed
 - [ ] The craft page shows the number of followers only
+
+## Entry 33: appreciate a craft (#51)
+
+- **Issue / branch:** #51 / `51-appreciate`
+- **How the AI was used:** first why "appreciate" instead of a star rating, and how to count appreciations on the list without a query per card; then snippets while building (the model, the views and button, the count as a subquery, the tests).
+- **AI output:** [ai-log/33-appreciate-explanation.md](ai-log/33-appreciate-explanation.md)
+
+### Key points from the explanations
+
+- The demo feedback asked for ratings; a score on someone's cultural heritage reads badly, so a user can only appreciate a craft, once, and take it back.
+- One `Appreciation` row per user and craft; the database refuses a second one. Contributors can't appreciate their own crafts; visitors are asked to log in.
+- The button is a POST form, so it works without JavaScript; the page comes back to the button.
+- The list and the profile get the count from one subquery per page, not one query per card.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/models.py`, `craft1/migrations/0018_appreciation.py` | `Appreciation` (`appreciate_once`); `CraftQuerySet.with_appreciations()`. |
+| `craft1/views.py`, `craft1/urls.py` | `appreciate`, `unappreciate`; the count on the craft page, the list and the profile. |
+| `craft_detail.html`, `_craft_card.html` | The button and count; the count on the cards. |
+| `craft1/admin.py` | Appreciations listed in the admin. |
+| `craft1/test_appreciate.py` | New, 10 tests. |
+
+### Checked by
+
+- [ ] `python manage.py migrate`: the appreciation table is created
+- [ ] `python manage.py test`: all tests pass
+- [ ] Appreciating twice keeps one; taking it back lowers the count
+- [ ] Visitors are asked to log in; owners can't appreciate their own craft
+- [ ] The cards in the list show the count

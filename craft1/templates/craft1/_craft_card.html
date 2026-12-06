@@ -11,6 +11,9 @@
         <p class="card-text small text-body-secondary mb-0">
             {{ craft.country.name }} · {{ craft.category }}
         </p>
+        {% if craft.appreciation_count %}
+            <p class="card-text small mb-0 mt-1">{{ craft.appreciation_count }} appreciation{{ craft.appreciation_count|pluralize }}</p>
+        {% endif %}
         {% if craft.matched_in %}
             <p class="card-text small mb-0 mt-1">Matched in {{ craft.matched_in|join:"; " }}</p>
         {% endif %}
