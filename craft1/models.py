@@ -198,6 +198,20 @@ class Color(models.Model):
         return self.name
 
 
+REGION_STEP = Decimal("0.1")
+
+
+def public_point(latitude, longitude, precision):
+    if latitude is None or longitude is None:
+        return None, None
+    latitude = Decimal(str(latitude))
+    longitude = Decimal(str(longitude))
+    if precision == "region":
+        latitude = latitude.quantize(REGION_STEP, rounding=ROUND_HALF_UP)
+        longitude = longitude.quantize(REGION_STEP, rounding=ROUND_HALF_UP)
+    return latitude, longitude
+
+
 class VisibleToQuerySet(models.QuerySet):
     """Shared by crafts and stories: both have `is_hidden` and an `author`."""
 
@@ -275,6 +289,8 @@ class Craft(models.Model):
         default=LocationPrecision.EXACT,
     )
     region_name = models.CharField(max_length=150, blank=True)
+    public_latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, editable=False)
+    public_longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, editable=False)
 
     size = models.CharField(max_length=100, blank=True)
     year_precision = models.CharField(max_length=10, choices=YearPrecision.choices, blank=True, default="")
@@ -314,6 +330,7 @@ class Craft(models.Model):
             # the map and visible_to() query on these all the time
             models.Index(fields=["latitude", "longitude"], name="craft_location_idx"),
             models.Index(fields=["is_hidden"], name="craft_is_hidden_idx"),
+            models.Index(fields=["public_latitude", "public_longitude"], name="craft_public_location_idx"),
             GinIndex(fields=["search_vector"], name="craft_search_vector_idx"),
         ]
         constraints = [
@@ -338,18 +355,22 @@ class Craft(models.Model):
     def get_absolute_url(self):
         return reverse("craft_detail", args=[self.pk])
 
+    def save(self, *args, **kwargs):
+        self.public_latitude, self.public_longitude = public_point(
+            self.latitude, self.longitude, self.location_precision
+        )
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None:
+            kwargs["update_fields"] = {*update_fields, "public_latitude", "public_longitude"}
+        super().save(*args, **kwargs)
+
     def public_location(self):
         """
         The location that may be shown to visitors (NFR-06). With region precision
         the coordinates are rounded to 1 decimal (about 10 km), so the exact spot
         never leaves the server. Templates and JSON use this, never latitude/longitude.
         """
-        latitude = self.latitude
-        longitude = self.longitude
-        if self.location_precision == self.LocationPrecision.REGION:
-            step = Decimal("0.1")
-            latitude = latitude.quantize(step, rounding=ROUND_HALF_UP)
-            longitude = longitude.quantize(step, rounding=ROUND_HALF_UP)
+        latitude, longitude = public_point(self.latitude, self.longitude, self.location_precision)
         return {
             "latitude": float(latitude),
             "longitude": float(longitude),

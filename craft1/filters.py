@@ -27,6 +27,7 @@ class CraftFilterForm(forms.Form):
     color = forms.ModelChoiceField(
         queryset=Color.objects.none(), required=False, label="Colour", empty_label="All colours"
     )
+    bbox = forms.CharField(required=False, max_length=100, widget=forms.HiddenInput, label="Map area")
 
     def __init__(self, *args, crafts, **kwargs):
         super().__init__(*args, **kwargs)
@@ -40,10 +41,28 @@ class CraftFilterForm(forms.Form):
         self.fields["material"].queryset = Material.objects.filter(Q(pk__in=used) | Q(pk__in=groups)).grouped()
         self.fields["color"].queryset = Color.objects.filter(crafts__in=crafts).distinct()
         for field in self.fields.values():
+            if isinstance(field.widget, forms.HiddenInput):
+                continue
             css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
             field.widget.attrs["class"] = css
             if isinstance(field.widget, forms.Select):
                 field.widget.attrs["data-searchable"] = "true"
+
+    def clean_bbox(self):
+        text = self.cleaned_data.get("bbox", "").strip()
+        if not text:
+            return None
+        try:
+            south, west, north, east = (float(part) for part in text.split(","))
+        except ValueError:
+            raise forms.ValidationError("The map area must be four numbers: south, west, north, east.")
+        if not (-90 <= south <= north <= 90 and -180 <= west <= 180 and -180 <= east <= 180):
+            raise forms.ValidationError("The map area is outside the map.")
+        return south, west, north, east
+
+    @property
+    def area(self):
+        return self.is_bound and self.is_valid() and self.cleaned_data.get("bbox")
 
     @property
     def active(self):
@@ -69,4 +88,13 @@ def filter_crafts(crafts, form):
         crafts = crafts.with_material(data["material"])
     if data.get("color"):
         crafts = crafts.filter(colors=data["color"])
+    if data.get("bbox"):
+        crafts = crafts.filter(in_area(*data["bbox"]))
     return crafts
+
+
+def in_area(south, west, north, east):
+    rows = Q(public_latitude__gte=south, public_latitude__lte=north)
+    if west <= east:
+        return rows & Q(public_longitude__gte=west, public_longitude__lte=east)
+    return rows & (Q(public_longitude__gte=west) | Q(public_longitude__lte=east))

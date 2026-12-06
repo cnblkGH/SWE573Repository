@@ -39,6 +39,10 @@ def filtered_crafts(request):
     return form, filter_crafts(visible, form)
 
 
+def without_area(request):
+    return querystring_without_page(request, "page", "bbox")
+
+
 def querystring_without_page(request, *names):
     params = request.GET.copy()
     for name in names or ("page",):
@@ -66,6 +70,7 @@ def home(request):
     )
     return render(request, "craft1/home.html", {
         "form": form,
+        "without_area": without_area(request),
         "querystring": querystring_without_page(request),
         "totals": totals,
         "intro_cookie": INTRO_COOKIE,
@@ -81,6 +86,7 @@ def craft_list(request):
     people = search_people(request.user, query) if query else None
     context = {
         "form": form,
+        "without_area": without_area(request),
         "query": query,
         "tab": tab,
         "querystring": querystring_without_page(request),
