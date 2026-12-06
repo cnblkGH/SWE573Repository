@@ -29,6 +29,7 @@ from . import activity
 from .feed import PAGE_SIZE, feed_rows, load_items
 from .models import Appreciation, Collection, CollectionItem, Comment, Craft, CraftFollow, CraftPart, CraftStory, Follow, Material, Technique, Tool
 from .people import search_people
+from .related import related_crafts
 from .search import SEARCH_PREFETCH, matched_in
 
 
@@ -196,6 +197,7 @@ def craft_page(request, pk, comment_form=None, status=200):
         **save_context(request, craft),
         "craft_follower_count": craft.follows.count(),
         "appreciation_count": craft.appreciations.count(),
+        "related": related_crafts(craft, request.user),
         "appreciated": request.user.is_authenticated and not is_owner and craft.appreciations.filter(user=request.user).exists(),
         "follows_craft": request.user.is_authenticated and not is_owner and craft.follows.filter(user=request.user).exists(),
         "comment_form": comment_form or CommentForm(),

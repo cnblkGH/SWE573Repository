@@ -1354,3 +1354,33 @@ After the fix:
 - [ ] A private collection gives 404 to everyone but its owner
 - [ ] Only the owner can change a collection
 - [ ] Public collections show on the profile; hidden crafts only for those who may see them
+
+## Entry 36: related crafts (#54)
+
+- **Issue / branch:** #54 / `54-related-crafts`
+- **How the AI was used:** first how to rank related crafts by what they share and keep it to one database query, and how hidden crafts are kept out; then snippets while building (the scoring query, the labels, the section on the craft page, the tests).
+- **AI output:** [ai-log/36-related-crafts-explanation.md](ai-log/36-related-crafts-explanation.md)
+
+### Key points from the explanations
+
+- A craft is related when it shares at least one technique, tool or material. The score is 10 points per shared technique, 3 per shared tool and 2 per shared material, plus 1 for the same country, so the same technique in another place comes first.
+- The scores are counted in the database in one query, ordered and cut to six; ties go by name.
+- Each related craft says what it shares ("Same technique: backstrap weaving", "Tools: backstrap loom, pick", "Also from Peru").
+- Hidden crafts are never shown as related, except to their own contributor; staff don't see them here either.
+- Nothing is shown when no craft shares anything.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/related.py` | New: `related_crafts()` and the labels. |
+| `craft1/views.py` | The related crafts on the craft page. |
+| `craft_detail.html`, `_craft_card.html` | The "Related crafts" section; what they share on the cards. |
+| `craft1/test_related.py` | New, 7 tests. |
+
+### Checked by
+
+- [ ] `python manage.py test`: all tests pass
+- [ ] The huipil shows the Chinchero textile (both backstrap weaving on a backstrap loom) before crafts that only share a material
+- [ ] Hidden crafts are never shown as related to other users
+- [ ] At most six, each once; nothing shown when there are no matches
