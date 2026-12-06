@@ -42,9 +42,13 @@
     <div class="map-toolbar px-3 py-2">
         {% url 'home' as home_url %}
         {% include "craft1/_filters.html" with action=home_url %}
-        <div class="mt-2 d-flex align-items-center gap-2">
-            {% include "craft1/_view_switch.html" with current="map" %}
-            <button type="button" class="btn btn-sm btn-link" id="intro-show"{% if not intro_hidden %} hidden{% endif %}>What is this site?</button>
+        <div class="mt-2 map-toolbar-row">
+            <div class="d-flex align-items-center gap-2">
+                {% include "craft1/_view_switch.html" with current="map" %}
+                <button type="button" class="btn btn-sm btn-link" id="intro-show"{% if not intro_hidden %} hidden{% endif %}>What is this site?</button>
+            </div>
+            <button type="button" id="search-area" class="btn btn-primary btn-sm" hidden>Search this area</button>
+            <div></div>
         </div>
     </div>
     <div class="map-wrapper flex-grow-1 d-flex flex-column">
@@ -100,7 +104,35 @@
             return box;
         }
 
-        const map = L.map(mapElement).setView([20, 0], 2);
+        const map = L.map(mapElement);
+        const params = new URLSearchParams(window.location.search);
+        const area = (params.get("bbox") || "").split(",").map(Number);
+        if (area.length === 4 && area.every((value) => !Number.isNaN(value))) {
+            const [south, west, north, east] = area;
+            map.fitBounds([[south, west], [north, west <= east ? east : east + 360]]);
+        } else {
+            map.setView([20, 0], 2);
+        }
+
+        const searchArea = document.getElementById("search-area");
+        const wrap = (longitude) => ((((longitude + 180) % 360) + 360) % 360) - 180;
+        const round = (value) => Math.round(value * 10000) / 10000;
+        map.on("dragend zoomend", () => {
+            searchArea.hidden = false;
+        });
+        searchArea.addEventListener("click", () => {
+            const bounds = map.getBounds();
+            const next = new URLSearchParams(window.location.search);
+            next.delete("page");
+            if (bounds.getEast() - bounds.getWest() >= 360) {
+                next.delete("bbox");
+            } else {
+                const south = Math.max(-90, bounds.getSouth());
+                const north = Math.min(90, bounds.getNorth());
+                next.set("bbox", [south, wrap(bounds.getWest()), north, wrap(bounds.getEast())].map(round).join(","));
+            }
+            window.location.search = next.toString();
+        });
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             attribution: "&copy; OpenStreetMap contributors",
         }).addTo(map);

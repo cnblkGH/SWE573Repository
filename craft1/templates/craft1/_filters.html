@@ -2,7 +2,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.bootstrap5.min.css"
       integrity="sha384-qNqaCnsmyTrYVwmqv4/4PcwMK8ZFAQnYPpVjWor+6cX6rKsPhebzu8vO2J3s+VZg" crossorigin="anonymous">
 <form method="get" action="{{ action }}" class="filter-row row g-2 align-items-end">
-    {% for field in form %}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    {% for field in form.visible_fields %}
         <div class="col-6 col-md">
             <label for="{{ field.id_for_label }}" class="form-label small mb-1">{{ field.label }}</label>
             {{ field }}
@@ -15,6 +16,12 @@
         {% endif %}
     </div>
 </form>
+{% if form.area %}
+    <p class="small mt-2 mb-0 map-area-note" role="status">
+        Only crafts in the chosen map area.
+        <a href="?{{ without_area }}">Show all areas</a>
+    </p>
+{% endif %}
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"
         integrity="sha384-1mYKSrq1Nu5YJmWrIU9cvwWQlUyyukJJM9XMkAxY03nb/T69CK+Sn7rjFxVU3SSM" crossorigin="anonymous"></script>
 <script src="{% static 'craft1/searchable-select.js' %}"></script>

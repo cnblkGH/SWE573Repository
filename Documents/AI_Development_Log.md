@@ -1384,3 +1384,35 @@ After the fix:
 - [ ] The huipil shows the Chinchero textile (both backstrap weaving on a backstrap loom) before crafts that only share a material
 - [ ] Hidden crafts are never shown as related to other users
 - [ ] At most six, each once; nothing shown when there are no matches
+
+## Entry 37: search this map area (#55)
+
+- **Issue / branch:** #55 / `55-map-area-search`
+- **How the AI was used:** first how an area search could reveal where a region-only craft really is and how stored public coordinates prevent it, how the area travels between the map and the list, and what to do at the date line; then snippets while building (the fields and migration, the filter, the map script, the tests).
+- **AI output:** [ai-log/37-map-area-explanation.md](ai-log/37-map-area-explanation.md)
+
+### Key points from the explanations
+
+- Filtering on the exact coordinates would let someone shrink the box step by step around a region-only craft until they find its real place. So each craft stores its public point (the rounded one for region-only crafts, the same as on the map) and the area filter uses only that.
+- The public point is set every time a craft is saved; a migration fills it for existing crafts.
+- The area is a `bbox` parameter (south, west, north, east) in the shared filters, so the map data and the list use the same filter, and the Map/List switch and the other filters keep it. A broken area is ignored.
+- "Search this area" appears above the map, in the middle of the toolbar, after the map is moved or zoomed; the map opens on the chosen area, and the page says when an area is active, with a link to show all areas.
+- An area across the date line (west greater than east) is handled; a view wider than the whole world searches everywhere.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/models.py`, `craft1/migrations/0021_craft_public_location.py` | `public_latitude`, `public_longitude` set on save with `public_point()`; an index; existing crafts filled. |
+| `craft1/filters.py` | The `bbox` field, its checks and `in_area()`. |
+| `craft1/views.py`, `_filters.html` | The area kept as a hidden field; "Only crafts in the chosen map area" with "Show all areas". |
+| `home.html`, `style.css` | The "Search this area" button in the middle of the toolbar above the map, and opening the map on the area. |
+| `craft1/test_map_area.py` | New, 10 tests. |
+
+### Checked by
+
+- [ ] `python manage.py migrate`: the public points are filled for existing crafts
+- [ ] `python manage.py test`: all tests pass
+- [ ] Zooming to Mexico and pressing "Search this area" shows only crafts in the box, on the map and in the list
+- [ ] A box that contains a region-only craft's exact point but not its rounded point does not return it
+- [ ] Combined with the other filters, the map and the list agree
