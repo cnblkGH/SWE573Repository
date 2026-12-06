@@ -1039,3 +1039,40 @@ After the fix:
 - [ ] Choosing Weight disables the length units; the same kind twice, a negative number and a weight in cm are refused with a clear error
 - [ ] Editing shows the values as typed; removing one works
 - [ ] The kilim shows its length and width; the live site after the deploy too
+
+## Entry 27: year made with precision (#45)
+
+- **Issue / branch:** #45 / `45-year-made`
+- **How the AI was used:** first how to describe every kind of date with two years and a precision, where the rules go, how the form handles a century, and how to move the existing years; then snippets while building (the date helpers, the model fields and rules, the migration, the form and its script, the loader, the tests).
+- **AI output:** [ai-log/27-year-made-explanation.md](ai-log/27-year-made-explanation.md)
+
+### Key points from the explanations
+
+- A precision (exact, around, between, century, unknown, or not given) and two years cover every case. A century is stored as its first and last year, so all precisions stay comparable as years.
+- The rules live in `Craft.clean()`, shared by the form and the admin: unused years are cleared, each precision needs its years, no future years; detail errors and year errors are reported together. The database refuses a second year before the first.
+- The field is called "Date made", because a range or a century is more than a year.
+- The form has a "Century" number that becomes the two years, a script that shows only the fields the precision needs, and one error message for a missing century instead of two.
+- A migration copies every `year_made` into "exact" and removes the old field; the sample data and loader use the new fields.
+
+### What was implemented
+
+| File | What |
+| --- | --- |
+| `craft1/dates.py` | New: `century_years()`, `century_of()`, `ordinal()`, `describe()`, `normalize()`, `problems()`. |
+| `craft1/models.py`, `craft1/migrations/0010_year_made_precision.py` | `year_precision`, `year_from`, `year_to` instead of `year_made`; `date_made`; the year rules in `clean()`; the `craft_year_range` constraint; the existing years copied as "exact". |
+| `craft1/forms.py` | The year fields, the "Century" field and its cleaning, labels and help texts; the future-year check moved to the model. |
+| `craft1/templates/craft1/craft_form.html` | The year fields and the script that shows the ones the precision needs. |
+| `craft1/templates/craft1/craft_detail.html` | "Date made" from `date_made`. |
+| `craft1/admin.py` | The three year fields in the craft admin. |
+| `craft1/search.py` | The year made in the search text. |
+| `craft1/sample.py`, the command, `craft1/sample_data/crafts.json` | The new fields checked, loaded and updated; the Inuit carving (1989) and the Chinchero textile (2021) as exact years. |
+| `craft1/test_year_made.py` | New, 10 tests. |
+| `craft1/test_craft_form.py` | The form test data and the future-year test use the new fields. |
+
+### Checked by
+
+- [ ] `python manage.py migrate`: the existing years become exact years; the Inuit carving shows 1989
+- [ ] `python manage.py test`: all tests pass
+- [ ] In the form, "Date made": choosing each precision shows only its fields; "around 1950", "1920 to 1940" and "19th century" save and show as "c. 1950", "1920–1940" and "19th century"
+- [ ] A second year before the first, a future year and a missing century are refused with a clear message
+- [ ] Editing a craft from the 19th century shows 19 under "Century"

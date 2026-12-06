@@ -55,7 +55,10 @@ class CraftFormTestBase(CraftTestBase):
             "category": self.category.pk,
             "country": "TR",
             "size": "",
-            "year_made": "",
+            "year_precision": "",
+            "year_from": "",
+            "year_to": "",
+            "century": "",
             "latitude": "40.429100",
             "longitude": "29.721000",
             "location_precision": "exact",
@@ -210,8 +213,8 @@ class AddCraftTests(CraftFormTestBase):
 
     def test_year_made_in_the_future_is_refused(self):
         next_year = timezone.now().year + 1
-        response = self.client.post(self.url, self.form_data(year_made=str(next_year)))
-        self.assertTrue(response.context["form"].errors.get("year_made"))
+        response = self.client.post(self.url, self.form_data(year_precision="exact", year_from=str(next_year)))
+        self.assertTrue(response.context["form"].errors.get("year_from"))
 
     def test_pending_categories_are_not_offered(self):
         pending = Category.objects.create(name="Gourd carving", status=Category.Status.PENDING)

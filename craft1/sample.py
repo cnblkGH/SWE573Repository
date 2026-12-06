@@ -15,6 +15,8 @@ from moderation.models import Report
 
 from .forms import get_or_create_materials, resize_photo
 from .models import Category, Color, Craft, CraftPart, CraftStory, Material, Measurement, Photo, Source
+from .dates import normalize as normalize_years
+from .dates import problems as year_problems
 from .units import to_base, units_for
 
 SAMPLE_DIR = Path(__file__).resolve().parent / "sample_data"
@@ -119,9 +121,16 @@ def check_craft(label, item, contributors, photo_dir, with_photos, problems):
     unknown_colors = set(item.get("colors", [])) - set(Color.objects.values_list("name", flat=True))
     if unknown_colors:
         problems.append(f'{label}: unknown colours: {", ".join(sorted(unknown_colors))}.')
-    year = item.get("year_made")
-    if year is not None and (not isinstance(year, int) or not 0 < year <= timezone.now().year):
-        problems.append(f'{label}: "year_made" must be a past year.')
+    precision = item.get("year_precision", "")
+    if precision not in Craft.YearPrecision.values:
+        problems.append(f'{label}: "year_precision" "{precision}" is unknown.')
+    else:
+        years = [item.get("year_from"), item.get("year_to")]
+        if any(year is not None and (not isinstance(year, int) or isinstance(year, bool) or year < 1) for year in years):
+            problems.append(f'{label}: "year_from" and "year_to" must be whole years.')
+        else:
+            for message in year_problems(precision, *normalize_years(precision, *years), timezone.now().year).values():
+                problems.append(f"{label}: {message}")
     kinds = []
     for measurement in item.get("measurements", []):
         kind = measurement.get("kind")
@@ -216,7 +225,9 @@ def add_craft(item, users, photo_dir, with_photos, counts, saved_files):
         location_precision=item.get("precision", "exact"),
         region_name=item.get("region_name", ""),
         size=item.get("size", ""),
-        year_made=item.get("year_made"),
+        year_precision=item.get("year_precision", ""),
+        year_from=item.get("year_from"),
+        year_to=item.get("year_to"),
         attributes=item.get("attributes", {}),
         author=author,
     )
@@ -324,6 +335,9 @@ def update_craft(craft, item, old_materials):
         ("technique", item.get("technique", "")),
         ("tools", item.get("tools", "")),
         ("size", item.get("size", "")),
+        ("year_precision", item.get("year_precision", "")),
+        ("year_from", item.get("year_from")),
+        ("year_to", item.get("year_to")),
         ("attributes", item.get("attributes", {})),
     ]:
         if getattr(craft, field) != value:

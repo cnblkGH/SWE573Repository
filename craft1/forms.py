@@ -10,6 +10,7 @@ from django.utils import timezone
 from PIL import Image, ImageOps
 
 from .models import Category, Craft, CraftPart, CraftStory, Material, Measurement, Photo, Source, unit_error
+from .dates import century_of, century_years
 from .units import LENGTH_UNITS, WEIGHT_UNITS, to_base, units_for
 
 MAX_PHOTO_SIZE = 5 * 1024 * 1024
@@ -63,7 +64,9 @@ class CraftForm(forms.ModelForm):
             "category",
             "country",
             "size",
-            "year_made",
+            "year_precision",
+            "year_from",
+            "year_to",
             "latitude",
             "longitude",
             "location_precision",
@@ -73,7 +76,9 @@ class CraftForm(forms.ModelForm):
             "maker_name": "Maker (optional)",
             "how_made": "How it was made",
             "culture": "Culture / community",
-            "year_made": "Year made (approximate)",
+            "year_precision": "Date made",
+            "year_from": "Year",
+            "year_to": "To year",
             "size": "Size notes",
             "latitude": "Location",
             "longitude": "Location",
@@ -87,6 +92,9 @@ class CraftForm(forms.ModelForm):
             "tools": 'Comma separated, e.g. "hand loom, wooden comb".',
             "size": 'Anything the measurements don\'t cover, e.g. "measured with the doors open".',
             "region_name": 'Needed for "region or city only", e.g. "Oaxaca, Mexico".',
+            "year_precision": "How exactly the date is known.",
+            "year_from": 'For "exact" and "around", or the first year for "between".',
+            "year_to": 'Only for "between".',
         }
         widgets = {
             "description": forms.Textarea(attrs={"rows": 4}),
@@ -111,11 +119,19 @@ class CraftForm(forms.ModelForm):
         max_length=Category._meta.get_field("name").max_length,
         help_text='If none of the categories fits. The craft shows under "Other" until an admin approves it.',
     )
+    century = forms.IntegerField(
+        label="Century",
+        required=False,
+        min_value=1,
+        help_text="For example 19 for the 1800s.",
+    )
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
         self.new_category_name = None
+        if self.instance.year_precision == Craft.YearPrecision.CENTURY and self.instance.year_from:
+            self.initial["century"] = century_of(self.instance.year_from)
         approved = Q(status=Category.Status.APPROVED)
         if self.instance.category_id:
             approved |= Q(pk=self.instance.category_id)
@@ -126,17 +142,30 @@ class CraftForm(forms.ModelForm):
         self.fields["latitude"].required = False
         self.fields["longitude"].required = False
 
+    def apply_century(self, cleaned_data):
+        if cleaned_data.get("year_precision") != Craft.YearPrecision.CENTURY:
+            return
+        century = cleaned_data.get("century")
+        if century is None:
+            if "century" not in self.errors:
+                self.add_error("century", "Give the century.")
+            return
+        if century > century_of(timezone.now().year):
+            self.add_error("century", "The date made can't be in the future.")
+            return
+        cleaned_data["year_from"], cleaned_data["year_to"] = century_years(century)
+
+    def _post_clean(self):
+        super()._post_clean()
+        if "century" in self.errors and "year_from" in self.errors:
+            del self.errors["year_from"]
+
     def clean_new_materials(self):
         return parse_material_names(self.cleaned_data.get("new_materials", ""))
 
-    def clean_year_made(self):
-        year = self.cleaned_data.get("year_made")
-        if year is not None and year > timezone.now().year:
-            raise forms.ValidationError("The year made can't be in the future.")
-        return year
-
     def clean(self):
         cleaned_data = super().clean()
+        self.apply_century(cleaned_data)
         self.clean_category_choice(cleaned_data)
         if "materials" not in self.errors and "new_materials" not in self.errors:
             if not cleaned_data.get("materials") and not cleaned_data.get("new_materials"):
