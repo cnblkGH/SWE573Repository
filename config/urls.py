@@ -9,6 +9,7 @@ from filestore.views import serve_stored_file
 admin.site.site_header = "Indigenous Crafts Showcase Administration"
 admin.site.site_title = "Indigenous Crafts Showcase Admin"
 admin.site.index_title = "Crafts, moderation and users"
+admin.site.index_template = "admin/craft_index.html"
 
 urlpatterns = [
     path('admin/', admin.site.urls),
