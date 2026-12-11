@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Indigenous Crafts Showcase
-  version: "1.3.0"
+  version: "1.4.0"
   description: |
     Every URL of the Indigenous Crafts Showcase (`main` at the final code submission, 6 December 2026).
 
@@ -28,15 +28,24 @@ info:
     (`POST /crafts/{pk}/save/`), appreciating and taking it back (`POST /crafts/{pk}/appreciate/`,
     `/unappreciate/`). Without that header they redirect as they do for the browser. With it, a POST can
     send the CSRF token in the `X-CSRFToken` header instead of the form field; over HTTPS it also needs a
-    `Referer` header from this site. Three usage scenarios with cURL commands and their responses are in
-    the usage scenarios document linked below.
+    `Referer` or `Origin` header from this site. Not logged in, they answer `403` with
+    `{"error": "Log in to do this."}` instead of the redirect to the login page. Three usage scenarios
+    with cURL commands and their responses are in the usage scenarios document linked below.
+
+    **Trying POST requests here.** "Try it out" works for GET and POST. POST requests change the live
+    data, as on the site. To try one: log in on the site in this same browser (or open the login page from
+    the link at the top), come back to this page, open for example `POST /crafts/{pk}/appreciate/`, press
+    "Try it out", enter a craft id and press "Execute". This page sends your session cookie, the CSRF
+    token in `X-CSRFToken` and `Accept: application/json` with every POST, so leave the
+    `csrfmiddlewaretoken` field empty. The four actions above answer in JSON; the other POST endpoints
+    answer as for a browser (a redirect, shown as the page it leads to). The "Authorize" button only
+    documents the session cookie: browsers don't let a page set it, so logging in on the site is what counts.
 
     **Deprecated endpoints.** None. No endpoint was removed after the MVP. Changed form fields of
     `POST /crafts/add/` and `/crafts/{pk}/edit/`: `technique` and `tools` became `technique_names` and
     `tool_names` (#46), `year_made` became `year_precision`, `year_from`, `year_to` and `century` (#45).
 
-    The status codes are described in `Documents/StatusCodes.md`. "Try it out" is enabled for GET
-    requests only.
+    The status codes are described in `Documents/StatusCodes.md`.
 externalDocs:
   description: "API usage scenarios: three cURL walkthroughs with their JSON responses"
   url: https://github.com/cnblkGH/SWE573Repository/blob/main/deliverables/API.md
@@ -220,7 +229,9 @@ components:
       description: An HTML page.
     CsrfToken:
       type: string
-      description: The value of the csrftoken cookie.
+      description: >-
+        The value of the csrftoken cookie. Not needed in the form when the same value is sent in the
+        X-CSRFToken header; Swagger UI's "Try it out" sends that header for you.
     Location:
       type: object
       description: The public location (NFR-06). For region-only crafts the point is rounded to 1 decimal (about 10 km) and the exact point never leaves the server.
@@ -263,7 +274,7 @@ components:
           $ref: "#/components/schemas/Location"
     ReportForm:
       type: object
-      required: [csrfmiddlewaretoken, reason]
+      required: [reason]
       properties:
         csrfmiddlewaretoken:
           $ref: "#/components/schemas/CsrfToken"
@@ -288,11 +299,20 @@ components:
         application/x-www-form-urlencoded:
           schema:
             type: object
-            required: [csrfmiddlewaretoken]
             properties:
               csrfmiddlewaretoken:
                 $ref: "#/components/schemas/CsrfToken"
   responses:
+    NotLoggedInJson:
+      description: With `Accept application/json` and not logged in. Nothing is changed (a browser is redirected to the login page instead).
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+                example: Log in to do this.
     Page:
       description: The page.
       content:
@@ -482,7 +502,7 @@ paths:
           multipart/form-data:
             schema:
               type: object
-              required: [csrfmiddlewaretoken, name, description, how_made, culture, country, latitude, longitude, location_precision, photos-TOTAL_FORMS, photos-INITIAL_FORMS, photos-0-image, photos-0-alt_text]
+              required: [name, description, how_made, culture, country, latitude, longitude, location_precision, photos-TOTAL_FORMS, photos-INITIAL_FORMS, photos-0-image, photos-0-alt_text]
               properties:
                 csrfmiddlewaretoken:
                   $ref: "#/components/schemas/CsrfToken"
@@ -749,7 +769,6 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [csrfmiddlewaretoken]
               properties:
                 csrfmiddlewaretoken:
                   $ref: "#/components/schemas/CsrfToken"
@@ -809,7 +828,7 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [csrfmiddlewaretoken, text]
+              required: [text]
               properties:
                 csrfmiddlewaretoken:
                   $ref: "#/components/schemas/CsrfToken"
@@ -864,7 +883,6 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [csrfmiddlewaretoken]
               properties:
                 csrfmiddlewaretoken:
                   $ref: "#/components/schemas/CsrfToken"
@@ -1003,7 +1021,7 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [csrfmiddlewaretoken, username, email, password1, password2]
+              required: [username, email, password1, password2]
               properties:
                 csrfmiddlewaretoken:
                   $ref: "#/components/schemas/CsrfToken"
@@ -1052,7 +1070,7 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [csrfmiddlewaretoken, username, password]
+              required: [username, password]
               properties:
                 csrfmiddlewaretoken:
                   $ref: "#/components/schemas/CsrfToken"
@@ -1080,7 +1098,6 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [csrfmiddlewaretoken]
               properties:
                 csrfmiddlewaretoken:
                   $ref: "#/components/schemas/CsrfToken"
@@ -1118,7 +1135,7 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [csrfmiddlewaretoken, password]
+              required: [password]
               properties:
                 csrfmiddlewaretoken:
                   $ref: "#/components/schemas/CsrfToken"
@@ -1152,7 +1169,7 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [csrfmiddlewaretoken, text]
+              required: [text]
               properties:
                 csrfmiddlewaretoken:
                   $ref: "#/components/schemas/CsrfToken"
@@ -1342,6 +1359,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiErrors"
+        "403":
+          $ref: "#/components/responses/NotLoggedInJson"
         "404":
           $ref: "#/components/responses/NotFound"
         "405":
@@ -1475,7 +1494,7 @@ paths:
         "302":
           description: Redirect to `/crafts/{pk}/#appreciate` (browser).
         "403":
-          description: With `Accept application/json`. Your own craft.
+          description: With `Accept application/json`. Your own craft (`You can't appreciate your own craft.`), or not logged in (`Log in to do this.`).
           content:
             application/json:
               schema:
@@ -1507,6 +1526,8 @@ paths:
                 $ref: "#/components/schemas/Appreciation"
         "302":
           description: Redirect to `/crafts/{pk}/#appreciate`.
+        "403":
+          $ref: "#/components/responses/NotLoggedInJson"
         "404":
           $ref: "#/components/responses/NotFound"
   /crafts/{pk}/save/:
@@ -1600,6 +1621,8 @@ paths:
               example:
                 errors:
                   __all__: ["Choose a collection or type a name for a new one."]
+        "403":
+          $ref: "#/components/responses/NotLoggedInJson"
         "404":
           $ref: "#/components/responses/NotFound"
   /collections/{pk}/:
@@ -1632,7 +1655,7 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [csrfmiddlewaretoken, name]
+              required: [name]
               properties:
                 csrfmiddlewaretoken:
                   $ref: "#/components/schemas/CsrfToken"
