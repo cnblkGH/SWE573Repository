@@ -8,7 +8,7 @@ Indigenous Crafts Showcase, v0.9 pre-release (`main`, 6 December 2026).
 | --- | --- |
 | Swagger UI (live) | <https://indigenous-crafts-uhi6.onrender.com/api/docs/> |
 | OpenAPI file (live) | <https://indigenous-crafts-uhi6.onrender.com/api/openapi.yaml> |
-| OpenAPI file (repository) | [openapi.yaml](openapi.yaml), version 1.3.0 |
+| OpenAPI file (repository) | [openapi.yaml](openapi.yaml), version 1.4.0 |
 
 The documentation covers all 37 URLs of the final release, with their methods, parameters, form fields, status codes and examples; a test (`config/test_api_docs.py`) fails if a URL of the site is missing from it or a documented path doesn't exist. It is consistent with the final [SRS](SRS.md): every requirement that has an endpoint (FR-01 to FR-49) is reachable through the documented paths.
 
@@ -23,7 +23,18 @@ The site is server-rendered (TD-02): most endpoints return HTML pages. The map d
 | `POST /crafts/{pk}/appreciate/` | Appreciate a craft | #51 (FR-19) |
 | `POST /crafts/{pk}/unappreciate/` | Take the appreciation back | #51 (FR-19) |
 
-Without the header they behave as in the browser (a redirect back to the craft page). The three scenarios below use these endpoints.
+Without the header they behave as in the browser (a redirect back to the craft page). Not logged in, they answer `403` with `{"error": "Log in to do this."}` and change nothing. The three scenarios below use these endpoints.
+
+### Trying them in Swagger UI
+
+"Try it out" works for GET and POST, so the scenarios can also be run from the documentation page, without a terminal:
+
+1. Log in on the site at <https://indigenous-crafts-uhi6.onrender.com/accounts/login/>, in the same browser.
+2. Open <https://indigenous-crafts-uhi6.onrender.com/api/docs/> and expand, for example, `POST /crafts/{pk}/appreciate/` (under People).
+3. Press **Try it out**, enter `5` in `pk` (the Kente cloth), leave `csrfmiddlewaretoken` empty and press **Execute**.
+4. The **Server response** shows `200` and the JSON answer. The page sends your session cookie, the CSRF token (`X-CSRFToken`) and `Accept: application/json` for you.
+
+Without logging in, step 3 answers `403` with `{"error": "Log in to do this."}`. POST requests change the live data, as on the site. The **Authorize** button doesn't log you in: browsers don't let a page set the session cookie, so logging in on the site is what counts. The other POST endpoints (adding a craft, reporting, following) can be executed too, but answer as for a browser: the page a redirect leads to, as HTML.
 
 ## 2. Before the scenarios: what you need
 

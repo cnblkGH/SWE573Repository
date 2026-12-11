@@ -13,7 +13,7 @@ staticfiles/
 
 # Secrets and local settings
 .env
-
+cookies.txt
 # Editors and OS
 .vscode/
 .idea/
@@ -22,3 +22,4 @@ Thumbs.db
 
 .coverage
 htmlcov/
+

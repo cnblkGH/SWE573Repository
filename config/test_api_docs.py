@@ -58,6 +58,16 @@ class ApiDocsPageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "swagger-ui-bundle.js")
         self.assertContains(response, 'integrity="sha256-', count=2)
+
+    def test_try_it_out_allows_post_with_the_csrf_token(self):
+        response = self.client.get("/api/docs/")
+        self.assertContains(response, 'supportedSubmitMethods: ["get", "head", "post"]')
+        self.assertContains(response, 'request.headers["X-CSRFToken"] = csrfToken();')
+        self.assertContains(response, 'request.headers["Accept"] = "application/json";')
+
+    def test_the_docs_page_sets_the_csrf_cookie(self):
+        response = self.client.get("/api/docs/")
+        self.assertIn("csrftoken", response.cookies)
         self.assertContains(response, "/api/openapi.yaml")
 
     def test_yaml_file_is_served(self):

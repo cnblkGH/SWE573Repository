@@ -1,3 +1,5 @@
+from functools import wraps
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
@@ -51,6 +53,18 @@ def person_json(user):
 
 def errors_json(form):
     return api_response({"errors": {field: list(errors) for field, errors in form.errors.items()}}, status=400)
+
+
+def login_required_or_json(view):
+    page_view = login_required(view)
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated and wants_json(request):
+            return api_response({"error": "Log in to do this."}, status=403)
+        return page_view(request, *args, **kwargs)
+
+    return wrapper
 
 
 def appreciation_json(request, craft):
@@ -249,7 +263,7 @@ def save_context(request, craft, form=None):
     }
 
 
-@login_required
+@login_required_or_json
 @require_POST
 def save_to_collection(request, pk):
     craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
@@ -380,7 +394,7 @@ def craft_follow(request, pk):
     return redirect(craft)
 
 
-@login_required
+@login_required_or_json
 @require_POST
 def appreciate(request, pk):
     craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
@@ -397,7 +411,7 @@ def appreciate(request, pk):
     return redirect(f"{craft.get_absolute_url()}#appreciate")
 
 
-@login_required
+@login_required_or_json
 @require_POST
 def unappreciate(request, pk):
     craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
@@ -417,7 +431,7 @@ def craft_unfollow(request, pk):
     return redirect(craft)
 
 
-@login_required
+@login_required_or_json
 @require_POST
 def comment_add(request, pk):
     craft = get_object_or_404(Craft.objects.visible_to(request.user), pk=pk)
