@@ -8,9 +8,9 @@ Contents: 1 Summary, 2 Test plan, 3 Automated test results, 4 Manual checks, 5 D
 
 | Kind | What | Result |
 | --- | --- | --- |
-| Automated tests | 616 Django tests (unit and integration), run against PostgreSQL | All pass; verbose output in [test-results/unit-tests.txt](test-results/unit-tests.txt) |
-| Coverage | Line and branch coverage of the project's own code | **96%** (3,076 statements, 802 branches); [test-results/coverage.txt](test-results/coverage.txt) |
-| Manual checks | The deployed site, the Docker setup, keyboard and axe checks, the parts that need a browser (map, popovers, typing in lists) | Section 4; M10 to M20 are to be confirmed before the final presentation |
+| Automated tests | 634 Django tests (unit and integration), run against PostgreSQL | All pass; verbose output in [test-results/unit-tests.txt](test-results/unit-tests.txt) |
+| Coverage | Line and branch coverage of the project's own code | **93%** (3,287 statements, 928 branches); [test-results/coverage.txt](test-results/coverage.txt) |
+| Manual checks | The deployed site, the Docker setup, keyboard and axe checks, the parts that need a browser (map, popovers, typing in lists) | Section 4 |
 
 Every requirement is covered by automated tests, most of them by the tests of the issue that built it; the requirement-to-test mapping is in [RequirementStatus.md](RequirementStatus.md).
 
@@ -58,7 +58,7 @@ A defect found while building or checking an issue is fixed on the same branch, 
 
 ## 3. Automated test results
 
-Run on `main` at the final code submission (6 December 2026) with `coverage run manage.py test -v 2` (Windows 11, Python 3.13, PostgreSQL 17 in Docker): `Ran 616 tests in 1459.754s`, `OK`.
+Run on the final `main` (11 December 2026, after #58) with `coverage run manage.py test -v 2` (Windows 11, Python 3.13, PostgreSQL 17 in Docker): `Ran 634 tests in 1420.771s`, `OK`. The run at the code submission (6 December 2026) had 616 tests, all passing, with 96% coverage; #58, added after the code freeze with the instructor's permission, brought 18 more tests.
 
 | Test file | Tests | What it covers | Issues |
 | --- | --- | --- | --- |
@@ -95,11 +95,12 @@ Run on `main` at the final code submission (6 December 2026) with `coverage run 
 | `filestore/tests.py` | 17 | Database storage, serving stored photos, photos through the form with the database storage | #30 |
 | `config/tests.py` | 9 | Error pages with `DEBUG=False`, CSRF page, debug pages | #35 |
 | `config/test_deploy.py` | 12 | Deployment settings, HTTPS redirect, HSTS, secure cookies, password rules | #32 |
-| `config/test_api_docs.py` | 7 | Every URL documented in `openapi.yaml`, the docs page and the YAML file | #34 |
+| `config/test_api_docs.py` | 10 | Every URL documented in `openapi.yaml`, the docs page and the YAML file; "Try it out" for POST with the CSRF token in the header | #34, #58 |
+| `craft1/test_json_api.py` | 15 | The JSON answers of commenting, saving to a collection and appreciating, their errors, 403 for visitors, the CSRF token in the header with the CSRF check on | #58 |
 | `config/test_admin_site.py` | 3 | The admin's site name on the login and start pages, the "View site" link | #37 |
-| **Total** | **616** | **All pass** | |
+| **Total** | **634** | **All pass** | |
 
-The output lists every test by name and result; it is in [test-results/unit-tests.txt](test-results/unit-tests.txt). The coverage report ([test-results/coverage.txt](test-results/coverage.txt)) shows, per file of the project's own code (without migrations and tests), the statements and branches run by the tests and the lines that were not; the total, 96%, is on its last line.
+The output lists every test by name and result; it is in [test-results/unit-tests.txt](test-results/unit-tests.txt). The coverage report ([test-results/coverage.txt](test-results/coverage.txt)) shows, per file of the project's own code (without migrations and tests), the statements and branches run by the tests and the lines that were not; the total, 93%, is on its last line. Coverage was 96% at the 6 December run; it is lower now because that run didn't yet include the final sample-data loader (`craft1/sample.py`: dates, comments, follows, appreciations, collections), about 80 of whose lines no unit test runs. That part is checked by loading the data (M14, M20). Everything #58 added is fully covered.
 
 The suite was also run with `DEBUG=False` after `collectstatic` (the deployed settings), and the photo tests with both `MEDIA_STORAGE` settings.
 
@@ -130,6 +131,7 @@ The final sample data (dates, longer stories, comments, follows, appreciations, 
 | M19 | Banning a user logs them out; their login shows the suspended page; a message reaches the admin; logging in as staff in the same browser closes the page; lifting the ban lets them in again | FR-47 | To be confirmed |
 | M20 | The deployed site after the final deploy: the sample data with its dates, stories and comments; `sample-zeynep` logs in | NFR-11 | Data passed on 6 December (the kilim shows its dates, stories, comments, 6 appreciations and 2 followers); the login of `sample-zeynep` to be confirmed after her password is set in the admin |
 | M21 | The three scenarios in [API.md](API.md), run with cURL against the deployed site: login gives `302`; the comment `201`, the collection `201` (and `200` with `"added": false` a second time), the appreciation `200`; an empty comment `400`; without `Accept: application/json` the same requests redirect as in the browser | FR-18, FR-19, FR-45 | To be confirmed after the deploy |
+| M22 | Swagger UI on the deployed site, logged in: `POST /crafts/{pk}/appreciate/` with Try it out answers `200` with the JSON; not logged in, `403` with `{"error": "Log in to do this."}` | #58 | Passed (11 December) |
 
 ## 5. Defects
 
@@ -150,6 +152,8 @@ Defects found during development, each fixed in its issue with a test:
 | D11 | #57 | After a banned login, logging in as staff in the same browser still showed the suspended page, and a message could be sent in the banned user's name | Manual check | A successful login forgets the banned account; logged-in users are sent home; a test for it |
 | D12 | After #57 | The full test run had 4 failures and 2 errors in older tests: a test category clashing with a starter one, the display-name tests expecting the old markup, a profile test using the craft's owner as the "other" user, and the ban tests reading the admin's column headers through an internal helper | Full test run before the final submission | The tests corrected; 616 pass |
 | D13 | Sample data | "A workshop in İznik" was given as the tile's maker; the kilim and the Bizen jar had no date made although their photo sources date them | Data review before the final presentation | Maker removed (and `--update` now updates the maker), dates added (20th and 16th century) |
+| D14 | #58 | Swagger prefilled the `csrfmiddlewaretoken` form field with `string`, which Django checks before the `X-CSRFToken` header, so every POST from Swagger got "This form has expired" | Trying it on the deployed site | The docs page removes that field before sending; a test checks it |
+| D15 | After #58 | Sample accounts renamed in the admin (without `sample-`) made the next deploy load all 23 sample crafts a second time | Duplicates seen on the live map | The live database was recreated; the `sample-` usernames must stay, since the loader recognises its accounts by them |
 
 ## 6. Verbose output
 

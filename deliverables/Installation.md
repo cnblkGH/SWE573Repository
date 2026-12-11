@@ -186,7 +186,7 @@ In the development setup (section 4), with the database running and the virtual 
 python manage.py test
 ```
 
-The tests create their own empty test database (`test_crafts`; the `crafts` user is allowed to), so your data isn't touched. Expected, after about 25 minutes on a laptop: `Ran 616 tests` and `OK`. If a previous run was interrupted, Django asks whether to delete the old test database: answer `yes`.
+The tests create their own empty test database (`test_crafts`; the `crafts` user is allowed to), so your data isn't touched. Expected, after about 25 minutes on a laptop: `Ran 634 tests` and `OK`. If a previous run was interrupted, Django asks whether to delete the old test database: answer `yes`.
 
 **Verbose output and coverage**, saved as the files in [test-results/](test-results/). In PowerShell, run them through `cmd` so the files are plain UTF-8 text; this runs the suite once and writes both files:
 

@@ -374,7 +374,7 @@ The final data model (every entity and what changed since milestone 1), the arch
 
 ## 8. HTTP status codes
 
-The site uses 200, 302, 400, 403 (including the CSRF page), 404, 405 and 500. When each one is returned and what the visitor sees is in [StatusCodes.md](../Documents/StatusCodes.md); every row there is covered by tests. The status codes of each endpoint are also in the API documentation ([openapi.yaml](openapi.yaml), shown at `/api/docs/`), with three usage scenarios in [API.md](API.md). Commenting, saving to a collection and appreciating also answer in JSON (201, 200, 400, 403) when asked with `Accept: application/json`. 401 and 429 are not used: the site redirects to the login page instead of 401, and has no rate limiting (section 13).
+The site uses 200, 302, 400, 403 (including the CSRF page), 404, 405 and 500. When each one is returned and what the visitor sees is in [StatusCodes.md](../Documents/StatusCodes.md); every row there is covered by tests. The status codes of each endpoint are also in the API documentation ([openapi.yaml](openapi.yaml), shown at `/api/docs/`), with three usage scenarios in [API.md](API.md). Commenting, saving to a collection and appreciating also answer in JSON (201, 200, 400, 403) when asked with `Accept: application/json`; to a client that isn't logged in they answer 403 with `{"error": "Log in to do this."}` instead of the redirect to the login page (#58). Swagger UI's "Try it out" runs GET and POST requests; a POST sends the CSRF token in the `X-CSRFToken` header. 401 and 429 are not used: the site redirects to the login page instead of 401, and has no rate limiting (section 13).
 
 ## 9. Traceability
 
@@ -448,7 +448,7 @@ From [elicitation_notes.md](../Documents/elicitation_notes.md) (site analysis an
 
 ## 10. Verification
 
-How the requirements were tested, and the results of the automated tests (with the verbose output and the coverage report) are in [TestPlan.md](TestPlan.md). In short: every issue from #15 on added Django tests for its acceptance criteria, run against PostgreSQL; the full suite also passes with `DEBUG=False`; the deployed site and the Docker setup were checked by hand. At the final code submission the suite has 616 tests, all passing, with 96% line and branch coverage of the project's own code; the verbose output and the coverage report in `test-results/` are from that run.
+How the requirements were tested, and the results of the automated tests (with the verbose output and the coverage report) are in [TestPlan.md](TestPlan.md). In short: every issue from #15 on added Django tests for its acceptance criteria, run against PostgreSQL; the full suite also passes with `DEBUG=False`; the deployed site and the Docker setup were checked by hand. At the final code submission (6 December) the suite had 616 tests with 96% line and branch coverage. The final run on `main` (11 December, after #58, which was added after the code freeze with the instructor's permission) has 634 tests, all passing, with 93% coverage; the verbose output and the coverage report in `test-results/` are from that run.
 
 ## 11. Sample data
 

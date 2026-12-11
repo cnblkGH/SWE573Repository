@@ -7,7 +7,7 @@ Indigenous Crafts Showcase, SWE573 Software Development Practice, final mileston
 | Deployed site | <https://indigenous-crafts-uhi6.onrender.com> (the first visit after a quiet period takes about a minute) |
 | API documentation | <https://indigenous-crafts-uhi6.onrender.com/api/docs/> (Swagger UI); usage scenarios in [API.md](API.md) |
 | Repository | <https://github.com/cnblkGH/SWE573Repository> |
-| Version | `main` at the final code submission, 6 December 2026 (after #57 and the final sample data) |
+| Version | `main` at the final code submission, 6 December 2026 (after #57 and the final sample data), plus #58 (POST requests from the API documentation), added after the code freeze with the instructor's permission |
 | Run it locally | `docker compose up --build`, then <http://localhost:8000> ([Installation.md](Installation.md)) |
 
 | Date | Milestone |

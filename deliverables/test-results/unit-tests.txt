@@ -1,5 +1,5 @@
 Creating test database for alias 'default' ('test_crafts')...
-Found 616 test(s).
+Found 634 test(s).
 Operations to perform:
   Synchronize unmigrated apps: crispy_bootstrap5, crispy_forms, django_countries, messages, postgres, staticfiles
   Apply all migrations: accounts, admin, auth, contenttypes, craft1, filestore, moderation, sessions
@@ -102,6 +102,9 @@ test_view_site_link_goes_to_the_home_page (config.test_admin_site.AdminSiteTests
 test_docs_page_loads_swagger_ui_with_integrity_hashes (config.test_api_docs.ApiDocsPageTests.test_docs_page_loads_swagger_ui_with_integrity_hashes) ... ok
 test_footer_links_to_the_docs (config.test_api_docs.ApiDocsPageTests.test_footer_links_to_the_docs) ... ok
 test_only_get_and_head (config.test_api_docs.ApiDocsPageTests.test_only_get_and_head) ... ok
+test_the_csrf_form_field_is_dropped_so_the_header_counts (config.test_api_docs.ApiDocsPageTests.test_the_csrf_form_field_is_dropped_so_the_header_counts) ... ok
+test_the_docs_page_sets_the_csrf_cookie (config.test_api_docs.ApiDocsPageTests.test_the_docs_page_sets_the_csrf_cookie) ... ok
+test_try_it_out_allows_post_with_the_csrf_token (config.test_api_docs.ApiDocsPageTests.test_try_it_out_allows_post_with_the_csrf_token) ... ok
 test_yaml_file_is_served (config.test_api_docs.ApiDocsPageTests.test_yaml_file_is_served) ... ok
 test_every_documented_path_exists (config.test_api_docs.OpenApiCoverageTests.test_every_documented_path_exists) ... ok
 test_every_url_of_the_site_is_documented (config.test_api_docs.OpenApiCoverageTests.test_every_url_of_the_site_is_documented) ... ok
@@ -358,6 +361,21 @@ test_new_visitor_sees_the_intro (craft1.test_home_intro.HomeIntroTests.test_new_
 test_no_counts_without_public_crafts (craft1.test_home_intro.HomeIntroTests.test_no_counts_without_public_crafts) ... ok
 test_other_cookie_values_show_the_intro (craft1.test_home_intro.HomeIntroTests.test_other_cookie_values_show_the_intro) ... ok
 test_visitor_is_asked_to_register (craft1.test_home_intro.HomeIntroTests.test_visitor_is_asked_to_register) ... ok
+test_appreciating_answers_with_the_state (craft1.test_json_api.AppreciateJsonTests.test_appreciating_answers_with_the_state) ... ok
+test_taking_it_back (craft1.test_json_api.AppreciateJsonTests.test_taking_it_back) ... ok
+test_your_own_craft_is_refused (craft1.test_json_api.AppreciateJsonTests.test_your_own_craft_is_refused) ... ok
+test_a_comment_answers_with_the_comment (craft1.test_json_api.CommentJsonTests.test_a_comment_answers_with_the_comment) ... ok
+test_an_empty_comment_answers_with_the_errors (craft1.test_json_api.CommentJsonTests.test_an_empty_comment_answers_with_the_errors) ... ok
+test_the_browser_still_gets_the_redirect (craft1.test_json_api.CommentJsonTests.test_the_browser_still_gets_the_redirect) ... ok
+test_a_wrong_token_is_refused (craft1.test_json_api.CsrfHeaderTests.test_a_wrong_token_is_refused) ... ok
+test_the_token_in_the_header_is_accepted (craft1.test_json_api.CsrfHeaderTests.test_the_token_in_the_header_is_accepted) ... ok
+test_without_the_token_the_request_is_refused (craft1.test_json_api.CsrfHeaderTests.test_without_the_token_the_request_is_refused) ... ok
+test_a_browser_is_still_sent_to_the_login_page (craft1.test_json_api.NotLoggedInJsonTests.test_a_browser_is_still_sent_to_the_login_page) ... ok
+test_every_json_action_answers_403_and_changes_nothing (craft1.test_json_api.NotLoggedInJsonTests.test_every_json_action_answers_403_and_changes_nothing) ... ok
+test_neither_a_collection_nor_a_name_answers_with_the_errors (craft1.test_json_api.SaveJsonTests.test_neither_a_collection_nor_a_name_answers_with_the_errors) ... ok
+test_saving_to_a_new_collection (craft1.test_json_api.SaveJsonTests.test_saving_to_a_new_collection) ... ok
+test_saving_twice_answers_not_added (craft1.test_json_api.SaveJsonTests.test_saving_twice_answers_not_added) ... ok
+test_the_same_name_reuses_the_collection_newest_first (craft1.test_json_api.SaveJsonTests.test_the_same_name_reuses_the_collection_newest_first) ... ok
 test_a_broken_area_is_ignored (craft1.test_map_area.MapAreaFilterTests.test_a_broken_area_is_ignored) ... ok
 test_an_area_across_the_date_line (craft1.test_map_area.MapAreaFilterTests.test_an_area_across_the_date_line) ... ok
 test_combined_with_other_filters_the_map_and_list_agree (craft1.test_map_area.MapAreaFilterTests.test_combined_with_other_filters_the_map_and_list_agree) ... ok
@@ -670,7 +688,7 @@ test_known_values (filestore.tests.MediaBackendTests.test_known_values) ... ok
 test_unknown_value_is_refused (filestore.tests.MediaBackendTests.test_unknown_value_is_refused) ... ok
 
 ----------------------------------------------------------------------
-Ran 616 tests in 1459.754s
+Ran 634 tests in 1420.771s
 
 OK
 Destroying test database for alias 'default' ('test_crafts')...

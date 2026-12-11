@@ -20,6 +20,7 @@ I worked on this project alone, as **cnblkGH**, from 28 September to 11 December
 | 6 Dec | #41 to #57 | Built, tested and merged the final milestone: sample data fixes, search across the whole page, typed filter lists, measurements, date made, techniques and tools with a glossary and material groups, profiles and People search, following and the feed, comments, following crafts, appreciations, activity, collections, related crafts, map-area search, the themed admin, banning users; visual touch-ups (brown buttons, the map in the site's colours) |
 | 6 Dec | – | Full test run (616 tests) and the fixes it called for, the API documentation brought up to date, the final sample data (dates, longer stories, comments, follows, collections, two demo accounts), JSON answers for three actions and the API usage scenarios, these documents. **Final code submission** |
 | 8 Dec | – | **Final presentation**: a 10-minute scenario on the deployed site |
+| 8 to 11 Dec | #58 | After the code freeze, with the instructor's permission: POST requests from the API documentation (Swagger "Try it out" with the CSRF token, JSON answer for visitors who aren't logged in), 18 more tests; a fix for Swagger's prefilled CSRF field; the live database recreated after renamed sample accounts duplicated the sample crafts; the final test run (634 tests) |
 | 11 Dec | – | **Final report submission** |
 
 ## What I built
@@ -31,7 +32,7 @@ I worked on this project alone, as **cnblkGH**, from 28 September to 11 December
 - **Moderation.** Report pages for crafts, stories and comments, and admin actions to hide, unhide, delete or dismiss, each closing every open report on the item; category review; merging duplicate materials, techniques and tools; material groups; banning users with messages to the moderators; the admin in the site's colours with a "Needs attention" box.
 - **Storage and deployment.** A storage class that keeps photos in PostgreSQL (TD-08), the Render Blueprint with HTTPS settings (TD-10), and a Docker image that runs the whole site with one command (TD-11).
 - **Sample data.** 23 crafts with 25 licensed photos and a loader that validates everything before loading, updates what is already loaded and removes only what it added; for the final presentation, dated history, personal stories, comments, follows, appreciations, collections and two demo accounts whose password stays out of the repository.
-- **Tests.** 616 automated tests (96% coverage), added issue by issue for each acceptance criterion, including query counts, data migrations, contrast checks, `DEBUG=False` runs and a check that every URL is in the API documentation.
+- **Tests.** 634 automated tests (93% coverage), added issue by issue for each acceptance criterion, including query counts, data migrations, contrast checks, `DEBUG=False` runs and a check that every URL is in the API documentation.
 - **Documents.** Everything in `Documents/` and `deliverables/`, the README, the photo credits and the AI log.
 
 ## A request through the system: region-only locations
@@ -117,5 +118,6 @@ Each issue from #13 on is one merge:
 | #52 Activity | `569a692` | #53 Collections | `c9889ba` |
 | #54 Related crafts | `065f96c` | #55 Map-area search | `02b8343` |
 | #56 Admin theme | `02f7b2e` | #57 Banning users | `8b52ce9` |
+| #58 POST from the API docs | `7d6c229` | | |
 
 #34 was committed directly to `main` (`755382b`), as were the follow-up fixes after the merges (`3ec4a26` filter colours, `4816559` material kinds folded in the form, `2b71ee8` the suspended filters, `d19849e` the visual touch-ups) and the final sample data (`5e85f47`). The milestone 1 documents (#5 to #12, #16) were committed directly to `main` before I started using branches.
