@@ -21,6 +21,24 @@
     <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/swagger-ui-bundle.js"
             integrity="sha256-sWTFoiU15A2uCMACcWdKZ+Q37BlQmMVfzt+P+sesPIg=" crossorigin="anonymous"></script>
     <script>
+        function dropFormToken(request) {
+            const field = "csrfmiddlewaretoken";
+            if (request.form) {
+                delete request.form[field];
+            }
+            if (request.body instanceof FormData) {
+                request.body.delete(field);
+            } else if (request.body instanceof URLSearchParams) {
+                request.body.delete(field);
+            } else if (typeof request.body === "string" && request.body.includes(field + "=")) {
+                const params = new URLSearchParams(request.body);
+                params.delete(field);
+                request.body = params.toString();
+            } else if (request.body && typeof request.body === "object") {
+                delete request.body[field];
+            }
+        }
+
         function csrfToken() {
             const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
             return match ? decodeURIComponent(match[1]) : "";
@@ -33,6 +51,7 @@
                 supportedSubmitMethods: ["get", "head", "post"],
                 requestInterceptor: function (request) {
                     if (request.method === "POST") {
+                        dropFormToken(request);
                         request.headers["X-CSRFToken"] = csrfToken();
                         request.headers["Accept"] = "application/json";
                         request.credentials = "same-origin";

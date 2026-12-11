@@ -65,6 +65,11 @@ class ApiDocsPageTests(TestCase):
         self.assertContains(response, 'request.headers["X-CSRFToken"] = csrfToken();')
         self.assertContains(response, 'request.headers["Accept"] = "application/json";')
 
+    def test_the_csrf_form_field_is_dropped_so_the_header_counts(self):
+        response = self.client.get("/api/docs/")
+        self.assertContains(response, 'const field = "csrfmiddlewaretoken";')
+        self.assertContains(response, "dropFormToken(request);")
+
     def test_the_docs_page_sets_the_csrf_cookie(self):
         response = self.client.get("/api/docs/")
         self.assertIn("csrftoken", response.cookies)
